@@ -123,6 +123,85 @@ class AuthService {
     }
   }
 
+  Future<ApiResponse> forgotPassword(String email) async {
+    if (email.trim().isEmpty) {
+      return ApiResponse(
+        statusCode: 400,
+        body: jsonEncode({'message': 'Email wajib diisi'}),
+      );
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse('$_apiBaseUrl/forgot-password'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email.trim()}),
+      );
+
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
+  }
+
+  Future<ApiResponse> verifyResetCode(String email, String code) async {
+    if (email.trim().isEmpty || code.trim().isEmpty) {
+      return ApiResponse(
+        statusCode: 400,
+        body: jsonEncode({'message': 'Email dan kode verifikasi wajib diisi'}),
+      );
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse('$_apiBaseUrl/verify-reset-code'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': email.trim(),
+          'code': code.trim(),
+        }),
+      );
+
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
+  }
+
+  Future<ApiResponse> resetPassword(String email, String resetToken, String newPassword) async {
+    if (email.trim().isEmpty || resetToken.trim().isEmpty || newPassword.isEmpty) {
+      return ApiResponse(
+        statusCode: 400,
+        body: jsonEncode({'message': 'Data reset password belum lengkap'}),
+      );
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse('$_apiBaseUrl/reset-password'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'email': email.trim(),
+          'resetToken': resetToken.trim(),
+          'newPassword': newPassword,
+        }),
+      );
+
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
+  }
+
   Future<ApiResponse> uploadProfilePhoto(XFile photo) async {
     final session = _session;
     final token = (session?['token'] ?? '').toString();

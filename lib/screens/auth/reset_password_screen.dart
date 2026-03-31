@@ -1,5 +1,8 @@
-// lib/auth/reset_password_screen.dart
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
+import '../../services/auth_service.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -9,11 +12,14 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
+  final AuthService _authService = AuthService();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
   static const Color creamColor = Color(0xFFFDD096);
   static const double primaryButtonHeight = 56;
+
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -22,8 +28,75 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  void _goToLogin() {
-    Navigator.pushNamed(context, '/login');
+  Map<String, String> _resolveArgs() {
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is Map) {
+      return {
+        'email': (args['email'] ?? '').toString(),
+        'resetToken': (args['resetToken'] ?? '').toString(),
+      };
+    }
+
+    return {
+      'email': '',
+      'resetToken': '',
+    };
+  }
+
+  Future<void> _submitResetPassword() async {
+    final args = _resolveArgs();
+    final email = args['email']!.trim();
+    final resetToken = args['resetToken']!.trim();
+    final password = _passwordController.text;
+    final confirmPassword = _confirmController.text;
+
+    if (email.isEmpty || resetToken.isEmpty) {
+      _showSnackBar('Sesi reset password tidak valid');
+      return;
+    }
+
+    if (password.length < 8) {
+      _showSnackBar('Kata sandi baru minimal 8 karakter');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _showSnackBar('Konfirmasi kata sandi tidak sama');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final response = await _authService.resetPassword(email, resetToken, password);
+      final data = jsonDecode(response.body);
+      final message = (data['message'] ?? 'Reset password gagal').toString();
+
+      if (!mounted) return;
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        _showSnackBar(message);
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+      } else {
+        _showSnackBar(message);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      _showSnackBar('Tidak dapat terhubung ke backend');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -78,29 +151,38 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     const SizedBox(height: 16),
                     _buildLabel('Konfirmasi Kata Sandi'),
                     _buildTextField(_confirmController, isPassword: true),
-                    const Spacer(), // mendorong tombol dan teks ke bawah
+                    const Spacer(),
                     SizedBox(
                       width: double.infinity,
                       height: primaryButtonHeight,
                       child: ElevatedButton(
-                        onPressed: _goToLogin,
+                        onPressed: _isLoading ? null : _submitResetPassword,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: creamColor,
                           foregroundColor: Colors.black,
                           shape: const StadiumBorder(),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Lanjutkan',
-                          style: TextStyle(
-                            fontFamily: 'TomatoGrotesk',
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.black,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'Lanjutkan',
+                                style: TextStyle(
+                                  fontFamily: 'TomatoGrotesk',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
                       ),
                     ),
-                    const SizedBox(height: 10), // jarak kecil antara tombol & teks
+                    const SizedBox(height: 10),
                     Center(
                       child: RichText(
                         text: TextSpan(
@@ -133,7 +215,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 0.3), // sedikit jarak ke bawah
+                    const SizedBox(height: 0.3),
                   ],
                 ),
               ),
@@ -189,8 +271,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
     );
   }

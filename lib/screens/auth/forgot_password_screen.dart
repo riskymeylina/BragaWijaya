@@ -1,6 +1,8 @@
-// lib/auth/forgot_password_screen.dart
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'verify_code_screen.dart'; // pastikan file ini ada di folder yang sama
+
+import '../../services/auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -10,14 +12,62 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final AuthService _authService = AuthService();
   final _emailController = TextEditingController();
   static const Color creamColor = Color(0xFFFDD096);
   static const double primaryButtonHeight = 56;
+
+  bool _isLoading = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      _showSnackBar('Email wajib diisi');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final response = await _authService.forgotPassword(email);
+      final data = jsonDecode(response.body);
+      final message = (data['message'] ?? 'Permintaan reset password diproses').toString();
+
+      if (!mounted) return;
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        _showSnackBar(message);
+        Navigator.pushNamed(
+          context,
+          '/verify',
+          arguments: {'email': email},
+        );
+      } else {
+        _showSnackBar(message);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      _showSnackBar('Tidak dapat terhubung ke backend');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -29,7 +79,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            // === BACKGROUND IMAGE (TOP 40%) ===
             SizedBox(
               height: height * 0.46,
               width: double.infinity,
@@ -38,8 +87,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 fit: BoxFit.cover,
               ),
             ),
-
-            // === WHITE CARD (BOTTOM 60%) ===
             Container(
               margin: EdgeInsets.only(top: height * 0.42),
               width: double.infinity,
@@ -56,7 +103,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // === TITLE ===
                             const Text(
                               'Lupa Kata Sandi',
                               style: TextStyle(
@@ -67,7 +113,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                             ),
                             const SizedBox(height: 8),
-
                             const Text(
                               'Masukkan email yang terdaftar pada akun penjualan properti Anda, lalu kami akan kirim email untuk atur ulang kata sandi.',
                               style: TextStyle(
@@ -77,8 +122,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                             ),
                             const SizedBox(height: 28),
-
-                            // === EMAIL LABEL + FIELD ===
                             _buildLabel('Alamat Email', isRequired: true),
                             const SizedBox(height: 8),
                             _buildTextField(
@@ -90,42 +133,38 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                       ),
                     ),
-
-                    // === SEND MAIL BUTTON ===
                     SizedBox(
                       width: double.infinity,
                       height: primaryButtonHeight,
                       child: ElevatedButton(
-                        onPressed: () {
-                          // langsung navigasi tanpa validasi
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const VerifyCodeScreen(),
-                            ),
-                          );
-                        },
+                        onPressed: _isLoading ? null : _submitForgotPassword,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: creamColor,
                           foregroundColor: Colors.black,
                           elevation: 0,
                           shape: const StadiumBorder(),
                         ),
-                        child: const Text(
-                          'Kirim Email',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                            fontFamily: 'TomatoGrotesk',
-                          ),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.black,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'Kirim Email',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                  fontFamily: 'TomatoGrotesk',
+                                ),
+                              ),
                       ),
                     ),
-
                     const SizedBox(height: 10),
-
-                    // === BACK TO SIGN IN ===
                     Center(
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
@@ -161,19 +200,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
               ),
             ),
-
-            // === BACK ARROW (TOP LEFT) ===
             Positioned(
               top: 10,
               left: 10,
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back,
-                      color: Colors.white, size: 20),
+                  icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
@@ -184,7 +220,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  // === LABEL ===
   Widget _buildLabel(String text, {bool isRequired = false}) {
     return RichText(
       text: TextSpan(
@@ -205,7 +240,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  // === TEXT FIELD ===
   Widget _buildTextField(
     TextEditingController controller, {
     required String hint,
@@ -234,8 +268,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           borderRadius: BorderRadius.all(Radius.circular(16)),
           borderSide: BorderSide(color: creamColor, width: 1.5),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       ),
     );
   }

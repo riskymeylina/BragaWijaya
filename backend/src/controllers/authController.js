@@ -1,22 +1,110 @@
 const authService = require('../services/authService');
-const { generateToken } = require('../utils/token');
+const { sendPasswordResetCode } = require('../services/mailService');
+const {
+  generateToken,
+  generateResetCode,
+  generateResetSessionToken,
+  hashResetValue,
+} = require('../utils/token');
 const { buildAuthResponse, buildUserResponse } = require('../utils/response');
 const { deleteFileIfExists, toPublicProfilePhotoPath } = require('../utils/file');
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESET_CODE_LENGTH = 6;
+const RESET_CODE_TTL_MINUTES = 15;
+const RESET_SESSION_TTL_MINUTES = 10;
+const RESET_RESEND_COOLDOWN_SECONDS = 60;
+const RESET_MAX_ATTEMPTS = 5;
+
+function createError(message, statusCode) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+function normalizeEmail(email) {
+  return (email || '').trim().toLowerCase();
+}
+
+function isValidEmail(email) {
+  return EMAIL_REGEX.test(email);
+}
+
 function validateRegisterBody(body) {
   if (!body.name?.trim() || !body.email?.trim() || !body.phone?.trim() || !body.password) {
-    const error = new Error('Semua field wajib diisi');
-    error.statusCode = 400;
-    throw error;
+    throw createError('Semua field wajib diisi', 400);
+  }
+
+  if (!isValidEmail(normalizeEmail(body.email))) {
+    throw createError('Format email tidak valid', 400);
   }
 }
 
 function validateLoginBody(body) {
   if (!body.email?.trim() || !body.password) {
-    const error = new Error('Email dan kata sandi wajib diisi');
-    error.statusCode = 400;
-    throw error;
+    throw createError('Email dan kata sandi wajib diisi', 400);
   }
+
+  if (!isValidEmail(normalizeEmail(body.email))) {
+    throw createError('Format email tidak valid', 400);
+  }
+}
+
+function validateForgotPasswordBody(body) {
+  const email = normalizeEmail(body.email);
+  if (!email) {
+    throw createError('Email wajib diisi', 400);
+  }
+
+  if (!isValidEmail(email)) {
+    throw createError('Format email tidak valid', 400);
+  }
+
+  return email;
+}
+
+function validateVerifyResetCodeBody(body) {
+  const email = validateForgotPasswordBody(body);
+  const code = String(body.code || '').trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    throw createError('Kode verifikasi harus 6 digit', 400);
+  }
+
+  return { email, code };
+}
+
+function validateResetPasswordBody(body) {
+  const email = validateForgotPasswordBody(body);
+  const resetToken = String(body.resetToken || '').trim();
+  const newPassword = String(body.newPassword || '');
+
+  if (!resetToken) {
+    throw createError('Token reset tidak valid', 400);
+  }
+
+  if (newPassword.length < 8) {
+    throw createError('Kata sandi baru minimal 8 karakter', 400);
+  }
+
+  return { email, resetToken, newPassword };
+}
+
+function createFutureDate(minutes) {
+  return new Date(Date.now() + minutes * 60 * 1000);
+}
+
+function hasResendCooldown(lastSentAt) {
+  if (!lastSentAt) {
+    return false;
+  }
+
+  const elapsed = Date.now() - new Date(lastSentAt).getTime();
+  return elapsed < RESET_RESEND_COOLDOWN_SECONDS * 1000;
+}
+
+function isExpired(value) {
+  return !value || new Date(value).getTime() <= Date.now();
 }
 
 async function register(req, res, next) {
@@ -25,7 +113,7 @@ async function register(req, res, next) {
 
     const user = await authService.registerUser({
       name: req.body.name.trim(),
-      email: req.body.email.trim().toLowerCase(),
+      email: normalizeEmail(req.body.email),
       phone: req.body.phone.trim(),
       password: req.body.password,
     });
@@ -42,12 +130,122 @@ async function login(req, res, next) {
     validateLoginBody(req.body);
 
     const user = await authService.loginUser({
-      email: req.body.email.trim().toLowerCase(),
+      email: normalizeEmail(req.body.email),
       password: req.body.password,
     });
 
     const token = generateToken(user);
     return res.status(200).json(buildAuthResponse('Login berhasil', token, user));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function forgotPassword(req, res, next) {
+  const genericResponse = {
+    message: 'Jika email terdaftar, kode verifikasi telah dikirim.',
+  };
+
+  try {
+    const email = validateForgotPasswordBody(req.body);
+    const user = await authService.findUserByEmail(email);
+
+    if (!user) {
+      return res.status(200).json(genericResponse);
+    }
+
+    const latestRequest = await authService.findLatestPasswordResetRequestByUserId(user.id);
+    if (latestRequest && !isExpired(latestRequest.expires_at) && hasResendCooldown(latestRequest.last_sent_at)) {
+      return res.status(200).json(genericResponse);
+    }
+
+    const resetCode = generateResetCode(RESET_CODE_LENGTH);
+    await authService.createPasswordResetRequest({
+      userId: user.id,
+      codeHash: hashResetValue(resetCode),
+      expiresAt: createFutureDate(RESET_CODE_TTL_MINUTES),
+    });
+
+    await sendPasswordResetCode({
+      toEmail: user.email,
+      code: resetCode,
+      expiresInMinutes: RESET_CODE_TTL_MINUTES,
+    });
+
+    return res.status(200).json(genericResponse);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function verifyResetCode(req, res, next) {
+  try {
+    const { email, code } = validateVerifyResetCodeBody(req.body);
+    const user = await authService.findUserByEmail(email);
+
+    if (!user) {
+      throw createError('Kode verifikasi tidak valid atau sudah kedaluwarsa', 400);
+    }
+
+    const latestRequest = await authService.findLatestPasswordResetRequestByUserId(user.id);
+    if (!latestRequest || isExpired(latestRequest.expires_at)) {
+      throw createError('Kode verifikasi tidak valid atau sudah kedaluwarsa', 400);
+    }
+
+    if (latestRequest.attempt_count >= RESET_MAX_ATTEMPTS) {
+      await authService.consumePasswordResetRequest(latestRequest.id);
+      throw createError('Kode verifikasi sudah tidak dapat digunakan', 400);
+    }
+
+    if (latestRequest.code_hash !== hashResetValue(code)) {
+      const updatedRequest = await authService.incrementPasswordResetAttempt(latestRequest.id);
+      if (updatedRequest.attempt_count >= RESET_MAX_ATTEMPTS) {
+        await authService.consumePasswordResetRequest(latestRequest.id);
+      }
+      throw createError('Kode verifikasi tidak valid atau sudah kedaluwarsa', 400);
+    }
+
+    const resetToken = generateResetSessionToken();
+    await authService.markPasswordResetVerified(
+      latestRequest.id,
+      hashResetValue(resetToken),
+      createFutureDate(RESET_SESSION_TTL_MINUTES),
+    );
+
+    return res.status(200).json({
+      message: 'Kode verifikasi berhasil',
+      resetToken,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { email, resetToken, newPassword } = validateResetPasswordBody(req.body);
+    const user = await authService.findUserByEmail(email);
+
+    if (!user) {
+      throw createError('Permintaan reset password tidak valid', 400);
+    }
+
+    const resetRequest = await authService.findValidPasswordResetSession(
+      user.id,
+      hashResetValue(resetToken),
+    );
+
+    if (!resetRequest) {
+      throw createError('Permintaan reset password tidak valid atau sudah kedaluwarsa', 400);
+    }
+
+    await authService.updateUserPassword(user.id, newPassword);
+    await authService.consumePasswordResetRequest(resetRequest.id);
+    await authService.invalidatePasswordResetRequests(user.id);
+
+    return res.status(200).json({
+      message: 'Kata sandi berhasil diperbarui',
+    });
   } catch (error) {
     return next(error);
   }
@@ -72,16 +270,12 @@ async function uploadProfilePhoto(req, res, next) {
 
   try {
     if (!req.file) {
-      const error = new Error('File foto profil wajib diunggah');
-      error.statusCode = 400;
-      throw error;
+      throw createError('File foto profil wajib diunggah', 400);
     }
 
     const currentUser = await authService.findUserById(req.user.sub);
     if (!currentUser) {
-      const error = new Error('User tidak ditemukan');
-      error.statusCode = 401;
-      throw error;
+      throw createError('User tidak ditemukan', 401);
     }
 
     const previousPhotoPath = currentUser.profile_photo_path;
@@ -101,6 +295,9 @@ async function uploadProfilePhoto(req, res, next) {
 module.exports = {
   register,
   login,
+  forgotPassword,
+  verifyResetCode,
+  resetPassword,
   me,
   uploadProfilePhoto,
 };
