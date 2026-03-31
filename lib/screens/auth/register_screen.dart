@@ -15,8 +15,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passController = TextEditingController();
-  String _selectedRole = UserRoles.buyer;
 
   bool _isLoading = false;
   static const Color creamColor = Color(0xFFFDD096);
@@ -26,6 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _passController.dispose();
     super.dispose();
   }
@@ -33,6 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _register() async {
     if (_nameController.text.isEmpty ||
         _emailController.text.isEmpty ||
+        _phoneController.text.isEmpty ||
         _passController.text.isEmpty) {
       _showSnackBar('Semua field wajib diisi');
       return;
@@ -44,8 +46,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final response = await _authService.registerUser(
         _nameController.text.trim(),
         _emailController.text.trim(),
+        _phoneController.text.trim(),
         _passController.text,
-        _selectedRole,
       );
 
       final data = jsonDecode(response.body);
@@ -82,7 +84,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar('Tidak dapat terhubung ke server. Periksa koneksi internet atau URL API');
+      _showSnackBar('Tidak dapat terhubung ke backend. Periksa koneksi atau URL API');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -176,9 +178,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           _buildTextField(_emailController, hint: '', keyboardType: TextInputType.emailAddress),
                           const SizedBox(height: 20),
 
-                          _buildLabel('Peran Pengguna', isRequired: true),
+                          _buildLabel('Nomor HP', isRequired: true),
                           const SizedBox(height: 10),
-                          _buildRoleSelector(),
+                          _buildTextField(_phoneController, hint: '', keyboardType: TextInputType.phone),
                           const SizedBox(height: 20),
 
                           _buildLabel('Kata Sandi', isRequired: true),
@@ -283,41 +285,4 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  Widget _buildRoleSelector() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _selectedRole,
-          isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded),
-          style: const TextStyle(
-            fontFamily: 'TomatoGrotesk',
-            fontSize: 15,
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-          ),
-          items: UserRoles.all
-              .map(
-                (role) => DropdownMenuItem<String>(
-                  value: role,
-                  child: Text(UserRoles.label(role)),
-                ),
-              )
-              .toList(),
-          onChanged: _isLoading
-              ? null
-              : (value) {
-                  if (value == null) return;
-                  setState(() => _selectedRole = value);
-                },
-        ),
-      ),
-    );
-  }
 }

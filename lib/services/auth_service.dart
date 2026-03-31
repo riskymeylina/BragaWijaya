@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 class UserRoles {
   static const String buyer = 'buyer';
   static const String marketing = 'marketing';
   static const String admin = 'admin';
-
-  static const List<String> all = [buyer, marketing, admin];
 
   static String normalize(String? rawRole) {
     switch ((rawRole ?? '').toLowerCase().trim()) {
@@ -40,66 +40,69 @@ class ApiResponse {
 }
 
 class AuthService {
+  static String get _baseUrl =>
+      kIsWeb ? 'http://127.0.0.1:3000/api/auth' : 'http://10.0.2.2:3000/api/auth';
   static Map<String, dynamic>? _session;
 
-  Future<ApiResponse> loginUser(
-    String email,
-    String password, {
-    String? role,
-  }) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-
+  Future<ApiResponse> loginUser(String email, String password) async {
     if (email.trim().isEmpty || password.isEmpty) {
       return ApiResponse(
-        statusCode: 422,
+        statusCode: 400,
         body: jsonEncode({'message': 'Email dan kata sandi wajib diisi'}),
       );
     }
 
-    final userName = _extractNameFromEmail(email);
-    final normalizedRole = UserRoles.normalize(role ?? _inferRoleFromEmail(email));
-
-    return ApiResponse(
-      statusCode: 200,
-      body: jsonEncode({
-        'message': 'Login berhasil',
-        'token': 'dummy-token',
-        'user': {
-          'name': userName,
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
           'email': email.trim(),
-          'role': normalizedRole,
-        },
-      }),
-    );
+          'password': password,
+        }),
+      );
+
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
   }
 
   Future<ApiResponse> registerUser(
     String name,
     String email,
+    String phone,
     String password,
-    String role,
   ) async {
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (name.trim().isEmpty || email.trim().isEmpty || password.isEmpty) {
+    if (name.trim().isEmpty || email.trim().isEmpty || phone.trim().isEmpty || password.isEmpty) {
       return ApiResponse(
-        statusCode: 422,
+        statusCode: 400,
         body: jsonEncode({'message': 'Semua field wajib diisi'}),
       );
     }
 
-    return ApiResponse(
-      statusCode: 201,
-      body: jsonEncode({
-        'message': 'Registrasi berhasil',
-        'token': 'dummy-token',
-        'user': {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/register'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
           'name': name.trim(),
           'email': email.trim(),
-          'role': UserRoles.normalize(role),
-        },
-      }),
-    );
+          'phone': phone.trim(),
+          'password': password,
+        }),
+      );
+
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
   }
 
   Future<void> saveSession(
@@ -107,14 +110,16 @@ class AuthService {
     String name,
     String email,
   ) async {
-    final resolvedRole = UserRoles.normalize(
-      data['user']?['role']?.toString(),
-    );
+    final user = (data['user'] is Map<String, dynamic>)
+        ? data['user'] as Map<String, dynamic>
+        : <String, dynamic>{};
+    final resolvedRole = UserRoles.normalize(user['role']?.toString());
 
     _session = {
       'token': data['token'],
-      'name': name,
-      'email': email,
+      'name': (user['name'] ?? name).toString(),
+      'email': (user['email'] ?? email).toString(),
+      'phone': (user['phone'] ?? '').toString(),
       'role': resolvedRole,
     };
   }
@@ -123,29 +128,5 @@ class AuthService {
 
   Future<void> clearSession() async {
     _session = null;
-  }
-
-  String _extractNameFromEmail(String email) {
-    final localPart = email.split('@').first.trim();
-    if (localPart.isEmpty) return 'Pengguna';
-
-    final normalized = localPart.replaceAll('.', ' ').replaceAll('_', ' ');
-    return normalized
-        .split(' ')
-        .where((part) => part.isNotEmpty)
-        .map((part) =>
-            '${part[0].toUpperCase()}${part.length > 1 ? part.substring(1) : ''}')
-        .join(' ');
-  }
-
-  String _inferRoleFromEmail(String email) {
-    final lower = email.toLowerCase();
-    if (lower.contains('admin')) {
-      return UserRoles.admin;
-    }
-    if (lower.contains('marketing') || lower.contains('pemasaran')) {
-      return UserRoles.marketing;
-    }
-    return UserRoles.buyer;
   }
 }

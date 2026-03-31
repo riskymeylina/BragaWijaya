@@ -14,7 +14,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService();
   final _emailController = TextEditingController();
   final _passController = TextEditingController();
-  String _selectedRole = UserRoles.buyer;
 
   bool _isLoading = false;
   static const Color creamColor = Color(0xFFFDD096);
@@ -39,7 +38,6 @@ class _LoginScreenState extends State<LoginScreen> {
       final response = await _authService.loginUser(
         _emailController.text.trim(),
         _passController.text,
-        role: _selectedRole,
       );
 
       final data = jsonDecode(response.body);
@@ -57,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar('Koneksi gagal. Pastikan server Laravel berjalan');
+      _showSnackBar('Koneksi gagal. Pastikan backend Express berjalan');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -163,11 +161,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           _buildLabel('Alamat Email', isRequired: true),
                           const SizedBox(height: 10),
                           _buildTextField(_emailController, hint: ''),
-                          const SizedBox(height: 20),
-
-                          _buildLabel('Peran Pengguna', isRequired: true),
-                          const SizedBox(height: 10),
-                          _buildRoleSelector(),
                           const SizedBox(height: 20),
 
                           _buildLabel('Kata Sandi', isRequired: true),
@@ -289,44 +282,6 @@ class _LoginScreenState extends State<LoginScreen> {
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: Colors.grey.shade300)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: creamColor, width: 2)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      ),
-    );
-  }
-
-  Widget _buildRoleSelector() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _selectedRole,
-          isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded),
-          style: const TextStyle(
-            fontFamily: 'TomatoGrotesk',
-            fontSize: 15,
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-          ),
-          items: UserRoles.all
-              .map(
-                (role) => DropdownMenuItem<String>(
-                  value: role,
-                  child: Text(UserRoles.label(role)),
-                ),
-              )
-              .toList(),
-          onChanged: _isLoading
-              ? null
-              : (value) {
-                  if (value == null) return;
-                  setState(() => _selectedRole = value);
-                },
-        ),
       ),
     );
   }
