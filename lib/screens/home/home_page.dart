@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -160,45 +161,192 @@ class _HomePageState extends State<HomePage> {
         permission = await Geolocator.requestPermission();
       }
 
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
+      if (permission == LocationPermission.denied) {
         if (!mounted) return;
         setState(() => _userLocation = 'Izin lokasi ditolak');
         return;
       }
 
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-      );
-
-      final placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-
-      if (placemarks.isEmpty) {
+      if (permission == LocationPermission.deniedForever) {
         if (!mounted) return;
-        setState(() => _userLocation = 'Lokasi tidak ditemukan');
+        setState(() => _userLocation = 'Izin lokasi ditolak permanen');
         return;
       }
 
-      final place = placemarks.first;
-      final area = (place.subLocality ?? '').trim();
-      final city = (place.locality ?? place.subAdministrativeArea ?? '').trim();
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      );
 
-      final parts = <String>[];
-      if (area.isNotEmpty) parts.add(area);
-      if (city.isNotEmpty && city != area) parts.add(city);
+      final resolvedLocation = await _resolveLocationLabel(position);
 
       if (!mounted) return;
-      setState(() {
-        _userLocation = parts.isEmpty ? 'Lokasi pengguna' : parts.join(', ');
-      });
+      setState(() => _userLocation = resolvedLocation);
     } catch (_) {
       if (!mounted) return;
       setState(() => _userLocation = 'Lokasi tidak tersedia');
     }
   }
+
+  Future<String> _resolveLocationLabel(Position position) async {
+    try {
+      final placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        final area = (place.subLocality ?? place.locality ?? '').trim();
+        final city = (place.locality ?? place.subAdministrativeArea ?? '').trim();
+        final province = (place.administrativeArea ?? '').trim();
+
+        final parts = <String>[];
+        if (area.isNotEmpty) parts.add(area);
+        if (city.isNotEmpty && city != area) parts.add(city);
+        if (province.isNotEmpty && province != city) parts.add(province);
+
+        if (parts.isNotEmpty) {
+          return parts.join(', ');
+        }
+      }
+    } catch (_) {
+      if (!kIsWeb) {
+        return 'Lokasi pengguna';
+      }
+    }
+
+    if (kIsWeb) {
+      final osmLocation = await _resolveLocationFromOpenStreetMap(position);
+      if (osmLocation != null) {
+        return osmLocation;
+      }
+
+      return 'Koordinat ${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}';
+    }
+
+    return 'Lokasi pengguna';
+  }
+
+  Future<String?> _resolveLocationFromOpenStreetMap(Position position) async {
+    try {
+      final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+        'format': 'jsonv2',
+        'lat': position.latitude.toString(),
+        'lon': position.longitude.toString(),
+        'zoom': '10',
+        'addressdetails': '1',
+      });
+
+      final response = await http.get(
+        uri,
+        headers: {
+          'Accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return null;
+      }
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+
+      final address = decoded['address'];
+      if (address is! Map) {
+        return null;
+      }
+
+      final normalizedAddress = Map<String, dynamic>.from(address);
+      final city = (
+        normalizedAddress['city'] ??
+        normalizedAddress['town'] ??
+        normalizedAddress['municipality'] ??
+        normalizedAddress['county'] ??
+        normalizedAddress['state_district'] ??
+        ''
+      ).toString().trim();
+      final province = (normalizedAddress['state'] ?? '').toString().trim();
+
+      final parts = <String>[];
+      if (city.isNotEmpty) parts.add(city);
+      if (province.isNotEmpty && province != city) parts.add(province);
+
+      if (parts.isEmpty) {
+        return null;
+      }
+
+      return parts.join(', ');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _retryLoadLocation() async {
+    if (!mounted) return;
+    setState(() => _userLocation = 'Mendeteksi lokasi...');
+    await _loadCurrentLocation();
+  }
+
+  Future<void> _openBrowserLocationSettings() async {
+    if (!kIsWeb) return;
+
+    final settingsUri = Uri.parse('chrome://settings/content/location');
+    final launched = await launchUrl(settingsUri);
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Izinkan akses lokasi pada browser lalu coba lagi.')),
+      );
+    }
+  }
+
+  void _handleLocationTap() {
+    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+      _openBrowserLocationSettings();
+      return;
+    }
+
+    _retryLoadLocation();
+  }
+
+  String get _locationHintText {
+    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+      return kIsWeb
+          ? '$_userLocation • Tap untuk cek izin browser'
+          : '$_userLocation • Tap untuk coba lagi';
+    }
+
+    return _userLocation;
+  }
+
+  Color get _locationHintColor {
+    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+      return const Color(0xFF9C3F1C);
+    }
+
+    return const Color(0xFF6D5540);
+  }
+
+  FontWeight get _locationHintWeight {
+    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+      return FontWeight.w700;
+    }
+
+    return FontWeight.w500;
+  }
+
+  TextDecoration get _locationHintDecoration {
+    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+      return TextDecoration.underline;
+    }
+
+    return TextDecoration.none;
+  }
+
+  MouseCursor get _locationCursor => SystemMouseCursors.click;
 
   Future<void> _checkSessionAndLoadUser() async {
     final session = await _authService.restoreSession();
@@ -928,13 +1076,20 @@ class _HomePageState extends State<HomePage> {
                   const Icon(Icons.place_rounded, size: 14, color: Color(0xFF6D5540)),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
-                      _userLocation,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6D5540),
-                        fontWeight: FontWeight.w500,
+                    child: MouseRegion(
+                      cursor: _locationCursor,
+                      child: GestureDetector(
+                        onTap: _handleLocationTap,
+                        child: Text(
+                          _locationHintText,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _locationHintColor,
+                            fontWeight: _locationHintWeight,
+                            decoration: _locationHintDecoration,
+                          ),
+                        ),
                       ),
                     ),
                   ),
