@@ -1,0 +1,51 @@
+name: mobile
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  geolocator: ^13.0.2
+  geocoding: ^3.0.0
+  url_launcher: ^6.3.1
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: TomatoGrotesk
+      fonts:
+        - asset: assets/fonts/TomatoGrotesk-Thin.otf
+          weight: 100
+        - asset: assets/fonts/TomatoGrotesk-ExtraLight.otf
+          weight: 200
+        - asset: assets/fonts/TomatoGrotesk-Light.otf
+          weight: 300
+        - asset: assets/fonts/TomatoGrotesk-Regular.otf
+          weight: 400
+        - asset: assets/fonts/TomatoGrotesk-Medium.otf
+          weight: 500
+        - asset: assets/fonts/TomatoGrotesk-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/TomatoGrotesk-Bold.otf
+          weight: 700
+        - asset: assets/fonts/TomatoGrotesk-ExtraBold.otf
+          weight: 800
+        - asset: assets/fonts/TomatoGrotesk-Black.otf
+          weight: 900
