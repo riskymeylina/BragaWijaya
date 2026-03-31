@@ -3,8 +3,17 @@ const { hashPassword, comparePassword } = require('../utils/password');
 
 async function findUserByEmail(email) {
   const [rows] = await pool.execute(
-    'SELECT id, name, email, phone, password_hash, role FROM users WHERE email = ? LIMIT 1',
+    'SELECT id, name, email, phone, password_hash, role, profile_photo_path FROM users WHERE email = ? LIMIT 1',
     [email],
+  );
+
+  return rows[0] || null;
+}
+
+async function findUserById(id) {
+  const [rows] = await pool.execute(
+    'SELECT id, name, email, phone, role, profile_photo_path FROM users WHERE id = ? LIMIT 1',
+    [id],
   );
 
   return rows[0] || null;
@@ -14,8 +23,8 @@ async function createUser({ name, email, phone, password }) {
   const passwordHash = await hashPassword(password);
 
   const [result] = await pool.execute(
-    `INSERT INTO users (name, email, phone, password_hash, role)
-     VALUES (?, ?, ?, ?, 'buyer')`,
+    `INSERT INTO users (name, email, phone, password_hash, role, profile_photo_path)
+     VALUES (?, ?, ?, ?, 'buyer', NULL)`,
     [name, email, phone, passwordHash],
   );
 
@@ -25,6 +34,7 @@ async function createUser({ name, email, phone, password }) {
     email,
     phone,
     role: 'buyer',
+    profile_photo_path: null,
   };
 }
 
@@ -60,10 +70,18 @@ async function loginUser({ email, password }) {
     email: user.email,
     phone: user.phone,
     role: user.role,
+    profile_photo_path: user.profile_photo_path,
   };
 }
 
+async function updateProfilePhotoPath(userId, profilePhotoPath) {
+  await pool.execute('UPDATE users SET profile_photo_path = ? WHERE id = ?', [profilePhotoPath, userId]);
+  return findUserById(userId);
+}
+
 module.exports = {
+  findUserById,
   registerUser,
   loginUser,
+  updateProfilePhotoPath,
 };

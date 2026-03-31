@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -30,7 +31,9 @@ class _HomePageState extends State<HomePage> {
   String _userName = 'Pengguna';
   String _userRole = UserRoles.buyer;
   String _userLocation = 'Mendeteksi lokasi...';
+  String? _profilePhotoPath;
   Uint8List? _profilePhotoBytes;
+  bool _isUploadingProfilePhoto = false;
 
   final List<String> _brands = ['Astana', 'Griya', 'Prime', 'Urban', 'Vista'];
   final List<String> _sizes = ['Kecil', 'Sedang', 'Besar', 'XL', '2XL'];
@@ -198,7 +201,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _checkSessionAndLoadUser() async {
-    final session = _authService.getSession();
+    final session = await _authService.restoreSession();
 
     if (session == null || (session['token'] ?? '').toString().isEmpty) {
       if (!mounted) return;
@@ -219,10 +222,87 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _userName = (session['name'] ?? 'Pengguna').toString();
       _userRole = UserRoles.normalize(session['role']?.toString());
+      _profilePhotoPath = session['profilePhotoPath']?.toString();
     });
   }
 
-  bool get _isBuyer => _userRole == UserRoles.buyer;
+  Future<void> _uploadProfilePhoto(XFile picked) async {
+    final previousBytes = _profilePhotoBytes;
+
+    if (!mounted) return;
+    setState(() => _isUploadingProfilePhoto = true);
+
+    try {
+      final response = await _authService.uploadProfilePhoto(picked);
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        if (!mounted) return;
+        setState(() => _profilePhotoBytes = previousBytes);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text((body['message'] ?? 'Upload foto profil gagal').toString())),
+        );
+        return;
+      }
+
+      final session = _authService.getSession();
+      if (!mounted) return;
+      setState(() {
+        _profilePhotoPath = session?['profilePhotoPath']?.toString();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Foto profil berhasil diperbarui.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _profilePhotoBytes = previousBytes);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal mengunggah foto profil. Coba lagi.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isUploadingProfilePhoto = false);
+      }
+    }
+  }
+
+  Widget _buildProfileAvatar() {
+    final profilePhotoUrl = _authService.resolveProfilePhotoUrl(_profilePhotoPath);
+
+    if (_profilePhotoBytes != null) {
+      return Image.memory(_profilePhotoBytes!, fit: BoxFit.cover);
+    }
+
+    if (profilePhotoUrl != null) {
+      return Image.network(
+        profilePhotoUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'assets/images/logo.jpg',
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const Icon(
+            Icons.person_rounded,
+            size: 42,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    return Image.asset(
+      'assets/images/logo.jpg',
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => const Icon(
+        Icons.person_rounded,
+        size: 42,
+        color: Colors.white,
+      ),
+    );
+  }
+
+  bool get _canChangeProfilePhoto => !_isUploadingProfilePhoto;
+
   bool get _isMarketing => _userRole == UserRoles.marketing;
   bool get _isAdmin => _userRole == UserRoles.admin;
 
@@ -309,16 +389,19 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
 
       setState(() => _profilePhotoBytes = bytes);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Foto profil berhasil diperbarui.')),
-      );
+      await _uploadProfilePhoto(picked);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Gagal mengambil foto. Coba lagi.')),
       );
     }
+  }
+
+  void _logout() async {
+    await _authService.clearSession();
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/login');
   }
 
   void _showPhotoSourceSheet() {
@@ -1167,24 +1250,14 @@ class _HomePageState extends State<HomePage> {
                           ],
                         ),
                         child: ClipOval(
-                          child: _profilePhotoBytes != null
-                              ? Image.memory(_profilePhotoBytes!, fit: BoxFit.cover)
-                              : Image.asset(
-                                  'assets/images/logo.jpg',
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.person_rounded,
-                                    size: 42,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                          child: _buildProfileAvatar(),
                         ),
                       ),
                       Positioned(
                         bottom: 0,
                         right: 0,
                         child: InkWell(
-                          onTap: _showPhotoSourceSheet,
+                          onTap: _canChangeProfilePhoto ? _showPhotoSourceSheet : null,
                           borderRadius: BorderRadius.circular(14),
                           child: Container(
                             width: 28,
@@ -1262,17 +1335,23 @@ class _HomePageState extends State<HomePage> {
             width: double.infinity,
             height: 50,
             child: OutlinedButton.icon(
-              onPressed: _showPhotoSourceSheet,
+              onPressed: _canChangeProfilePhoto ? _showPhotoSourceSheet : null,
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xFFCC9D6A)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 foregroundColor: const Color(0xFF7F4A1E),
                 backgroundColor: const Color(0xFFFFF1DE),
               ),
-              icon: const Icon(Icons.photo_camera_rounded),
-              label: const Text(
-                'Ganti Foto Profil',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              icon: _isUploadingProfilePhoto
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.photo_camera_rounded),
+              label: Text(
+                _isUploadingProfilePhoto ? 'Mengunggah Foto...' : 'Ganti Foto Profil',
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -1281,11 +1360,7 @@ class _HomePageState extends State<HomePage> {
             width: double.infinity,
             height: 52,
             child: ElevatedButton.icon(
-              onPressed: () async {
-                await _authService.clearSession();
-                if (!mounted) return;
-                Navigator.pushReplacementNamed(context, '/login');
-              },
+              onPressed: _logout,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF8C4E1F),
                 foregroundColor: Colors.white,
