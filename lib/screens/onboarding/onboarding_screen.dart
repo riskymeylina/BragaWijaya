@@ -33,8 +33,8 @@ class OnboardingScreen extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  Colors.black.withOpacity(0.15),
-                  Colors.black.withOpacity(0.45),
+                  Colors.black.withValues(alpha:0.15),
+                  Colors.black.withValues(alpha:0.45),
                 ],
               ),
             ),

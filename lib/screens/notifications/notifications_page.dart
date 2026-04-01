@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 class NotificationsPage extends StatefulWidget {
-  const NotificationsPage({Key? key}) : super(key: key);
+  const NotificationsPage({super.key});
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -255,7 +255,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       color: isDark ? Colors.grey[600] : Colors.grey[400],
                     ),
                     onTap: () {
-                      // TODO: Navigate to notification detail
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Opened: $title'),

@@ -70,7 +70,7 @@ class BottomNavSection extends StatelessWidget {
                         colors: [Color(0xFFAF6220), Color(0xFFD58A3A)],
                       )
                     : null,
-                color: selected ? null : Colors.white.withOpacity(0.65),
+                color: selected ? null : Colors.white.withValues(alpha:0.65),
                 border: Border.all(
                   color: selected ? Colors.transparent : const Color(0xFFE4C9A4),
                 ),

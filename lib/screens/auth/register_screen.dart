@@ -128,7 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 top: 20,
                 left: 16,
                 child: CircleAvatar(
-                  backgroundColor: Colors.white.withOpacity(0.9),
+                  backgroundColor: Colors.white.withValues(alpha:0.9),
                   child: IconButton(
                     icon: const Icon(Icons.arrow_back, color: Colors.black),
                     onPressed: () => Navigator.pop(context),

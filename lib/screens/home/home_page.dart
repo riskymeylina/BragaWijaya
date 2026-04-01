@@ -705,7 +705,7 @@ class _HomePageState extends State<HomePage> {
                       data: SliderTheme.of(context).copyWith(
                         thumbColor: Colors.red,
                         activeTrackColor: Colors.red,
-                        inactiveTrackColor: Colors.red.withOpacity(0.2),
+                        inactiveTrackColor: Colors.red.withValues(alpha:0.2),
                       ),
                       child: Slider(
                         value: selectedPrice,
@@ -1185,7 +1185,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 10),
                 Container(
                   height: 1,
-                  color: Colors.white.withOpacity(0.22),
+                  color: Colors.white.withValues(alpha:0.22),
                 ),
                 const SizedBox(height: 10),
                 _MenuDrawerItem(
@@ -1290,7 +1290,7 @@ class _HomePageState extends State<HomePage> {
                 width: 130,
                 height: 130,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.16),
+                  color: Colors.white.withValues(alpha:0.16),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -1302,7 +1302,7 @@ class _HomePageState extends State<HomePage> {
                 width: 180,
                 height: 180,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha:0.08),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -1454,9 +1454,9 @@ class _HomePageState extends State<HomePage> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.22),
+                            color: Colors.white.withValues(alpha:0.22),
                             borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.white.withOpacity(0.34)),
+                            border: Border.all(color: Colors.white.withValues(alpha:0.34)),
                           ),
                           child: Text(
                             UserRoles.label(_userRole),
@@ -1857,7 +1857,7 @@ class _CategoryItem extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: selected ? accent.withOpacity(0.35) : const Color(0x1A000000),
+              color: selected ? accent.withValues(alpha:0.35) : const Color(0x1A000000),
               blurRadius: selected ? 14 : 8,
               offset: const Offset(0, 5),
             ),
@@ -1871,7 +1871,7 @@ class _CategoryItem extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? Colors.white.withOpacity(0.22) : Colors.white,
+                color: selected ? Colors.white.withValues(alpha:0.22) : Colors.white,
               ),
               child: Icon(
                 icon,
@@ -2055,7 +2055,7 @@ class _PromoCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF0DCC0)),
                 ),
-                Container(color: Colors.black.withOpacity(0.28)),
+                Container(color: Colors.black.withValues(alpha:0.28)),
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -2150,7 +2150,7 @@ class _PropertyPlaceholderGrid extends StatelessWidget {
                   errorBuilder: (_, __, ___) => Container(color: const Color(0xFFFFE8C5)),
                 ),
                 Container(
-                  color: Colors.black.withOpacity(0.18),
+                  color: Colors.black.withValues(alpha:0.18),
                 ),
                 const Center(
                   child: Icon(Icons.visibility_outlined, size: 30, color: Colors.white),
@@ -2162,7 +2162,7 @@ class _PropertyPlaceholderGrid extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.42),
+                      color: Colors.black.withValues(alpha:0.42),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

@@ -70,9 +70,9 @@ class _SplashScreenState extends State<SplashScreen>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.20),
-                  Colors.black.withOpacity(0.35),
-                  Colors.black.withOpacity(0.55),
+                  Colors.black.withValues(alpha:0.20),
+                  Colors.black.withValues(alpha:0.35),
+                  Colors.black.withValues(alpha:0.55),
                 ],
               ),
             ),
