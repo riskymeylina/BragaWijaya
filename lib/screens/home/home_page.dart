@@ -9,7 +9,9 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../models/property_model.dart';
 import '../../services/auth_service.dart';
+import '../../services/property_service.dart';
 import '../../widgets/bottom_nav_section.dart';
 
 class HomePage extends StatefulWidget {
@@ -21,6 +23,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final AuthService _authService = AuthService();
+  final PropertyService _propertyService = PropertyService();
   final ImagePicker _imagePicker = ImagePicker();
   final PageController _promoController = PageController(viewportFraction: 0.87);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -35,33 +38,74 @@ class _HomePageState extends State<HomePage> {
   String? _profilePhotoPath;
   Uint8List? _profilePhotoBytes;
   bool _isUploadingProfilePhoto = false;
+  bool _isLoadingProperties = true;
+  String? _propertyErrorMessage;
+  List<PropertyModel> _featuredProperties = const [];
+  List<PropertyModel> _properties = const [];
 
   final List<String> _brands = ['Astana', 'Griya', 'Prime', 'Urban', 'Vista'];
   final List<String> _sizes = ['Kecil', 'Sedang', 'Besar', 'XL', '2XL'];
 
-  static const List<_PromoCardData> _promos = [
-    _PromoCardData(
-      image: 'assets/images/1.jpg',
-      title: 'Cluster Sunrise Residence',
-      caption: 'Diskon booking fee 25% minggu ini',
-      location: 'Bandung Timur',
-      price: 'Rp 650 jt',
-    ),
-    _PromoCardData(
-      image: 'assets/images/2.jpg',
-      title: 'Villa Green Valley',
-      caption: 'Pemandangan bukit + udara sejuk',
-      location: 'Lembang',
-      price: 'Rp 1.2 M',
-    ),
-    _PromoCardData(
-      image: 'assets/images/home atas.jpg',
-      title: 'Ruko Prime Bisnis',
-      caption: 'Akses jalan raya utama, cocok usaha',
-      location: 'Kota Bandung',
-      price: 'Rp 980 jt',
-    ),
-  ];
+  List<PropertyModel> get _quickRecommendationProperties => _properties.take(4).toList();
+
+  List<PropertyModel> get _selectedCategoryProperties {
+    final selectedCategory = _categories[_activeCategoryIndex].label.toLowerCase();
+    final filtered = _quickRecommendationProperties
+        .where((property) => property.category.toLowerCase() == selectedCategory)
+        .toList();
+    return filtered.isNotEmpty ? filtered : _quickRecommendationProperties;
+  }
+
+  void _openPropertyDetail(PropertyModel property) {
+    Navigator.pushNamed(context, '/property-detail', arguments: property.id);
+  }
+
+  Future<void> _loadProperties() async {
+    if (mounted) {
+      setState(() {
+        _isLoadingProperties = true;
+        _propertyErrorMessage = null;
+      });
+    }
+
+    final responses = await Future.wait([
+      _propertyService.getProperties(featuredOnly: true),
+      _propertyService.getProperties(),
+    ]);
+
+    final featuredResponse = responses[0];
+    final listResponse = responses[1];
+
+    if (featuredResponse.statusCode < 200 || featuredResponse.statusCode >= 300) {
+      if (!mounted) return;
+      setState(() {
+        _propertyErrorMessage = _propertyService.parseMessage(featuredResponse.body);
+        _isLoadingProperties = false;
+      });
+      return;
+    }
+
+    if (listResponse.statusCode < 200 || listResponse.statusCode >= 300) {
+      if (!mounted) return;
+      setState(() {
+        _propertyErrorMessage = _propertyService.parseMessage(listResponse.body);
+        _isLoadingProperties = false;
+      });
+      return;
+    }
+
+    final featuredProperties = _propertyService.parseProperties(featuredResponse.body);
+    final properties = _propertyService.parseProperties(listResponse.body);
+
+    if (!mounted) return;
+    setState(() {
+      _featuredProperties = featuredProperties;
+      _properties = properties;
+      _activePromoIndex = 0;
+      _isLoadingProperties = false;
+    });
+  }
+
 
   static const List<_OfficeBranch> _branches = [
     _OfficeBranch(
@@ -122,6 +166,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _checkSessionAndLoadUser();
     _loadCurrentLocation();
+    _loadProperties();
     _startPromoAutoScroll();
   }
 
@@ -134,11 +179,11 @@ class _HomePageState extends State<HomePage> {
 
   void _startPromoAutoScroll() {
     _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!mounted || !_promoController.hasClients) {
+      if (!mounted || !_promoController.hasClients || _featuredProperties.length < 2) {
         return;
       }
 
-      final next = (_activePromoIndex + 1) % _promos.length;
+      final next = (_activePromoIndex + 1) % _featuredProperties.length;
       _promoController.animateToPage(
         next,
         duration: const Duration(milliseconds: 450),
@@ -859,42 +904,58 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 220,
-            child: PageView.builder(
-              controller: _promoController,
-              itemCount: _promos.length,
-              onPageChanged: (index) => setState(() => _activePromoIndex = index),
-              itemBuilder: (context, index) {
-                final promo = _promos[index];
-                return _PromoCard(
-                  data: promo,
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Membuka detail: ${promo.title}')),
-                    );
-                  },
-                );
-              },
+          if (_isLoadingProperties)
+            const SizedBox(
+              height: 220,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_propertyErrorMessage != null)
+            _PropertyStateCard(
+              message: _propertyErrorMessage!,
+              buttonLabel: 'Coba Lagi',
+              onPressed: _loadProperties,
+            )
+          else if (_featuredProperties.isEmpty)
+            _PropertyStateCard(
+              message: 'Belum ada properti unggulan dari backend.',
+              buttonLabel: 'Muat Ulang',
+              onPressed: _loadProperties,
+            )
+          else ...[
+            SizedBox(
+              height: 220,
+              child: PageView.builder(
+                controller: _promoController,
+                itemCount: _featuredProperties.length,
+                onPageChanged: (index) => setState(() => _activePromoIndex = index),
+                itemBuilder: (context, index) {
+                  final promo = _featuredProperties[index];
+                  return _PromoCard(
+                    property: promo,
+                    priceLabel: _propertyService.formatPrice(promo.price),
+                    onTap: () => _openPropertyDetail(promo),
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(_promos.length, (index) {
-              final selected = _activePromoIndex == index;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: selected ? 22 : 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: selected ? const Color(0xFFB6651E) : const Color(0xFFD9C3A8),
-                ),
-              );
-            }),
-          ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_featuredProperties.length, (index) {
+                final selected = _activePromoIndex == index;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: selected ? 22 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    color: selected ? const Color(0xFFB6651E) : const Color(0xFFD9C3A8),
+                  ),
+                );
+              }),
+            ),
+          ],
           const SizedBox(height: 14),
           const Text(
             'Cabang Kantor',
@@ -927,7 +988,29 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
           ),
           const SizedBox(height: 10),
-          const _PropertyPlaceholderGrid(),
+          if (_isLoadingProperties)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_propertyErrorMessage != null)
+            _PropertyStateCard(
+              message: _propertyErrorMessage!,
+              buttonLabel: 'Coba Lagi',
+              onPressed: _loadProperties,
+            )
+          else if (_selectedCategoryProperties.isEmpty)
+            _PropertyStateCard(
+              message: 'Belum ada properti dari backend untuk kategori ini.',
+              buttonLabel: 'Muat Ulang',
+              onPressed: _loadProperties,
+            )
+          else
+            _PropertyGrid(
+              properties: _selectedCategoryProperties,
+              propertyService: _propertyService,
+              onTap: _openPropertyDetail,
+            ),
         ],
       ),
     );
@@ -2001,10 +2084,15 @@ class _OfficeBranchCard extends StatelessWidget {
 }
 
 class _PromoCard extends StatelessWidget {
-  final _PromoCardData data;
+  final PropertyModel property;
+  final String priceLabel;
   final VoidCallback onTap;
 
-  const _PromoCard({required this.data, required this.onTap});
+  const _PromoCard({
+    required this.property,
+    required this.priceLabel,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2025,12 +2113,12 @@ class _PromoCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  data.image,
+                Image.network(
+                  property.thumbnailUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF0DCC0)),
                 ),
-                Container(color: Colors.black.withValues(alpha:0.28)),
+                Container(color: Colors.black.withValues(alpha: 0.28)),
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -2038,7 +2126,7 @@ class _PromoCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        data.title,
+                        property.title,
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -2047,7 +2135,9 @@ class _PromoCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        data.caption,
+                        property.promoBadge?.isNotEmpty == true
+                            ? property.promoBadge!
+                            : property.shortDescription,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xFFF7E6CF), fontSize: 13),
@@ -2059,12 +2149,12 @@ class _PromoCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              data.location,
+                              property.location,
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                             ),
                           ),
                           Text(
-                            data.price,
+                            priceLabel,
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
                           ),
                         ],
@@ -2081,75 +2171,149 @@ class _PromoCard extends StatelessWidget {
   }
 }
 
-class _PropertyPlaceholderGrid extends StatelessWidget {
-  const _PropertyPlaceholderGrid();
+class _PropertyGrid extends StatelessWidget {
+  final List<PropertyModel> properties;
+  final PropertyService propertyService;
+  final ValueChanged<PropertyModel> onTap;
+
+  const _PropertyGrid({
+    required this.properties,
+    required this.propertyService,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    const previewImages = [
-      'assets/images/1.jpg',
-      'assets/images/2.jpg',
-    ];
-
     return GridView.builder(
-      itemCount: 4,
+      itemCount: properties.length,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 0.95,
+        childAspectRatio: 0.82,
       ),
-      itemBuilder: (context, index) => InkWell(
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Detail properti ${index + 1} dibuka')),
-          );
-        },
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF6E8),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFD8B88A)),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(13),
-            child: Stack(
-              fit: StackFit.expand,
+      itemBuilder: (context, index) {
+        final property = properties[index];
+        return InkWell(
+          onTap: () => onTap(property),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF6E8),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFD8B88A)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  previewImages[index % previewImages.length],
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFFFE8C5)),
-                ),
-                Container(
-                  color: Colors.black.withValues(alpha:0.18),
-                ),
-                const Center(
-                  child: Icon(Icons.visibility_outlined, size: 30, color: Colors.white),
-                ),
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  bottom: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha:0.42),
-                      borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(13)),
+                    child: Image.network(
+                      property.thumbnailUrl,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: const Color(0xFFFFE8C5),
+                        child: const Center(
+                          child: Icon(Icons.image_not_supported_rounded, color: Color(0xFF8E4E16)),
+                        ),
+                      ),
                     ),
-                    child: Text(
-                      'Unit ${index + 1} - Rp ${(5 + index) * 100} jt',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
-                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        property.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF3A2B1F),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        property.location,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF6D5540),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        propertyService.formatPrice(property.price),
+                        style: const TextStyle(
+                          color: Color(0xFF8E4E16),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ),
+        );
+      },
+    );
+  }
+}
+
+class _PropertyStateCard extends StatelessWidget {
+  final String message;
+  final String buttonLabel;
+  final VoidCallback onPressed;
+
+  const _PropertyStateCard({
+    required this.message,
+    required this.buttonLabel,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE8CFB0)),
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.home_work_rounded, size: 40, color: Color(0xFF8E4E16)),
+          const SizedBox(height: 10),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF574332),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1E2B5B),
+              foregroundColor: Colors.white,
+            ),
+            child: Text(buttonLabel),
+          ),
+        ],
       ),
     );
   }
@@ -2220,18 +2384,3 @@ class _OfficeBranch {
   });
 }
 
-class _PromoCardData {
-  final String image;
-  final String title;
-  final String caption;
-  final String location;
-  final String price;
-
-  const _PromoCardData({
-    required this.image,
-    required this.title,
-    required this.caption,
-    required this.location,
-    required this.price,
-  });
-}

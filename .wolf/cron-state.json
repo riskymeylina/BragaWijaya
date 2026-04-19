@@ -1,7 +1,32 @@
 {
-  "last_heartbeat": "2026-04-19T16:40:35.044Z",
+  "last_heartbeat": "2026-04-19T18:10:34.828Z",
   "engine_status": "running",
-  "execution_log": [],
+  "execution_log": [
+    {
+      "task_id": "anatomy-rescan",
+      "status": "success",
+      "timestamp": "2026-04-19T16:43:34.293Z",
+      "duration_ms": 182
+    },
+    {
+      "task_id": "anatomy-rescan",
+      "status": "success",
+      "timestamp": "2026-04-19T17:00:00.990Z",
+      "duration_ms": 219
+    },
+    {
+      "task_id": "token-audit",
+      "status": "success",
+      "timestamp": "2026-04-19T17:00:00.995Z",
+      "duration_ms": 2
+    },
+    {
+      "task_id": "project-suggestions",
+      "status": "success",
+      "timestamp": "2026-04-19T17:27:34.484Z",
+      "duration_ms": 25594
+    }
+  ],
   "dead_letter_queue": [],
   "upcoming": []
 }

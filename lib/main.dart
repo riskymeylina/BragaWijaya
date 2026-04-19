@@ -9,6 +9,7 @@ import 'screens/auth/reset_password_screen.dart';
 import 'screens/home/home_page.dart';
 import 'screens/home/promo_properti_page.dart';
 import 'screens/notifications/notifications_page.dart';
+import 'screens/property/property_detail_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -31,6 +32,25 @@ class MyApp extends StatelessWidget {
         ),
       ),
       initialRoute: '/splash',
+      onGenerateRoute: (settings) {
+        if (settings.name == '/property-detail') {
+          final propertyId = settings.arguments as int?;
+          if (propertyId == null) {
+            return MaterialPageRoute(
+              builder: (_) => const Scaffold(
+                body: Center(child: Text('ID properti tidak ditemukan')),
+              ),
+            );
+          }
+
+          return MaterialPageRoute(
+            builder: (_) => PropertyDetailPage(propertyId: propertyId),
+            settings: settings,
+          );
+        }
+
+        return null;
+      },
       routes: {
         '/splash': (context) => const SplashScreen(),
         '/onboarding': (context) => const OnboardingScreen(),

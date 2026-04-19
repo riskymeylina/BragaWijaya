@@ -6,7 +6,7 @@
 
 ## User Preferences
 
-<!-- How the user likes things done. Code style, tools, patterns, communication. -->
+- Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 
 ## Key Learnings
 
@@ -20,4 +20,4 @@
 
 ## Decision Log
 
-<!-- Significant technical decisions with rationale. Why X was chosen over Y. -->
+- [2026-04-19] Gambar properti disimpan sebagai path stabil `/uploads/properties/...` di database, lalu controller membentuk URL final dari request host aktif. Dipilih agar seed tetap portable untuk emulator, web, dan host lokal lain tanpa migrasi ulang per environment.

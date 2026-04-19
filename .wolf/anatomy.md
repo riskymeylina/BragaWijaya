@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-19T16:39:32.376Z
-> Files: 520 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-19T18:26:46.309Z
+> Files: 534 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1176,3 +1176,53 @@
 - `LOCK` (~0 tok)
 - `LOG` (~0 tok)
 - `LOG.old` (~0 tok)
+
+## C:/Users/charl/.claude/plans/
+
+- `buat-page-detail-properti-mellow-creek.md` — Context (~2297 tok)
+
+## backend/
+
+- `schema.sql` — Database schema (~687 tok)
+
+## backend/migrations/
+
+- `0003_create_properties.sql` — SQL: tables: properties (~1226 tok)
+- `0004_sync_property_image_paths.sql` (~105 tok)
+
+## backend/src/
+
+- `app.js` — API routes: GET (1 endpoints) (~202 tok)
+
+## backend/src/controllers/
+
+- `propertyController.js` — API routes: GET (1 endpoints) (~714 tok)
+
+## backend/src/routes/
+
+- `propertyRoutes.js` — API routes: GET (2 endpoints) (~80 tok)
+
+## backend/src/services/
+
+- `propertyService.js` — pool: findAllAvailableProperties, findPropertyById (~342 tok)
+
+## lib/
+
+- `main.dart` — Stateless widget: MyApp (~645 tok)
+
+## lib/models/
+
+- `property_model.dart` — Class: PropertyModel (~579 tok)
+
+## lib/screens/home/
+
+- `home_page.dart` — Stateful widget: HomePage (~21957 tok)
+- `promo_properti_page.dart` — Stateful widget: PromoPropertiPage (~1800 tok)
+
+## lib/screens/property/
+
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~4277 tok)
+
+## lib/services/
+
+- `property_service.dart` — Class: PropertyService (~711 tok)

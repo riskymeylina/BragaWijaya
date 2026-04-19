@@ -1,4 +1,181 @@
 {
   "version": 1,
-  "bugs": []
+  "bugs": [
+    {
+      "id": "bug-001",
+      "timestamp": "2026-04-19T16:58:02.581Z",
+      "error_message": "Wrong reference: image_url should be URL",
+      "file": "C:/Users/charl/.claude/plans/buat-page-detail-properti-mellow-creek.md",
+      "root_cause": "Used \"image_url\" instead of \"URL\"",
+      "fix": "Changed image_url → URL",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-19T16:58:02.581Z"
+    },
+    {
+      "id": "bug-002",
+      "timestamp": "2026-04-19T17:02:01.360Z",
+      "error_message": "Missing import: ./routes/propertyRoutes",
+      "file": "backend/src/app.js",
+      "root_cause": "Module(s) not imported: ./routes/propertyRoutes",
+      "fix": "Added import(s) for ./routes/propertyRoutes",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-19T17:02:01.360Z"
+    },
+    {
+      "id": "bug-003",
+      "timestamp": "2026-04-19T17:04:19.895Z",
+      "error_message": "Missing import: screens/property/property_detail_page.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/property/property_detail_page.dart",
+      "fix": "Added import(s) for screens/property/property_detail_page.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-19T17:04:19.895Z"
+    },
+    {
+      "id": "bug-004",
+      "timestamp": "2026-04-19T17:05:44.437Z",
+      "error_message": "Missing import: ../../models/property_model.dart, ../../services/property_service.dart",
+      "file": "lib/screens/home/home_page.dart",
+      "root_cause": "Module(s) not imported: ../../models/property_model.dart, ../../services/property_service.dart",
+      "fix": "Added import(s) for ../../models/property_model.dart, ../../services/property_service.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-19T17:05:44.437Z"
+    },
+    {
+      "id": "bug-005",
+      "timestamp": "2026-04-19T17:06:17.459Z",
+      "error_message": "Missing guard clause",
+      "file": "lib/screens/home/home_page.dart",
+      "root_cause": "No early return/throw for edge case: mounted",
+      "fix": "Added guard clause: if (mounted)",
+      "tags": [
+        "auto-detected",
+        "guard-clause",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-19T17:06:17.459Z"
+    },
+    {
+      "id": "bug-006",
+      "timestamp": "2026-04-19T17:06:56.070Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/screens/home/home_page.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check) | Also: if (_isLoadingProperties); const Padding( | Also: final PropertyModel property;; final String priceLabel;",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 3,
+      "last_seen": "2026-04-19T17:08:14.066Z"
+    },
+    {
+      "id": "bug-007",
+      "timestamp": "2026-04-19T18:20:03.608Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/migrations/0003_create_properties.sql",
+      "root_cause": "Had 'http://10.0.2.2:3000/uploads/properties/royal-mer",
+      "fix": "Changed to 'http://10.0.2.2:3000/uploads/properties/Thumnails",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "sql"
+      ],
+      "related_bugs": [],
+      "occurrences": 5,
+      "last_seen": "2026-04-19T18:20:21.544Z"
+    },
+    {
+      "id": "bug-008",
+      "timestamp": "2026-04-19T18:24:33.303Z",
+      "error_message": "Significant refactor of ",
+      "file": "C:/Users/charl/.claude/plans/buat-page-detail-properti-mellow-creek.md",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→3 lines (2 removed) | Also: Semua seed property harus mengisi `thumbnail_url` ; Karena `0003_create_properties.sql` bisa saja suda",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-04-19T18:24:43.269Z"
+    },
+    {
+      "id": "bug-009",
+      "timestamp": "2026-04-19T18:26:18.199Z",
+      "error_message": "Significant refactor of ",
+      "file": "backend/src/controllers/propertyController.js",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 23→36 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-19T18:26:18.199Z"
+    },
+    {
+      "id": "bug-010",
+      "timestamp": "2026-04-19T18:26:23.118Z",
+      "error_message": "Wrong reference: buildPropertyPayload should be property",
+      "file": "backend/src/controllers/propertyController.js",
+      "root_cause": "Used \"buildPropertyPayload\" instead of \"property\"",
+      "fix": "Changed buildPropertyPayload → property",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-04-19T18:26:27.787Z"
+    },
+    {
+      "id": "bug-011",
+      "timestamp": "2026-04-19T18:26:33.267Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/migrations/0003_create_properties.sql",
+      "root_cause": "Had 'http://10.0.2.2:3000/uploads/properties/Thumnails",
+      "fix": "Changed to '/uploads/properties/Thumnails.jpg'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "sql"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-04-19T18:26:39.021Z"
+    }
+  ]
 }
