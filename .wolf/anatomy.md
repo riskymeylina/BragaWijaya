@@ -1,0 +1,1178 @@
+# anatomy.md
+
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-19T16:39:32.376Z
+> Files: 520 tracked | Anatomy hits: 0 | Misses: 0
+
+## ./
+
+- `.flutter-plugins-dependencies` (~2515 tok)
+- `.gitignore` — Git ignore rules (~200 tok)
+- `.metadata` — This file tracks properties of this Flutter project. (~467 tok)
+- `analysis_options.yaml` — This file configures the analyzer, which statically analyzes Dart code to (~414 tok)
+- `CLAUDE.md` — OpenWolf (~57 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~369 tok)
+- `README.md` — Project documentation (~142 tok)
+
+## .claude/
+
+- `.gitignore` — Git ignore rules (~9 tok)
+- `settings.json` (~441 tok)
+- `settings.local.json` (~177 tok)
+
+## .claude/rules/
+
+- `openwolf.md` (~313 tok)
+
+## .claude/worktrees/agent-a1fd7251/
+
+- `.flutter-plugins-dependencies` (~1854 tok)
+- `.gitignore` — Git ignore rules (~200 tok)
+- `.metadata` — This file tracks properties of this Flutter project. (~467 tok)
+- `analysis_options.yaml` — This file configures the analyzer, which statically analyzes Dart code to (~414 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~349 tok)
+- `README.md` — Project documentation (~142 tok)
+
+## .claude/worktrees/agent-a1fd7251/.claude/
+
+- `settings.local.json` (~116 tok)
+
+## .claude/worktrees/agent-a1fd7251/.dart_tool/
+
+- `package_config.json` (~4172 tok)
+- `package_graph.json` (~3428 tok)
+- `version` (~2 tok)
+
+## .claude/worktrees/agent-a1fd7251/.dart_tool/dartpad/
+
+- `web_plugin_registrant.dart` — Flutter web plugin registrant file. (~178 tok)
+
+## .claude/worktrees/agent-a1fd7251/.dart_tool/extension_discovery/
+
+- `vs_code.json` (~24 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/
+
+- `.gitignore` — Git ignore rules (~72 tok)
+- `build.gradle.kts` — Gradle Kotlin build configuration (~150 tok)
+- `gradle.properties` (~46 tok)
+- `local.properties` (~21 tok)
+- `settings.gradle.kts` — Gradle Kotlin settings (~213 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/.gradle/8.12/
+
+- `gc.properties` (~0 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/.gradle/buildOutputCleanup/
+
+- `cache.properties` — Wed Apr 01 21:33:33 WIB 2026 (~14 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/.gradle/vcs-1/
+
+- `gc.properties` (~0 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/
+
+- `build.gradle.kts` — Gradle Kotlin build configuration (~381 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/debug/
+
+- `AndroidManifest.xml` (~110 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/
+
+- `AndroidManifest.xml` (~640 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/java/io/flutter/plugins/
+
+- `GeneratedPluginRegistrant.java` — Generated file. Do not edit. (~527 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/kotlin/com/example/mobile/
+
+- `MainActivity.kt` — Declares MainActivity (~34 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/res/drawable-v21/
+
+- `launch_background.xml` (~129 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/res/drawable/
+
+- `launch_background.xml` (~128 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/res/values-night/
+
+- `styles.xml` (~290 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/main/res/values/
+
+- `styles.xml` (~290 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/app/src/profile/
+
+- `AndroidManifest.xml` (~110 tok)
+
+## .claude/worktrees/agent-a1fd7251/android/gradle/wrapper/
+
+- `gradle-wrapper.properties` (~55 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/
+
+- `.gitignore` — Git ignore rules (~161 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Flutter/
+
+- `AppFrameworkInfo.plist` (~214 tok)
+- `Debug.xcconfig` — include "Generated.xcconfig" (~9 tok)
+- `flutter_export_environment.sh` — This is a generated file; do not edit or check into version control. (~152 tok)
+- `Generated.xcconfig` — This is a generated file; do not edit or check into version control. (~134 tok)
+- `Release.xcconfig` — include "Generated.xcconfig" (~9 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Flutter/ephemeral/
+
+- `flutter_lldb_helper.py` — handle_new_rx_page (~365 tok)
+- `flutter_lldbinit` (~29 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner.xcodeproj/
+
+- `project.pbxproj` — !$*UTF8*$! (~6469 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner.xcodeproj/project.xcworkspace/
+
+- `contents.xcworkspacedata` (~38 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+- `WorkspaceSettings.xcsettings` (~63 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner.xcodeproj/xcshareddata/xcschemes/
+
+- `Runner.xcscheme` (~1050 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner.xcworkspace/
+
+- `contents.xcworkspacedata` (~43 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+- `WorkspaceSettings.xcsettings` (~63 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner/
+
+- `AppDelegate.swift` — AppDelegate: application (~108 tok)
+- `GeneratedPluginRegistrant.h` — clang-format off (~108 tok)
+- `GeneratedPluginRegistrant.m` — clang-format off (~315 tok)
+- `Info.plist` (~562 tok)
+- `Runner-Bridging-Header.h` — import "GeneratedPluginRegistrant.h" (~12 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner/Assets.xcassets/AppIcon.appiconset/
+
+- `Contents.json` (~755 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner/Assets.xcassets/LaunchImage.imageset/
+
+- `Contents.json` (~119 tok)
+- `README.md` — Project documentation (~85 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/Runner/Base.lproj/
+
+- `LaunchScreen.storyboard` (~644 tok)
+- `Main.storyboard` (~435 tok)
+
+## .claude/worktrees/agent-a1fd7251/ios/RunnerTests/
+
+- `RunnerTests.swift` — RunnerTests: testExample (~80 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/
+
+- `main.dart` — Stateless widget: MyApp (~472 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/screens/auth/
+
+- `forgot_password_screen.dart` — lib/auth/forgot_password_screen.dart (~2352 tok)
+- `login_screen.dart` — lib/screens/login_screen.dart (~3836 tok)
+- `register_screen.dart` — lib/screens/auth/register_screen.dart (~3297 tok)
+- `reset_password_screen.dart` — lib/auth/reset_password_screen.dart (~1856 tok)
+- `verify_code_screen.dart` — lib/auth/verify_code_screen.dart (~1898 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/screens/home/
+
+- `home_page.dart` — Stateful widget: HomePage (~18917 tok)
+- `promo_properti_page.dart` — Stateless widget: PromoPropertiPage (~1239 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/screens/notifications/
+
+- `notifications_page.dart` — lib/models/notification_page.dart (~3647 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/screens/onboarding/
+
+- `onboarding_screen.dart` — lib/screens/onboarding/onboarding_screen.dart (~1574 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/screens/splash/
+
+- `splash_screen.dart` — Stateful widget: SplashScreen (~1886 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/services/
+
+- `auth_service.dart` — UserRoles: normalize, label, _extractNameFromEmail, _inferRoleFromEmail (~999 tok)
+
+## .claude/worktrees/agent-a1fd7251/lib/widgets/
+
+- `bottom_nav_section.dart` — Stateless widget: BottomNavSection (~1172 tok)
+
+## .claude/worktrees/agent-a1fd7251/linux/
+
+- `.gitignore` — Git ignore rules (~6 tok)
+- `CMakeLists.txt` — CMake build configuration (~1220 tok)
+
+## .claude/worktrees/agent-a1fd7251/linux/flutter/
+
+- `CMakeLists.txt` — CMake build configuration (~726 tok)
+- `generated_plugin_registrant.cc` — clang-format off (~191 tok)
+- `generated_plugin_registrant.h` — clang-format off (~87 tok)
+- `generated_plugins.cmake` (~209 tok)
+
+## .claude/worktrees/agent-a1fd7251/linux/runner/
+
+- `CMakeLists.txt` — CMake build configuration (~250 tok)
+- `main.cc` — include "my_application.h" (~50 tok)
+- `my_application.cc` — include "my_application.h" (~1464 tok)
+- `my_application.h` — my_application_new: (~116 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/
+
+- `.gitignore` — Git ignore rules (~26 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Flutter/
+
+- `Flutter-Debug.xcconfig` — include "ephemeral/Flutter-Generated.xcconfig" (~14 tok)
+- `Flutter-Release.xcconfig` — include "ephemeral/Flutter-Generated.xcconfig" (~14 tok)
+- `GeneratedPluginRegistrant.swift` (~130 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Flutter/ephemeral/
+
+- `flutter_export_environment.sh` — This is a generated file; do not edit or check into version control. (~141 tok)
+- `Flutter-Generated.xcconfig` — This is a generated file; do not edit or check into version control. (~105 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner.xcodeproj/
+
+- `project.pbxproj` — !$*UTF8*$! (~7211 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner.xcodeproj/xcshareddata/xcschemes/
+
+- `Runner.xcscheme` (~1009 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner.xcworkspace/
+
+- `contents.xcworkspacedata` (~43 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner/
+
+- `AppDelegate.swift` — AppDelegate: applicationShouldTerminateAfterLastWindowClosed, applicationSupportsSecureRestorableState (~87 tok)
+- `DebugProfile.entitlements` (~96 tok)
+- `Info.plist` (~292 tok)
+- `MainFlutterWindow.swift` — MainFlutterWindow: awakeFromNib (~108 tok)
+- `Release.entitlements` (~67 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner/Assets.xcassets/AppIcon.appiconset/
+
+- `Contents.json` (~389 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner/Base.lproj/
+
+- `MainMenu.xib` (~6418 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/Runner/Configs/
+
+- `AppInfo.xcconfig` — Application-level settings for the Runner target. (~164 tok)
+- `Debug.xcconfig` — include "../../Flutter/Flutter-Debug.xcconfig" (~22 tok)
+- `Release.xcconfig` — include "../../Flutter/Flutter-Release.xcconfig" (~22 tok)
+- `Warnings.xcconfig` (~159 tok)
+
+## .claude/worktrees/agent-a1fd7251/macos/RunnerTests/
+
+- `RunnerTests.swift` — RunnerTests: testExample (~81 tok)
+
+## .claude/worktrees/agent-a1fd7251/test/
+
+- `widget_test.dart` — This is a basic Flutter widget test. (~290 tok)
+
+## .claude/worktrees/agent-a1fd7251/web/
+
+- `index.html` — mobile (~333 tok)
+- `manifest.json` (~270 tok)
+
+## .claude/worktrees/agent-a1fd7251/windows/
+
+- `.gitignore` — Git ignore rules (~83 tok)
+- `CMakeLists.txt` — CMake build configuration (~1064 tok)
+
+## .claude/worktrees/agent-a1fd7251/windows/flutter/
+
+- `CMakeLists.txt` — CMake build configuration (~963 tok)
+- `generated_plugin_registrant.cc` — clang-format off (~172 tok)
+- `generated_plugin_registrant.h` — clang-format off (~87 tok)
+- `generated_plugins.cmake` (~217 tok)
+
+## .claude/worktrees/agent-a1fd7251/windows/runner/
+
+- `CMakeLists.txt` — CMake build configuration (~459 tok)
+- `flutter_window.cpp` — include "flutter_window.h" (~627 tok)
+- `flutter_window.h` — ifndef RUNNER_FLUTTER_WINDOW_H_ (~275 tok)
+- `main.cpp` — include <flutter/dart_project.h> (~372 tok)
+- `resource.h` — {{NO_DEPENDENCIES}} (~128 tok)
+- `runner.exe.manifest` (~165 tok)
+- `Runner.rc` — Microsoft Visual C++ generated resource script. (~838 tok)
+- `utils.cpp` — include "utils.h" (~532 tok)
+- `utils.h` — ifndef RUNNER_UTILS_H_ (~198 tok)
+- `win32_window.cpp` — include "win32_window.h" (~2521 tok)
+- `win32_window.h` — ifndef RUNNER_WIN32_WINDOW_H_ (~1036 tok)
+
+## .claude/worktrees/agent-a7cda9fb/
+
+- `.flutter-plugins-dependencies` (~1854 tok)
+- `.gitignore` — Git ignore rules (~200 tok)
+- `.metadata` — This file tracks properties of this Flutter project. (~467 tok)
+- `analysis_options.yaml` — This file configures the analyzer, which statically analyzes Dart code to (~414 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~349 tok)
+- `README.md` — Project documentation (~142 tok)
+
+## .claude/worktrees/agent-a7cda9fb/.claude/
+
+- `settings.local.json` (~21 tok)
+
+## .claude/worktrees/agent-a7cda9fb/.dart_tool/
+
+- `package_config.json` (~4172 tok)
+- `package_graph.json` (~3428 tok)
+- `version` (~2 tok)
+
+## .claude/worktrees/agent-a7cda9fb/.dart_tool/dartpad/
+
+- `web_plugin_registrant.dart` — Flutter web plugin registrant file. (~178 tok)
+
+## .claude/worktrees/agent-a7cda9fb/.dart_tool/extension_discovery/
+
+- `vs_code.json` (~24 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/
+
+- `.gitignore` — Git ignore rules (~72 tok)
+- `build.gradle.kts` — Gradle Kotlin build configuration (~150 tok)
+- `gradle.properties` (~46 tok)
+- `local.properties` (~21 tok)
+- `settings.gradle.kts` — Gradle Kotlin settings (~213 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/.gradle/8.12/
+
+- `gc.properties` (~0 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/.gradle/buildOutputCleanup/
+
+- `cache.properties` — Wed Apr 01 21:33:36 WIB 2026 (~14 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/.gradle/vcs-1/
+
+- `gc.properties` (~0 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/
+
+- `build.gradle.kts` — Gradle Kotlin build configuration (~381 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/debug/
+
+- `AndroidManifest.xml` (~110 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/
+
+- `AndroidManifest.xml` (~640 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/java/io/flutter/plugins/
+
+- `GeneratedPluginRegistrant.java` — Generated file. Do not edit. (~527 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/kotlin/com/example/mobile/
+
+- `MainActivity.kt` — Declares MainActivity (~34 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/res/drawable-v21/
+
+- `launch_background.xml` (~129 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/res/drawable/
+
+- `launch_background.xml` (~128 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/res/values-night/
+
+- `styles.xml` (~290 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/main/res/values/
+
+- `styles.xml` (~290 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/app/src/profile/
+
+- `AndroidManifest.xml` (~110 tok)
+
+## .claude/worktrees/agent-a7cda9fb/android/gradle/wrapper/
+
+- `gradle-wrapper.properties` (~55 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/
+
+- `.gitignore` — Git ignore rules (~161 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Flutter/
+
+- `AppFrameworkInfo.plist` (~214 tok)
+- `Debug.xcconfig` — include "Generated.xcconfig" (~9 tok)
+- `flutter_export_environment.sh` — This is a generated file; do not edit or check into version control. (~152 tok)
+- `Generated.xcconfig` — This is a generated file; do not edit or check into version control. (~134 tok)
+- `Release.xcconfig` — include "Generated.xcconfig" (~9 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Flutter/ephemeral/
+
+- `flutter_lldb_helper.py` — handle_new_rx_page (~365 tok)
+- `flutter_lldbinit` (~29 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner.xcodeproj/
+
+- `project.pbxproj` — !$*UTF8*$! (~6469 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner.xcodeproj/project.xcworkspace/
+
+- `contents.xcworkspacedata` (~38 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+- `WorkspaceSettings.xcsettings` (~63 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner.xcodeproj/xcshareddata/xcschemes/
+
+- `Runner.xcscheme` (~1050 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner.xcworkspace/
+
+- `contents.xcworkspacedata` (~43 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+- `WorkspaceSettings.xcsettings` (~63 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner/
+
+- `AppDelegate.swift` — AppDelegate: application (~108 tok)
+- `GeneratedPluginRegistrant.h` — clang-format off (~108 tok)
+- `GeneratedPluginRegistrant.m` — clang-format off (~315 tok)
+- `Info.plist` (~562 tok)
+- `Runner-Bridging-Header.h` — import "GeneratedPluginRegistrant.h" (~12 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner/Assets.xcassets/AppIcon.appiconset/
+
+- `Contents.json` (~755 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner/Assets.xcassets/LaunchImage.imageset/
+
+- `Contents.json` (~119 tok)
+- `README.md` — Project documentation (~85 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/Runner/Base.lproj/
+
+- `LaunchScreen.storyboard` (~644 tok)
+- `Main.storyboard` (~435 tok)
+
+## .claude/worktrees/agent-a7cda9fb/ios/RunnerTests/
+
+- `RunnerTests.swift` — RunnerTests: testExample (~80 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/
+
+- `main.dart` — Stateless widget: MyApp (~472 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/screens/auth/
+
+- `forgot_password_screen.dart` — lib/auth/forgot_password_screen.dart (~2352 tok)
+- `login_screen.dart` — lib/screens/login_screen.dart (~3836 tok)
+- `register_screen.dart` — lib/screens/auth/register_screen.dart (~3297 tok)
+- `reset_password_screen.dart` — lib/auth/reset_password_screen.dart (~1856 tok)
+- `verify_code_screen.dart` — lib/auth/verify_code_screen.dart (~1898 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/screens/home/
+
+- `home_page.dart` — Stateful widget: HomePage (~18917 tok)
+- `promo_properti_page.dart` — Stateless widget: PromoPropertiPage (~1239 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/screens/notifications/
+
+- `notifications_page.dart` — lib/models/notification_page.dart (~3647 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/screens/onboarding/
+
+- `onboarding_screen.dart` — lib/screens/onboarding/onboarding_screen.dart (~1574 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/screens/splash/
+
+- `splash_screen.dart` — Stateful widget: SplashScreen (~1886 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/services/
+
+- `auth_service.dart` — UserRoles: normalize, label, _extractNameFromEmail, _inferRoleFromEmail (~999 tok)
+
+## .claude/worktrees/agent-a7cda9fb/lib/widgets/
+
+- `bottom_nav_section.dart` — Stateless widget: BottomNavSection (~1172 tok)
+
+## .claude/worktrees/agent-a7cda9fb/linux/
+
+- `.gitignore` — Git ignore rules (~6 tok)
+- `CMakeLists.txt` — CMake build configuration (~1220 tok)
+
+## .claude/worktrees/agent-a7cda9fb/linux/flutter/
+
+- `CMakeLists.txt` — CMake build configuration (~726 tok)
+- `generated_plugin_registrant.cc` — clang-format off (~191 tok)
+- `generated_plugin_registrant.h` — clang-format off (~87 tok)
+- `generated_plugins.cmake` (~209 tok)
+
+## .claude/worktrees/agent-a7cda9fb/linux/runner/
+
+- `CMakeLists.txt` — CMake build configuration (~250 tok)
+- `main.cc` — include "my_application.h" (~50 tok)
+- `my_application.cc` — include "my_application.h" (~1464 tok)
+- `my_application.h` — my_application_new: (~116 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/
+
+- `.gitignore` — Git ignore rules (~26 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Flutter/
+
+- `Flutter-Debug.xcconfig` — include "ephemeral/Flutter-Generated.xcconfig" (~14 tok)
+- `Flutter-Release.xcconfig` — include "ephemeral/Flutter-Generated.xcconfig" (~14 tok)
+- `GeneratedPluginRegistrant.swift` (~130 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Flutter/ephemeral/
+
+- `flutter_export_environment.sh` — This is a generated file; do not edit or check into version control. (~141 tok)
+- `Flutter-Generated.xcconfig` — This is a generated file; do not edit or check into version control. (~105 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner.xcodeproj/
+
+- `project.pbxproj` — !$*UTF8*$! (~7211 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner.xcodeproj/xcshareddata/xcschemes/
+
+- `Runner.xcscheme` (~1009 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner.xcworkspace/
+
+- `contents.xcworkspacedata` (~43 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner/
+
+- `AppDelegate.swift` — AppDelegate: applicationShouldTerminateAfterLastWindowClosed, applicationSupportsSecureRestorableState (~87 tok)
+- `DebugProfile.entitlements` (~96 tok)
+- `Info.plist` (~292 tok)
+- `MainFlutterWindow.swift` — MainFlutterWindow: awakeFromNib (~108 tok)
+- `Release.entitlements` (~67 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner/Assets.xcassets/AppIcon.appiconset/
+
+- `Contents.json` (~389 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner/Base.lproj/
+
+- `MainMenu.xib` (~6418 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/Runner/Configs/
+
+- `AppInfo.xcconfig` — Application-level settings for the Runner target. (~164 tok)
+- `Debug.xcconfig` — include "../../Flutter/Flutter-Debug.xcconfig" (~22 tok)
+- `Release.xcconfig` — include "../../Flutter/Flutter-Release.xcconfig" (~22 tok)
+- `Warnings.xcconfig` (~159 tok)
+
+## .claude/worktrees/agent-a7cda9fb/macos/RunnerTests/
+
+- `RunnerTests.swift` — RunnerTests: testExample (~81 tok)
+
+## .claude/worktrees/agent-a7cda9fb/test/
+
+- `widget_test.dart` — This is a basic Flutter widget test. (~290 tok)
+
+## .claude/worktrees/agent-a7cda9fb/web/
+
+- `index.html` — mobile (~333 tok)
+- `manifest.json` (~270 tok)
+
+## .claude/worktrees/agent-a7cda9fb/windows/
+
+- `.gitignore` — Git ignore rules (~83 tok)
+- `CMakeLists.txt` — CMake build configuration (~1064 tok)
+
+## .claude/worktrees/agent-a7cda9fb/windows/flutter/
+
+- `CMakeLists.txt` — CMake build configuration (~963 tok)
+- `generated_plugin_registrant.cc` — clang-format off (~172 tok)
+- `generated_plugin_registrant.h` — clang-format off (~87 tok)
+- `generated_plugins.cmake` (~217 tok)
+
+## .claude/worktrees/agent-a7cda9fb/windows/runner/
+
+- `CMakeLists.txt` — CMake build configuration (~459 tok)
+- `flutter_window.cpp` — include "flutter_window.h" (~627 tok)
+- `flutter_window.h` — ifndef RUNNER_FLUTTER_WINDOW_H_ (~275 tok)
+- `main.cpp` — include <flutter/dart_project.h> (~372 tok)
+- `resource.h` — {{NO_DEPENDENCIES}} (~128 tok)
+- `runner.exe.manifest` (~165 tok)
+- `Runner.rc` — Microsoft Visual C++ generated resource script. (~838 tok)
+- `utils.cpp` — include "utils.h" (~532 tok)
+- `utils.h` — ifndef RUNNER_UTILS_H_ (~198 tok)
+- `win32_window.cpp` — include "win32_window.h" (~2521 tok)
+- `win32_window.h` — ifndef RUNNER_WIN32_WINDOW_H_ (~1036 tok)
+
+## .claude/worktrees/agent-ab05c0df/
+
+- `.flutter-plugins-dependencies` (~1854 tok)
+- `.gitignore` — Git ignore rules (~200 tok)
+- `.metadata` — This file tracks properties of this Flutter project. (~467 tok)
+- `analysis_options.yaml` — This file configures the analyzer, which statically analyzes Dart code to (~414 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~349 tok)
+- `README.md` — Project documentation (~142 tok)
+
+## .claude/worktrees/agent-ab05c0df/.claude/
+
+- `settings.local.json` (~123 tok)
+
+## .claude/worktrees/agent-ab05c0df/.dart_tool/
+
+- `package_config.json` (~4172 tok)
+- `package_graph.json` (~3428 tok)
+- `version` (~2 tok)
+
+## .claude/worktrees/agent-ab05c0df/.dart_tool/dartpad/
+
+- `web_plugin_registrant.dart` — Flutter web plugin registrant file. (~178 tok)
+
+## .claude/worktrees/agent-ab05c0df/.dart_tool/extension_discovery/
+
+- `vs_code.json` (~24 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/
+
+- `.gitignore` — Git ignore rules (~72 tok)
+- `build.gradle.kts` — Gradle Kotlin build configuration (~150 tok)
+- `gradle.properties` (~46 tok)
+- `local.properties` (~21 tok)
+- `settings.gradle.kts` — Gradle Kotlin settings (~213 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/.gradle/8.12/
+
+- `gc.properties` (~0 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/.gradle/buildOutputCleanup/
+
+- `cache.properties` — Wed Apr 01 21:33:36 WIB 2026 (~14 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/.gradle/vcs-1/
+
+- `gc.properties` (~0 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/
+
+- `build.gradle.kts` — Gradle Kotlin build configuration (~381 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/debug/
+
+- `AndroidManifest.xml` (~110 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/
+
+- `AndroidManifest.xml` (~640 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/java/io/flutter/plugins/
+
+- `GeneratedPluginRegistrant.java` — Generated file. Do not edit. (~527 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/kotlin/com/example/mobile/
+
+- `MainActivity.kt` — Declares MainActivity (~34 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/res/drawable-v21/
+
+- `launch_background.xml` (~129 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/res/drawable/
+
+- `launch_background.xml` (~128 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/res/values-night/
+
+- `styles.xml` (~290 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/main/res/values/
+
+- `styles.xml` (~290 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/app/src/profile/
+
+- `AndroidManifest.xml` (~110 tok)
+
+## .claude/worktrees/agent-ab05c0df/android/gradle/wrapper/
+
+- `gradle-wrapper.properties` (~55 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/
+
+- `.gitignore` — Git ignore rules (~161 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Flutter/
+
+- `AppFrameworkInfo.plist` (~214 tok)
+- `Debug.xcconfig` — include "Generated.xcconfig" (~9 tok)
+- `flutter_export_environment.sh` — This is a generated file; do not edit or check into version control. (~152 tok)
+- `Generated.xcconfig` — This is a generated file; do not edit or check into version control. (~134 tok)
+- `Release.xcconfig` — include "Generated.xcconfig" (~9 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Flutter/ephemeral/
+
+- `flutter_lldb_helper.py` — handle_new_rx_page (~365 tok)
+- `flutter_lldbinit` (~29 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner.xcodeproj/
+
+- `project.pbxproj` — !$*UTF8*$! (~6469 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner.xcodeproj/project.xcworkspace/
+
+- `contents.xcworkspacedata` (~38 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+- `WorkspaceSettings.xcsettings` (~63 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner.xcodeproj/xcshareddata/xcschemes/
+
+- `Runner.xcscheme` (~1050 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner.xcworkspace/
+
+- `contents.xcworkspacedata` (~43 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+- `WorkspaceSettings.xcsettings` (~63 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner/
+
+- `AppDelegate.swift` — AppDelegate: application (~108 tok)
+- `GeneratedPluginRegistrant.h` — clang-format off (~108 tok)
+- `GeneratedPluginRegistrant.m` — clang-format off (~315 tok)
+- `Info.plist` (~562 tok)
+- `Runner-Bridging-Header.h` — import "GeneratedPluginRegistrant.h" (~12 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner/Assets.xcassets/AppIcon.appiconset/
+
+- `Contents.json` (~755 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner/Assets.xcassets/LaunchImage.imageset/
+
+- `Contents.json` (~119 tok)
+- `README.md` — Project documentation (~85 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/Runner/Base.lproj/
+
+- `LaunchScreen.storyboard` (~644 tok)
+- `Main.storyboard` (~435 tok)
+
+## .claude/worktrees/agent-ab05c0df/ios/RunnerTests/
+
+- `RunnerTests.swift` — RunnerTests: testExample (~80 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/
+
+- `main.dart` — Stateless widget: MyApp (~472 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/screens/auth/
+
+- `forgot_password_screen.dart` — lib/auth/forgot_password_screen.dart (~2352 tok)
+- `login_screen.dart` — lib/screens/login_screen.dart (~3836 tok)
+- `register_screen.dart` — lib/screens/auth/register_screen.dart (~3297 tok)
+- `reset_password_screen.dart` — lib/auth/reset_password_screen.dart (~1856 tok)
+- `verify_code_screen.dart` — lib/auth/verify_code_screen.dart (~1898 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/screens/home/
+
+- `home_page.dart` — Stateful widget: HomePage (~18917 tok)
+- `promo_properti_page.dart` — Stateless widget: PromoPropertiPage (~1239 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/screens/notifications/
+
+- `notifications_page.dart` — lib/models/notification_page.dart (~3647 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/screens/onboarding/
+
+- `onboarding_screen.dart` — lib/screens/onboarding/onboarding_screen.dart (~1574 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/screens/splash/
+
+- `splash_screen.dart` — Stateful widget: SplashScreen (~1886 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/services/
+
+- `auth_service.dart` — UserRoles: normalize, label, _extractNameFromEmail, _inferRoleFromEmail (~999 tok)
+
+## .claude/worktrees/agent-ab05c0df/lib/widgets/
+
+- `bottom_nav_section.dart` — Stateless widget: BottomNavSection (~1172 tok)
+
+## .claude/worktrees/agent-ab05c0df/linux/
+
+- `.gitignore` — Git ignore rules (~6 tok)
+- `CMakeLists.txt` — CMake build configuration (~1220 tok)
+
+## .claude/worktrees/agent-ab05c0df/linux/flutter/
+
+- `CMakeLists.txt` — CMake build configuration (~726 tok)
+- `generated_plugin_registrant.cc` — clang-format off (~191 tok)
+- `generated_plugin_registrant.h` — clang-format off (~87 tok)
+- `generated_plugins.cmake` (~209 tok)
+
+## .claude/worktrees/agent-ab05c0df/linux/runner/
+
+- `CMakeLists.txt` — CMake build configuration (~250 tok)
+- `main.cc` — include "my_application.h" (~50 tok)
+- `my_application.cc` — include "my_application.h" (~1464 tok)
+- `my_application.h` — my_application_new: (~116 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/
+
+- `.gitignore` — Git ignore rules (~26 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Flutter/
+
+- `Flutter-Debug.xcconfig` — include "ephemeral/Flutter-Generated.xcconfig" (~14 tok)
+- `Flutter-Release.xcconfig` — include "ephemeral/Flutter-Generated.xcconfig" (~14 tok)
+- `GeneratedPluginRegistrant.swift` (~130 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Flutter/ephemeral/
+
+- `flutter_export_environment.sh` — This is a generated file; do not edit or check into version control. (~141 tok)
+- `Flutter-Generated.xcconfig` — This is a generated file; do not edit or check into version control. (~105 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner.xcodeproj/
+
+- `project.pbxproj` — !$*UTF8*$! (~7211 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner.xcodeproj/xcshareddata/xcschemes/
+
+- `Runner.xcscheme` (~1009 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner.xcworkspace/
+
+- `contents.xcworkspacedata` (~43 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner.xcworkspace/xcshareddata/
+
+- `IDEWorkspaceChecks.plist` (~66 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner/
+
+- `AppDelegate.swift` — AppDelegate: applicationShouldTerminateAfterLastWindowClosed, applicationSupportsSecureRestorableState (~87 tok)
+- `DebugProfile.entitlements` (~96 tok)
+- `Info.plist` (~292 tok)
+- `MainFlutterWindow.swift` — MainFlutterWindow: awakeFromNib (~108 tok)
+- `Release.entitlements` (~67 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner/Assets.xcassets/AppIcon.appiconset/
+
+- `Contents.json` (~389 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner/Base.lproj/
+
+- `MainMenu.xib` (~6418 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/Runner/Configs/
+
+- `AppInfo.xcconfig` — Application-level settings for the Runner target. (~164 tok)
+- `Debug.xcconfig` — include "../../Flutter/Flutter-Debug.xcconfig" (~22 tok)
+- `Release.xcconfig` — include "../../Flutter/Flutter-Release.xcconfig" (~22 tok)
+- `Warnings.xcconfig` (~159 tok)
+
+## .claude/worktrees/agent-ab05c0df/macos/RunnerTests/
+
+- `RunnerTests.swift` — RunnerTests: testExample (~81 tok)
+
+## .claude/worktrees/agent-ab05c0df/test/
+
+- `widget_test.dart` — This is a basic Flutter widget test. (~290 tok)
+
+## .claude/worktrees/agent-ab05c0df/web/
+
+- `index.html` — mobile (~333 tok)
+- `manifest.json` (~270 tok)
+
+## .claude/worktrees/agent-ab05c0df/windows/
+
+- `.gitignore` — Git ignore rules (~83 tok)
+- `CMakeLists.txt` — CMake build configuration (~1064 tok)
+
+## .claude/worktrees/agent-ab05c0df/windows/flutter/
+
+- `CMakeLists.txt` — CMake build configuration (~963 tok)
+- `generated_plugin_registrant.cc` — clang-format off (~172 tok)
+- `generated_plugin_registrant.h` — clang-format off (~87 tok)
+- `generated_plugins.cmake` (~217 tok)
+
+## .claude/worktrees/agent-ab05c0df/windows/runner/
+
+- `CMakeLists.txt` — CMake build configuration (~459 tok)
+- `flutter_window.cpp` — include "flutter_window.h" (~627 tok)
+- `flutter_window.h` — ifndef RUNNER_FLUTTER_WINDOW_H_ (~275 tok)
+- `main.cpp` — include <flutter/dart_project.h> (~372 tok)
+- `resource.h` — {{NO_DEPENDENCIES}} (~128 tok)
+- `runner.exe.manifest` (~165 tok)
+- `Runner.rc` — Microsoft Visual C++ generated resource script. (~838 tok)
+- `utils.cpp` — include "utils.h" (~532 tok)
+- `utils.h` — ifndef RUNNER_UTILS_H_ (~198 tok)
+- `win32_window.cpp` — include "win32_window.h" (~2521 tok)
+- `win32_window.h` — ifndef RUNNER_WIN32_WINDOW_H_ (~1036 tok)
+
+## .dart_tool/
+
+- `package_config.json` (~5050 tok)
+- `package_graph.json` (~4240 tok)
+- `version` (~2 tok)
+
+## .dart_tool/chrome-device/Default/
+
+- `Account Web Data` (~20754 tok)
+- `Account Web Data-journal` (~0 tok)
+- `Affiliation Database` (~14200 tok)
+- `Affiliation Database-journal` (~0 tok)
+- `BookmarkMergedSurfaceOrdering` (~2 tok)
+- `BrowsingTopicsSiteData` (~7646 tok)
+- `BrowsingTopicsSiteData-journal` (~0 tok)
+- `BrowsingTopicsState` (~111 tok)
+- `DIPS` (~9830 tok)
+- `Favicons` — Declares INTEGER (~11890 tok)
+- `Favicons-journal` (~0 tok)
+- `heavy_ad_intervention_opt_out.db-journal` (~0 tok)
+- `History` (~61051 tok)
+- `History-journal` (~0 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+- `Login Data` (~10923 tok)
+- `Login Data For Account` (~10923 tok)
+- `Login Data For Account-journal` (~0 tok)
+- `Login Data-journal` (~0 tok)
+- `MediaDeviceSalts` (~6554 tok)
+- `MediaDeviceSalts-journal` (~0 tok)
+- `Network Action Predictor` (~16383 tok)
+- `Network Action Predictor-journal` (~0 tok)
+- `passkey_enclave_state` (~18 tok)
+- `Preferences` (~6330 tok)
+- `PreferredApps` (~9 tok)
+- `README` (~48 tok)
+- `Secure Preferences` (~4092 tok)
+- `ServerCertificate` (~5462 tok)
+- `ServerCertificate-journal` (~0 tok)
+- `SharedStorage` (~1093 tok)
+- `Shortcuts` — Declares INTEGER (~5462 tok)
+- `Shortcuts-journal` (~0 tok)
+- `Top Sites` (~5462 tok)
+- `Top Sites-journal` (~0 tok)
+- `trusted_vault.pb` (~23 tok)
+- `Web Data` (~42053 tok)
+- `Web Data-journal` (~0 tok)
+
+## .dart_tool/chrome-device/Default/AutofillStrikeDatabase/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/BudgetDatabase/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/ClientCertificates/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Download Service/EntryDB/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Extension Rules/
+
+- `000003.log` (~61 tok)
+- `CURRENT` (~5 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~108 tok)
+- `LOG.old` (~108 tok)
+- `MANIFEST-000001` (~11 tok)
+
+## .dart_tool/chrome-device/Default/Extension Scripts/
+
+- `000003.log` (~61 tok)
+- `CURRENT` (~5 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~109 tok)
+- `LOG.old` (~109 tok)
+- `MANIFEST-000001` (~11 tok)
+
+## .dart_tool/chrome-device/Default/Extension State/
+
+- `000003.log` (~183 tok)
+- `CURRENT` (~5 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~108 tok)
+- `LOG.old` (~108 tok)
+- `MANIFEST-000001` (~11 tok)
+
+## .dart_tool/chrome-device/Default/Feature Engagement Tracker/AvailabilityDB/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Feature Engagement Tracker/EventDB/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/GCM Store/
+
+- `000003.log` (~317 tok)
+- `CURRENT` (~5 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~94 tok)
+- `MANIFEST-000001` (~11 tok)
+
+## .dart_tool/chrome-device/Default/GCM Store/Encryption/
+
+- `000003.log` (~0 tok)
+- `CURRENT` (~5 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~110 tok)
+- `LOG.old` (~110 tok)
+- `MANIFEST-000001` (~11 tok)
+
+## .dart_tool/chrome-device/Default/Local Storage/leveldb/
+
+- `000003.log` (~14028 tok)
+- `CURRENT` (~5 tok)
+- `LOCK` (~0 tok)
+- `LOG` (~111 tok)
+- `LOG.old` (~111 tok)
+- `MANIFEST-000001` (~11 tok)
+
+## .dart_tool/chrome-device/Default/Network/
+
+- `Cookies` — Declares INTEGER (~5462 tok)
+- `Cookies-journal` (~0 tok)
+- `Network Persistent State` (~2090 tok)
+- `NetworkDataMigrated` (~0 tok)
+- `Reporting and NEL` (~9827 tok)
+- `Reporting and NEL-journal` (~0 tok)
+- `TransportSecurity` (~185 tok)
+- `Trust Tokens` (~9831 tok)
+- `Trust Tokens-journal` (~0 tok)
+
+## .dart_tool/chrome-device/Default/PersistentOriginTrials/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Safe Browsing Network/
+
+- `NetworkDataMigrated` (~0 tok)
+- `Safe Browsing Cookies` — Declares INTEGER (~5462 tok)
+- `Safe Browsing Cookies-journal` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Segmentation Platform/SegmentInfoDB/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Segmentation Platform/SignalDB/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/Segmentation Platform/SignalStorageConfigDB/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+
+## .dart_tool/chrome-device/Default/chrome_cart_db/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/commerce_subscription_db/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/discount_infos_db/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/discounts_db/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/optimization_guide_hint_cache_store/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)
+
+## .dart_tool/chrome-device/Default/parcel_tracking_db/
+
+- `LOCK` (~0 tok)
+- `LOG` (~0 tok)
+- `LOG.old` (~0 tok)

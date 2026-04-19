@@ -1485,31 +1485,6 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: OutlinedButton.icon(
-              onPressed: _canChangeProfilePhoto ? _showPhotoSourceSheet : null,
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFCC9D6A)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                foregroundColor: const Color(0xFF7F4A1E),
-                backgroundColor: const Color(0xFFFFF1DE),
-              ),
-              icon: _isUploadingProfilePhoto
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.photo_camera_rounded),
-              label: Text(
-                _isUploadingProfilePhoto ? 'Mengunggah Foto...' : 'Ganti Foto Profil',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
