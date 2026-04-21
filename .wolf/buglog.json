@@ -199,6 +199,24 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-04-21T00:20:00.000Z"
+    },
+    {
+      "id": "bug-013",
+      "timestamp": "2026-04-21T10:12:00.000Z",
+      "error_message": "Field password belum memiliki opsi show/hide di seluruh auth screen",
+      "file": "lib/screens/auth/login_screen.dart, lib/screens/auth/register_screen.dart, lib/screens/auth/reset_password_screen.dart",
+      "root_cause": "Input password memakai obscureText statis tanpa state visibility toggle per field",
+      "fix": "Menambah state visibility + suffixIcon eye toggle pada semua password field termasuk konfirmasi password",
+      "tags": [
+        "user-reported",
+        "auth-ui",
+        "password-visibility",
+        "dart",
+        "flutter"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-21T10:12:00.000Z"
     }
   ]
 }

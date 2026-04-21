@@ -8,6 +8,7 @@
 
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 - Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
+- Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
 
 ## Key Learnings
 

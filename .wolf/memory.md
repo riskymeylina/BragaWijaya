@@ -73,3 +73,4 @@
 | 00:01 | Restored the original detail layout and added a gallery section below the address block | lib/screens/property/property_detail_page.dart | success | ~0 |
 | 00:02 | Made gallery thumbnails open a larger preview modal with title and facility details | lib/screens/property/property_detail_page.dart | success | ~0 |
 | 00:20 | Synced property detail gallery end-to-end (migration+seed, backend payload, Flutter model/UI backend-driven) | backend/migrations/0005_create_property_gallery_images.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, lib/models/property_model.dart, lib/screens/property/property_detail_page.dart | success | ~4200 |
+| 10:12 | Added show/hide toggles to every auth password input field | lib/screens/auth/login_screen.dart, lib/screens/auth/register_screen.dart, lib/screens/auth/reset_password_screen.dart | success | ~1200 |

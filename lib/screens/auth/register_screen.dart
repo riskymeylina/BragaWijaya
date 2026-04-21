@@ -19,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passController = TextEditingController();
 
   bool _isLoading = false;
+  bool _isPasswordVisible = false;
   static const Color creamColor = Color(0xFFFDD096);
   static const double primaryButtonHeight = 56;
 
@@ -185,7 +186,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                           _buildLabel('Kata Sandi', isRequired: true),
                           const SizedBox(height: 10),
-                          _buildTextField(_passController, hint: '', isPassword: true),
+                          _buildTextField(
+                            _passController,
+                            hint: '',
+                            isPassword: true,
+                            isPasswordVisible: _isPasswordVisible,
+                            onTogglePasswordVisibility: () {
+                              setState(() => _isPasswordVisible = !_isPasswordVisible);
+                            },
+                          ),
                           const SizedBox(height: 40),
 
                           SizedBox(
@@ -266,10 +275,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  Widget _buildTextField(TextEditingController controller, {required String hint, bool isPassword = false, TextInputType keyboardType = TextInputType.text}) {
+  Widget _buildTextField(
+    TextEditingController controller, {
+    required String hint,
+    bool isPassword = false,
+    bool isPasswordVisible = false,
+    VoidCallback? onTogglePasswordVisibility,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
     return TextField(
       controller: controller,
-      obscureText: isPassword,
+      obscureText: isPassword ? !isPasswordVisible : false,
       keyboardType: keyboardType,
       style: const TextStyle(fontFamily: 'TomatoGrotesk'),
       decoration: InputDecoration(
@@ -281,6 +297,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: Colors.grey.shade300)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: creamColor, width: 2)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        suffixIcon: isPassword
+            ? Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: IconButton(
+                  onPressed: onTogglePasswordVisibility,
+                  icon: Icon(
+                    isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                    color: Colors.grey[600],
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }

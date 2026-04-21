@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-19T18:26:46.309Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T10:12:00.000Z
 > Files: 534 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
