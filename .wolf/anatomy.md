@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-19T18:26:46.309Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T10:12:00.000Z
 > Files: 534 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -1183,12 +1183,13 @@
 
 ## backend/
 
-- `schema.sql` — Database schema (~687 tok)
+- `schema.sql` — Database schema; includes properties + property gallery reference tables (~754 tok)
 
 ## backend/migrations/
 
 - `0003_create_properties.sql` — SQL: tables: properties (~1226 tok)
 - `0004_sync_property_image_paths.sql` (~105 tok)
+- `0005_create_property_gallery_images.sql` — SQL: create table property_gallery_images + seed gallery rows per property slug (~1620 tok)
 
 ## backend/src/
 
@@ -1196,7 +1197,7 @@
 
 ## backend/src/controllers/
 
-- `propertyController.js` — API routes: GET (1 endpoints) (~714 tok)
+- `propertyController.js` — API routes: GET (2 endpoints); detail payload now includes gallery[] with normalized asset URLs (~960 tok)
 
 ## backend/src/routes/
 
@@ -1204,7 +1205,7 @@
 
 ## backend/src/services/
 
-- `propertyService.js` — pool: findAllAvailableProperties, findPropertyById (~342 tok)
+- `propertyService.js` — pool: findAllAvailableProperties, findPropertyById, findPropertyGalleryByPropertyId (~560 tok)
 
 ## lib/
 
@@ -1212,7 +1213,7 @@
 
 ## lib/models/
 
-- `property_model.dart` — Class: PropertyModel (~579 tok)
+- `property_model.dart` — Classes: PropertyModel, PropertyGalleryItem (~980 tok)
 
 ## lib/screens/home/
 
@@ -1221,7 +1222,7 @@
 
 ## lib/screens/property/
 
-- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~4277 tok)
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage; gallery thumbnails + modal preview now source data from backend payload (~4170 tok)
 
 ## lib/services/
 

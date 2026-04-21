@@ -17,6 +17,7 @@ class PropertyModel {
   final int? landArea;
   final String status;
   final bool isFeatured;
+  final List<PropertyGalleryItem> gallery;
 
   const PropertyModel({
     required this.id,
@@ -37,6 +38,7 @@ class PropertyModel {
     required this.landArea,
     required this.status,
     required this.isFeatured,
+    required this.gallery,
   });
 
   factory PropertyModel.fromJson(Map<String, dynamic> json) {
@@ -59,7 +61,19 @@ class PropertyModel {
       landArea: _toNullableInt(json['landArea']),
       status: (json['status'] ?? '').toString(),
       isFeatured: json['isFeatured'] == true,
+      gallery: _parseGallery(json['gallery']),
     );
+  }
+
+  static List<PropertyGalleryItem> _parseGallery(dynamic value) {
+    if (value is! List) {
+      return const [];
+    }
+
+    return value
+        .whereType<Map>()
+        .map((item) => PropertyGalleryItem.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
   }
 
   static int? _toNullableInt(dynamic value) {
@@ -68,5 +82,42 @@ class PropertyModel {
     }
 
     return (value as num).toInt();
+  }
+}
+
+class PropertyGalleryItem {
+  final int id;
+  final String imageUrl;
+  final String title;
+  final String subtitle;
+  final List<String> details;
+
+  const PropertyGalleryItem({
+    required this.id,
+    required this.imageUrl,
+    required this.title,
+    required this.subtitle,
+    required this.details,
+  });
+
+  factory PropertyGalleryItem.fromJson(Map<String, dynamic> json) {
+    return PropertyGalleryItem(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      imageUrl: (json['imageUrl'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      subtitle: (json['subtitle'] ?? '').toString(),
+      details: _parseDetails(json['details']),
+    );
+  }
+
+  static List<String> _parseDetails(dynamic value) {
+    if (value is! List) {
+      return const [];
+    }
+
+    return value
+        .map((item) => item.toString().trim())
+        .where((item) => item.isNotEmpty)
+        .toList();
   }
 }

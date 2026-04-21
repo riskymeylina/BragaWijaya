@@ -2,18 +2,23 @@
 
 > OpenWolf's learning memory. Updated automatically as the AI learns from interactions.
 > Do not edit manually unless correcting an error.
-> Last updated: 2026-04-19
+> Last updated: 2026-04-21
 
 ## User Preferences
 
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
+- Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
+- Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
 
 ## Key Learnings
 
 - **Project:** puimey
 - **Description:** A new Flutter project.
+- Detail properti kini membutuhkan payload `gallery` terstruktur dari backend agar modal preview dan keterangan gambar konsisten dengan data server.
 
 ## Do-Not-Repeat
+
+- Jika user minta "tambah" elemen UI, jangan hapus blok yang sudah ada; sisipkan di bawah atau di sekitar layout yang ada.
 
 <!-- Mistakes made and corrected. Each entry prevents the same mistake recurring. -->
 <!-- Format: [YYYY-MM-DD] Description of what went wrong and what to do instead. -->

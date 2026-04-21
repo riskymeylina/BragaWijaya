@@ -56,6 +56,18 @@ function buildPropertyPayload(req, property) {
   };
 }
 
+function buildGalleryPayload(req, item) {
+  return {
+    id: item.id,
+    imageUrl: toAssetUrl(req, item.image_url),
+    title: item.title,
+    subtitle: item.subtitle,
+    details: [item.detail_primary, item.detail_secondary].filter(
+      (detail) => typeof detail === 'string' && detail.trim().length > 0,
+    ),
+  };
+}
+
 async function listProperties(req, res, next) {
   try {
     const properties = await propertyService.findAllAvailableProperties({
@@ -80,9 +92,14 @@ async function getPropertyDetail(req, res, next) {
       throw createError('Properti tidak ditemukan', 404);
     }
 
+    const galleryItems = await propertyService.findPropertyGalleryByPropertyId(propertyId);
+
     return res.status(200).json({
       message: 'Detail properti berhasil diambil',
-      property: buildPropertyPayload(req, property),
+      property: {
+        ...buildPropertyPayload(req, property),
+        gallery: galleryItems.map((item) => buildGalleryPayload(req, item)),
+      },
     });
   } catch (error) {
     return next(error);

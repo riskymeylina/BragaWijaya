@@ -36,7 +36,29 @@ async function findPropertyById(id) {
   return rows[0] || null;
 }
 
+async function findPropertyGalleryByPropertyId(id) {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT id, property_id, image_url, title, subtitle, detail_primary, detail_secondary, sort_order
+       FROM property_gallery_images
+       WHERE property_id = ?
+       ORDER BY sort_order ASC, id ASC`,
+      [id],
+    );
+
+    return rows;
+  } catch (error) {
+    // Keep detail endpoint backward-compatible if migration has not been applied yet.
+    if (error && error.code === 'ER_NO_SUCH_TABLE') {
+      return [];
+    }
+
+    throw error;
+  }
+}
+
 module.exports = {
   findAllAvailableProperties,
   findPropertyById,
+  findPropertyGalleryByPropertyId,
 };

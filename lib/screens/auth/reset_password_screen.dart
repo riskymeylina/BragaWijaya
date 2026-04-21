@@ -20,6 +20,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   static const double primaryButtonHeight = 56;
 
   bool _isLoading = false;
+  bool _isPasswordVisible = false;
+  bool _isConfirmPasswordVisible = false;
 
   @override
   void dispose() {
@@ -147,10 +149,27 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     ),
                     const SizedBox(height: 24),
                     _buildLabel('Kata Sandi'),
-                    _buildTextField(_passwordController, isPassword: true),
+                    _buildTextField(
+                      _passwordController,
+                      isPassword: true,
+                      isPasswordVisible: _isPasswordVisible,
+                      onTogglePasswordVisibility: () {
+                        setState(() => _isPasswordVisible = !_isPasswordVisible);
+                      },
+                    ),
                     const SizedBox(height: 16),
                     _buildLabel('Konfirmasi Kata Sandi'),
-                    _buildTextField(_confirmController, isPassword: true),
+                    _buildTextField(
+                      _confirmController,
+                      isPassword: true,
+                      isPasswordVisible: _isConfirmPasswordVisible,
+                      onTogglePasswordVisibility: () {
+                        setState(
+                          () => _isConfirmPasswordVisible =
+                              !_isConfirmPasswordVisible,
+                        );
+                      },
+                    ),
                     const Spacer(),
                     SizedBox(
                       width: double.infinity,
@@ -260,10 +279,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget _buildTextField(
     TextEditingController controller, {
     bool isPassword = false,
+    bool isPasswordVisible = false,
+    VoidCallback? onTogglePasswordVisibility,
   }) {
     return TextField(
       controller: controller,
-      obscureText: isPassword,
+      obscureText: isPassword ? !isPasswordVisible : false,
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.grey.shade100,
@@ -272,6 +293,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           borderSide: BorderSide.none,
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        suffixIcon: isPassword
+            ? Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: IconButton(
+                  onPressed: onTogglePasswordVisibility,
+                  icon: Icon(
+                    isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                    color: Colors.grey[600],
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }
