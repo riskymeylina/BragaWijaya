@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T14:03:57.609Z
-> Files: 558 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T14:48:06.141Z
+> Files: 579 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -10,8 +10,37 @@
 - `.metadata` — This file tracks properties of this Flutter project. (~467 tok)
 - `analysis_options.yaml` — This file configures the analyzer, which statically analyzes Dart code to (~414 tok)
 - `CLAUDE.md` — OpenWolf (~57 tok)
-- `pubspec.yaml` — Dart/Flutter package manifest (~369 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~374 tok)
 - `README.md` — Project documentation (~142 tok)
+
+## ./backend/migrations/
+
+- `0006_create_survey_requests.sql` — Creates survey_requests table and seeds pending/approved/rejected survey request records. (~2500 tok)
+
+## ./backend/src/controllers/
+
+- `surveyController.js` — Survey HTTP handlers for create/list/process actions with role and status validation. (~4200 tok)
+
+## ./backend/src/routes/
+
+- `surveyRoutes.js` — Express routes for buyer survey requests and marketing approval/rejection flow. (~180 tok)
+
+## ./backend/src/services/
+
+- `surveyService.js` — Survey request queries for buyer lists, marketing queues, property lookup, and status updates. (~2300 tok)
+
+## ./lib/models/
+
+- `survey_request_model.dart` — Survey request response model with buyer/property/status scheduling fields. (~900 tok)
+
+## ./lib/screens/surveys/
+
+- `buyer_survey_requests_page.dart` — Buyer survey request list page with backend-driven status cards and refresh/error states. (~3600 tok)
+- `marketing_survey_requests_page.dart` — Marketing survey processing list with backend filters and approve/reject dialogs. (~6200 tok)
+
+## ./lib/services/
+
+- `survey_service.dart` — Survey API client for buyer/marketing list, create, and approve/reject actions. (~2200 tok)
 
 ## ./lib/widgets/home/
 
@@ -1183,11 +1212,24 @@
 
 ## C:/Users/charl/.claude/plans/
 
+- `buat-ketika-ini-di-synthetic-whistle.md` — Rencana Implementasi Jadwal Survei (~2068 tok)
 - `do-multiple-commit-based-memoized-quill.md` — Context (~1407 tok)
 - `fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md` — Context (~2397 tok)
 - `pada-bagian-backend-folder-transient-puzzle.md` — Context (~1547 tok)
 - `pada-bagian-frontend-folder-hazy-boot.md` — Context (~1778 tok)
 - `pada-bagian-frontend-folder-peaceful-hejlsberg.md` — Context (~1137 tok)
+
+## backend/
+
+- `schema.sql` — Database schema (~1330 tok)
+
+## backend/migrations/
+
+- `0006_create_survey_requests.sql` — SQL: tables: survey_requests (~1416 tok)
+
+## backend/src/
+
+- `app.js` — API routes: GET (1 endpoints) (~228 tok)
 
 ## backend/src/config/
 
@@ -1196,6 +1238,15 @@
 ## backend/src/controllers/
 
 - `propertyController.js` — API routes: GET (1 endpoints) (~1036 tok)
+- `surveyController.js` — surveyService: createError, normalizeStatus, validateSurveyRequestId + 10 more (~1738 tok)
+
+## backend/src/middleware/
+
+- `authMiddleware.js` — jwt: requireAuth, requireRole, roleGuard (~295 tok)
+
+## backend/src/routes/
+
+- `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~187 tok)
 
 ## backend/src/scripts/
 
@@ -1206,14 +1257,20 @@
 ## backend/src/services/
 
 - `propertyService.js` — pool: findAllAvailableProperties, findPropertyById, findPropertyGalleryByPropertyId (~558 tok)
+- `surveyService.js` — pool: createSurveyRequest, findSurveyRequestsByBuyerId, findSurveyRequestsForMarketing + 3 more (~1367 tok)
 
 ## backend/src/utils/
 
 - `migration.js` — fs: createMigrationConnection, getMigrationsDir, listMigrationFiles + 5 more (~502 tok)
 
+## lib/
+
+- `main.dart` — Stateless widget: MyApp (~723 tok)
+
 ## lib/models/
 
 - `property_model.dart` — Class: PropertyModel (~1199 tok)
+- `survey_request_model.dart` — Class: SurveyRequestModel (~864 tok)
 
 ## lib/screens/auth/
 
@@ -1239,20 +1296,26 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~15286 tok)
+- `home_page.dart` — Stateful widget: HomePage (~15309 tok)
 
 ## lib/screens/property/
 
 - `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~6860 tok)
 
+## lib/screens/surveys/
+
+- `buyer_survey_requests_page.dart` — Stateful widget: BuyerSurveyRequestsPage (~2716 tok)
+- `marketing_survey_requests_page.dart` — Stateful widget: MarketingSurveyRequestsPage (~4074 tok)
+
 ## lib/services/
 
 - `auth_service.dart` — Class: UserRoles (~3189 tok)
 - `property_service.dart` — Class: PropertyService (~760 tok)
+- `survey_service.dart` — Class: SurveyService (~1266 tok)
 
 ## lib/widgets/home/
 
 - `home_cards.dart` — Stateless widget: HomeOfficeBranchCard (~3446 tok)
 - `home_category_item.dart` — Stateless widget: HomeCategoryItem (~808 tok)
-- `home_menu_widgets.dart` — Stateless widget: HomeSimpleTabView (~2855 tok)
-- `home_models.dart` — Class: HomeProfileSectionData (~251 tok)
+- `home_menu_widgets.dart` — Stateless widget: HomeSimpleTabView (~2906 tok)
+- `home_models.dart` — Class: HomeProfileSectionData (~260 tok)

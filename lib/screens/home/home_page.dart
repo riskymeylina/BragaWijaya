@@ -1139,9 +1139,7 @@ class _HomePageState extends State<HomePage> {
         icon: Icons.event_available_rounded,
         buttonLabel: 'Atur Jadwal',
         onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Modul jadwal survei akan dibuat berikutnya.')),
-          );
+          Navigator.pushNamed(context, '/marketing-survey-requests');
         },
       );
     }
@@ -1581,7 +1579,11 @@ class _HomePageState extends State<HomePage> {
           items: [
             HomeProfileMenuItem(label: 'Data Pemesanan Saya', icon: Icons.bookmark_rounded),
             HomeProfileMenuItem(label: 'Permintaan Konsultasi', icon: Icons.forum_rounded),
-            HomeProfileMenuItem(label: 'Permintaan Jadwal Survei', icon: Icons.event_available_rounded),
+            HomeProfileMenuItem(
+              label: 'Permintaan Jadwal Survei',
+              icon: Icons.event_available_rounded,
+              route: '/marketing-survey-requests',
+            ),
           ],
         ),
         HomeProfileSectionData(
@@ -1610,7 +1612,11 @@ class _HomePageState extends State<HomePage> {
         title: 'Aktivitas Pembelian',
         icon: Icons.shopping_bag_rounded,
         items: [
-          HomeProfileMenuItem(label: 'Jadwal Survei Disetujui', icon: Icons.event_note_rounded),
+          HomeProfileMenuItem(
+            label: 'Jadwal Survei',
+            icon: Icons.event_note_rounded,
+            route: '/buyer-survey-requests',
+          ),
           HomeProfileMenuItem(label: 'Status Pemesanan & Konfirmasi', icon: Icons.assignment_turned_in_rounded),
           HomeProfileMenuItem(label: 'Upload Bukti Transaksi Uang Muka', icon: Icons.upload_file_rounded),
         ],

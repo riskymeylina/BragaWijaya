@@ -9,6 +9,7 @@
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 - Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
 - Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
+- Untuk setiap shell command, cek dulu apakah `rtk` mendukung command tersebut; jika bisa, selalu pakai prefix `rtk` untuk hemat token dan konsistensi workflow.
 
 ## Key Learnings
 
@@ -17,6 +18,15 @@
 - Detail properti kini membutuhkan payload `gallery` terstruktur dari backend agar modal preview dan keterangan gambar konsisten dengan data server.
 - Tooling migration backend mengikuti best practice dengan memusatkan parsing env DB di `backend/src/config/db.js` dan helper migration filesystem/status di `backend/src/utils/migration.js`, sementara migration SQL historis tetap immutable.
 - Auth OTP di project ini perlu memakai lebar box yang responsif dan dibungkus constraint tengah; lebar fixed enam digit membuat layout verify rusak di viewport mobile yang sempit.
+- Fitur jadwal survei di project ini mengikuti alur buyer mengajukan request, lalu marketing memproses `pending -> approved/rejected`, dan kedua halaman Flutter harus membaca list dari backend, bukan data lokal.
+
+## User Preferences
+
+- Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
+- Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
+- Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
+- Untuk setiap shell command, cek dulu apakah `rtk` mendukung command tersebut; jika bisa, selalu pakai prefix `rtk` untuk hemat token dan konsistensi workflow.
+- Saat user meminta menu/fitur baru di app, user mengharapkan wiring end-to-end: navigation Flutter, API backend, migration, dan seed data ikut dibuat sekaligus.
 
 ## Do-Not-Repeat
 

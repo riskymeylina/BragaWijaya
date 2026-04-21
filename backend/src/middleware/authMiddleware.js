@@ -17,6 +17,21 @@ function requireAuth(req, res, next) {
   }
 }
 
+function requireRole(...allowedRoles) {
+  const normalizedRoles = allowedRoles.map((role) => String(role || '').trim().toLowerCase());
+
+  return function roleGuard(req, res, next) {
+    const userRole = String(req.user?.role || '').trim().toLowerCase();
+
+    if (!normalizedRoles.includes(userRole)) {
+      return res.status(403).json({ message: 'Anda tidak memiliki akses ke fitur ini' });
+    }
+
+    return next();
+  };
+}
+
 module.exports = {
   requireAuth,
+  requireRole,
 };

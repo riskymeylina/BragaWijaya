@@ -10,6 +10,8 @@ import 'screens/home/home_page.dart';
 import 'screens/home/promo_properti_page.dart';
 import 'screens/notifications/notifications_page.dart';
 import 'screens/property/property_detail_page.dart';
+import 'screens/surveys/buyer_survey_requests_page.dart';
+import 'screens/surveys/marketing_survey_requests_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -62,6 +64,8 @@ class MyApp extends StatelessWidget {
         '/home': (context) => const HomePage(),
         '/promo-properti': (context) => const PromoPropertiPage(),
         '/notifications': (context) => const NotificationsPage(),
+        '/buyer-survey-requests': (context) => const BuyerSurveyRequestsPage(),
+        '/marketing-survey-requests': (context) => const MarketingSurveyRequestsPage(),
       },
     );
   }

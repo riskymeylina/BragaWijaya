@@ -79,5 +79,34 @@ CREATE TABLE IF NOT EXISTS property_gallery_images (
     FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS survey_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  buyer_user_id BIGINT UNSIGNED NOT NULL,
+  property_id BIGINT UNSIGNED NOT NULL,
+  requested_date DATE NOT NULL,
+  requested_time TIME NULL,
+  notes TEXT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  approved_schedule_date DATE NULL,
+  approved_schedule_time TIME NULL,
+  rejection_reason VARCHAR(255) NULL,
+  processed_by_user_id BIGINT UNSIGNED NULL,
+  processed_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY survey_requests_status_index (status),
+  KEY survey_requests_buyer_user_id_index (buyer_user_id),
+  KEY survey_requests_property_id_index (property_id),
+  KEY survey_requests_processed_by_user_id_index (processed_by_user_id),
+  CONSTRAINT survey_requests_buyer_user_id_foreign
+    FOREIGN KEY (buyer_user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT survey_requests_property_id_foreign
+    FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE CASCADE,
+  CONSTRAINT survey_requests_processed_by_user_id_foreign
+    FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
 -- Seed data awal untuk properties diterapkan melalui migration 0003_create_properties.sql.
 -- Seed data awal untuk property gallery diterapkan melalui migration 0005_create_property_gallery_images.sql.
+-- Seed data awal untuk survey requests diterapkan melalui migration 0006_create_survey_requests.sql.

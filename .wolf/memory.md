@@ -118,6 +118,9 @@
 ## Session: 2026-04-21 20:26
 
 | Time | Action | File(s) | Outcome | ~Tokens |
+| 21:30 | Added survey request backend module with migration, seed, role-protected APIs, and Flutter buyer/marketing screens wired from home menu | backend/migrations/0006_create_survey_requests.sql, backend/src/routes/surveyRoutes.js, backend/src/controllers/surveyController.js, backend/src/services/surveyService.js, backend/src/app.js, backend/schema.sql, lib/main.dart, lib/screens/home/home_page.dart, lib/widgets/home/home_models.dart, lib/widgets/home/home_menu_widgets.dart, lib/models/survey_request_model.dart, lib/services/survey_service.dart, lib/screens/surveys/buyer_survey_requests_page.dart, lib/screens/surveys/marketing_survey_requests_page.dart | success | ~6500 |
+| 21:31 | Fixed MySQL seed migration syntax for survey requests and reran backend migration successfully | backend/migrations/0006_create_survey_requests.sql | success | ~1200 |
+| 21:32 | Ran Flutter analyzer after survey feature wiring | lib/main.dart, lib/screens/home/home_page.dart, lib/widgets/home/home_models.dart, lib/widgets/home/home_menu_widgets.dart, lib/models/survey_request_model.dart, lib/services/survey_service.dart, lib/screens/surveys/buyer_survey_requests_page.dart, lib/screens/surveys/marketing_survey_requests_page.dart | no issues | ~120 |
 |------|--------|---------|---------|--------|
 | 20:26 | Created lib/widgets/home/home_models.dart | — | ~251 |
 | 20:26 | Created lib/widgets/home/home_category_item.dart | — | ~808 |
@@ -194,6 +197,7 @@
 | 20:49 | Edited lib/screens/home/home_page.dart | 24→20 lines | ~222 |
 | 20:50 | Edited backend/src/config/db.js | modified getDatabaseName() | ~221 |
 | 20:50 | Created backend/src/utils/migration.js | — | ~502 |
+| 21:09 | Recorded RTK-first shell-command preference from user | .wolf/cerebrum.md | success | ~120 |
 
 ## Session: 2026-04-21 20:50
 
@@ -216,3 +220,79 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 21:03 | Created C:/Users/charl/.claude/plans/do-multiple-commit-based-memoized-quill.md | — | ~1501 |
+| 21:06 | Session end: 1 writes across 1 files (do-multiple-commit-based-memoized-quill.md) | 1 reads | ~1608 tok |
+
+## Session: 2026-04-21 21:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 21:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:23 | Created C:/Users/charl/.claude/plans/buat-ketika-ini-di-synthetic-whistle.md | — | ~2206 |
+| 21:26 | Created backend/migrations/0006_create_survey_requests.sql | — | ~1113 |
+| 21:26 | Created backend/src/routes/surveyRoutes.js | — | ~187 |
+| 21:26 | Created backend/src/services/surveyService.js | — | ~1367 |
+| 21:26 | Created backend/src/controllers/surveyController.js | — | ~1738 |
+| 21:27 | Edited backend/src/middleware/authMiddleware.js | added optional chaining | ~295 |
+| 21:27 | Edited backend/src/app.js | 4→5 lines | ~64 |
+| 21:27 | Edited backend/src/app.js | 4→5 lines | ~40 |
+| 21:27 | Edited backend/schema.sql | expanded (+29 lines) | ~638 |
+| 21:30 | Created lib/models/survey_request_model.dart | — | ~864 |
+| 21:30 | Created lib/services/survey_service.dart | — | ~1266 |
+| 21:30 | Created lib/screens/surveys/buyer_survey_requests_page.dart | — | ~2391 |
+| 21:30 | Created lib/screens/surveys/marketing_survey_requests_page.dart | — | ~3812 |
+| 21:30 | Edited lib/widgets/home/home_models.dart | 7→8 lines | ~49 |
+| 21:31 | Edited lib/widgets/home/home_menu_widgets.dart | added 1 condition(s) | ~111 |
+| 21:31 | Edited lib/main.dart | added 2 import(s) | ~62 |
+| 21:31 | Edited lib/main.dart | 4→6 lines | ~94 |
+| 21:31 | Edited lib/screens/home/home_page.dart | 6→4 lines | ~28 |
+| 21:31 | Edited lib/screens/home/home_page.dart | 4→8 lines | ~103 |
+| 21:31 | Edited lib/screens/home/home_page.dart | 2→6 lines | ~46 |
+| 21:32 | Edited backend/migrations/0006_create_survey_requests.sql | expanded (+72 lines) | ~1076 |
+| 21:35 | Session end: 21 writes across 16 files (buat-ketika-ini-di-synthetic-whistle.md, 0006_create_survey_requests.sql, surveyRoutes.js, surveyService.js, surveyController.js) | 44 reads | ~65392 tok |
+| 21:42 | Edited pubspec.yaml | 3→4 lines | ~20 |
+| 21:42 | Edited lib/screens/surveys/buyer_survey_requests_page.dart | added 2 import(s) | ~59 |
+| 21:42 | Edited lib/screens/surveys/marketing_survey_requests_page.dart | added 2 import(s) | ~59 |
+| 21:45 | Edited lib/screens/surveys/buyer_survey_requests_page.dart | added error handling | ~2798 |
+| 21:45 | Edited lib/screens/surveys/marketing_survey_requests_page.dart | added error handling | ~3058 |
+| 21:48 | Created lib/screens/surveys/buyer_survey_requests_page.dart | — | ~2716 |
+| 21:48 | Created lib/screens/surveys/marketing_survey_requests_page.dart | — | ~4074 |
+| 21:48 | Session end: 28 writes across 17 files (buat-ketika-ini-di-synthetic-whistle.md, 0006_create_survey_requests.sql, surveyRoutes.js, surveyService.js, surveyController.js) | 47 reads | ~89255 tok |

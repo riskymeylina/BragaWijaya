@@ -136,6 +136,11 @@ class HomeProfileMenuCard extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFB88D65)),
                   onTap: () {
+                    if (item.route != null && item.route!.isNotEmpty) {
+                      Navigator.pushNamed(context, item.route!);
+                      return;
+                    }
+
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('${item.label} akan dibuat bertahap.')),
                     );
