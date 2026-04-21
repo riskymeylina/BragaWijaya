@@ -15,6 +15,8 @@
 - **Project:** puimey
 - **Description:** A new Flutter project.
 - Detail properti kini membutuhkan payload `gallery` terstruktur dari backend agar modal preview dan keterangan gambar konsisten dengan data server.
+- Tooling migration backend mengikuti best practice dengan memusatkan parsing env DB di `backend/src/config/db.js` dan helper migration filesystem/status di `backend/src/utils/migration.js`, sementara migration SQL historis tetap immutable.
+- Auth OTP di project ini perlu memakai lebar box yang responsif dan dibungkus constraint tengah; lebar fixed enam digit membuat layout verify rusak di viewport mobile yang sempit.
 
 ## Do-Not-Repeat
 

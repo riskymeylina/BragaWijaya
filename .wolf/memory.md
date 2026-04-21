@@ -74,3 +74,145 @@
 | 00:02 | Made gallery thumbnails open a larger preview modal with title and facility details | lib/screens/property/property_detail_page.dart | success | ~0 |
 | 00:20 | Synced property detail gallery end-to-end (migration+seed, backend payload, Flutter model/UI backend-driven) | backend/migrations/0005_create_property_gallery_images.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, lib/models/property_model.dart, lib/screens/property/property_detail_page.dart | success | ~4200 |
 | 10:12 | Added show/hide toggles to every auth password input field | lib/screens/auth/login_screen.dart, lib/screens/auth/register_screen.dart, lib/screens/auth/reset_password_screen.dart | success | ~1200 |
+
+## Session: 2026-04-21 20:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+| 20:48 | Refactored backend migration tooling to share DB config and migration helpers | backend/src/config/db.js, backend/src/utils/migration.js, backend/src/scripts/ensureDatabase.js, backend/src/scripts/migrate.js, backend/src/scripts/migrationStatus.js | success | ~2200 |
+| 20:52 | Verified backend migration flow with db:ensure, migrate:status, and migrate re-run | backend/package.json, backend/src/scripts/ensureDatabase.js, backend/src/scripts/migrate.js, backend/src/scripts/migrationStatus.js | success | ~900 |
+| 20:52 | Fixed forgot-password verify UI spacing and responsive OTP layout | lib/screens/auth/verify_code_screen.dart, lib/screens/auth/widgets/auth_otp_input.dart | success | ~900 |
+| 20:50 | Refactored shared home section/profile wrappers and simplified home page composition | lib/screens/home/home_page.dart, lib/widgets/home/home_cards.dart, lib/widgets/home/home_menu_widgets.dart | success | ~1800 |
+| 20:50 | Ran Flutter analyzer for home frontend refactor | lib/screens/home/home_page.dart, lib/widgets/home/home_cards.dart, lib/widgets/home/home_menu_widgets.dart, lib/widgets/home/home_models.dart, lib/widgets/home/home_category_item.dart | no issues | ~120 |
+| 20:34 | Modularized home presentational widgets into dedicated files and rewired home_page.dart to consume them | lib/screens/home/home_page.dart, lib/widgets/home/home_cards.dart, lib/widgets/home/home_category_item.dart, lib/widgets/home/home_menu_widgets.dart, lib/widgets/home/home_models.dart | success | ~3200 |
+|------|--------|---------|---------|--------|
+| 20:11 | Created C:/Users/charl/.claude/plans/fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md | — | ~2557 |
+| 20:15 | Edited lib/models/property_model.dart | added 7 condition(s) | ~918 |
+| 20:15 | Edited lib/services/property_service.dart | 12→10 lines | ~65 |
+| 20:15 | Edited lib/services/property_service.dart | added error handling | ~273 |
+| 20:15 | Edited lib/screens/property/property_detail_page.dart | 4→2 lines | ~11 |
+| 20:16 | Edited lib/services/auth_service.dart | 7→8 lines | ~95 |
+| 20:16 | Edited lib/screens/property/property_detail_page.dart | modified if() | ~84 |
+| 20:16 | Edited lib/screens/home/home_page.dart | 4→5 lines | ~25 |
+| 20:16 | Edited lib/screens/home/home_page.dart | modified initState() | ~39 |
+| 20:16 | Edited backend/src/services/propertyService.js | modified findPropertyGalleryByPropertyId() | ~188 |
+| 20:17 | Edited lib/screens/home/home_page.dart | added optional chaining | ~896 |
+| 20:17 | Edited lib/screens/home/home_page.dart | modified dispose() | ~31 |
+| 20:18 | Edited lib/screens/home/home_page.dart | 5→5 lines | ~35 |
+| 20:18 | Edited lib/screens/home/home_page.dart | modified SizedBox() | ~215 |
+| 20:18 | Edited backend/src/controllers/propertyController.js | modified listProperties() | ~420 |
+| 20:18 | Edited backend/src/controllers/propertyController.js | modified getPropertyDetail() | ~69 |
+| 20:18 | Edited backend/src/controllers/propertyController.js | 6→7 lines | ~71 |
+| 20:19 | Session end: 17 writes across 8 files (fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md, property_model.dart, property_service.dart, property_detail_page.dart, auth_service.dart) | 8 reads | ~35680 tok |
+| 20:22 | Session end: 17 writes across 8 files (fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md, property_model.dart, property_service.dart, property_detail_page.dart, auth_service.dart) | 10 reads | ~35654 tok |
+
+## Session: 2026-04-21 20:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 20:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-21 20:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:26 | Created lib/widgets/home/home_models.dart | — | ~251 |
+| 20:26 | Created lib/widgets/home/home_category_item.dart | — | ~808 |
+| 20:26 | Created lib/widgets/home/home_cards.dart | — | ~3053 |
+| 20:26 | Created lib/widgets/home/home_menu_widgets.dart | — | ~1674 |
+| 20:26 | Edited lib/screens/home/home_page.dart | added 4 import(s) | ~101 |
+| 20:26 | Edited lib/screens/home/home_page.dart | _OfficeBranch() → HomeOfficeBranch() | ~20 |
+| 20:26 | Edited lib/screens/home/home_page.dart | _CategoryData() → HomeCategoryData() | ~21 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _OfficeBranch() → HomeOfficeBranch() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _CategoryData() → HomeCategoryData() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | 2→2 lines | ~17 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _CategoryItem() → HomeCategoryItem() | ~7 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _PropertyStateCard() → HomePropertyStateCard() | ~7 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _PromoCard() → HomePromoCard() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _OfficeBranchCard() → HomeOfficeBranchCard() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _PropertyGrid() → HomePropertyGrid() | ~5 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _SimpleTabView() → HomeSimpleTabView() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _MenuDrawerItem() → HomeMenuDrawerItem() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _ProfileMenuCard() → HomeProfileMenuCard() | ~6 |
+| 20:27 | Edited lib/screens/home/home_page.dart | modified _buildRoleProfileSections() | ~16 |
+| 20:27 | Edited lib/screens/home/home_page.dart | _ProfileSectionData() → HomeProfileSectionData() | ~7 |
+| 20:27 | Edited lib/screens/home/home_page.dart | inline fix | ~6 |
+| 20:29 | Edited lib/screens/home/home_page.dart | — | ~0 |
+| 20:30 | Session end: 22 writes across 5 files (home_models.dart, home_category_item.dart, home_cards.dart, home_menu_widgets.dart, home_page.dart) | 11 reads | ~32187 tok |
+| 20:31 | Created C:/Users/charl/.claude/plans/pada-bagian-frontend-folder-hazy-boot.md | — | ~1896 |
+| 20:36 | Created lib/screens/auth/widgets/auth_page_scaffold.dart | — | ~1258 |
+| 20:36 | Created lib/screens/auth/widgets/auth_field_label.dart | — | ~249 |
+| 20:36 | Created lib/screens/auth/widgets/auth_text_field.dart | — | ~772 |
+| 20:36 | Created lib/screens/auth/widgets/auth_primary_button.dart | — | ~357 |
+| 20:36 | Created lib/screens/auth/widgets/auth_footer_link.dart | — | ~349 |
+| 20:36 | Created lib/screens/auth/widgets/auth_otp_input.dart | — | ~559 |
+| 20:36 | Created lib/screens/auth/widgets/login_social_button.dart | — | ~266 |
+| 20:36 | Created lib/screens/auth/utils/auth_feedback.dart | — | ~110 |
+| 20:37 | Created lib/screens/auth/forgot_password_screen.dart | — | ~824 |
+| 20:37 | Created lib/screens/auth/reset_password_screen.dart | — | ~1356 |
+| 20:37 | Created lib/screens/auth/verify_code_screen.dart | — | ~1495 |
+| 20:38 | Created lib/screens/auth/login_screen.dart | — | ~1665 |
+| 20:38 | Created lib/screens/auth/register_screen.dart | — | ~1373 |
+
+## Session: 2026-04-21 20:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:40 | Edited lib/screens/auth/forgot_password_screen.dart | expanded (+7 lines) | ~221 |
+| 20:40 | Edited lib/screens/auth/reset_password_screen.dart | modified AuthTextField() | ~504 |
+| 20:40 | Edited lib/screens/auth/verify_code_screen.dart | expanded (+7 lines) | ~313 |
+| 20:40 | Edited lib/screens/auth/login_screen.dart | modified AuthTextField() | ~827 |
+| 20:40 | Edited lib/screens/auth/register_screen.dart | modified AuthTextField() | ~636 |
+
+## Session: 2026-04-21 20:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:41 | Edited lib/screens/auth/forgot_password_screen.dart | removed 9 lines | ~1 |
+| 20:41 | Edited lib/screens/auth/reset_password_screen.dart | removed 9 lines | ~1 |
+| 20:41 | Edited lib/screens/auth/verify_code_screen.dart | removed 9 lines | ~1 |
+| 20:41 | Edited lib/screens/auth/login_screen.dart | removed 9 lines | ~1 |
+| 20:41 | Edited lib/screens/auth/register_screen.dart | removed 9 lines | ~1 |
+| 20:41 | Session end: 5 writes across 5 files (forgot_password_screen.dart, reset_password_screen.dart, verify_code_screen.dart, login_screen.dart, register_screen.dart) | 7 reads | ~23591 tok |
+| 20:44 | Created C:/Users/charl/.claude/plans/pada-bagian-frontend-folder-peaceful-hejlsberg.md | — | ~1212 |
+| 20:45 | Created C:/Users/charl/.claude/plans/pada-bagian-backend-folder-transient-puzzle.md | — | ~1624 |
+| 20:47 | Edited lib/widgets/home/home_menu_widgets.dart | added 1 import(s) | ~30 |
+| 20:47 | Edited lib/widgets/home/home_cards.dart | added 1 import(s) | ~50 |
+| 20:47 | Edited lib/widgets/home/home_menu_widgets.dart | 5→4 lines | ~19 |
+| 20:47 | Edited lib/widgets/home/home_cards.dart | 4→2 lines | ~11 |
+| 20:48 | Edited C:/Users/charl/.claude/plans/pada-bagian-backend-folder-transient-puzzle.md | 13→10 lines | ~380 |
+| 20:48 | Edited lib/widgets/home/home_cards.dart | added 1 condition(s) | ~748 |
+| 20:48 | Edited lib/widgets/home/home_menu_widgets.dart | modified build() | ~1570 |
+| 20:49 | Edited lib/screens/home/home_page.dart | 5→2 lines | ~17 |
+| 20:49 | Edited lib/screens/home/home_page.dart | 5→2 lines | ~17 |
+| 20:49 | Edited lib/screens/home/home_page.dart | 10→5 lines | ~47 |
+| 20:49 | Edited lib/screens/home/home_page.dart | 5→2 lines | ~17 |
+| 20:49 | Edited lib/screens/home/home_page.dart | removed 111 lines | ~80 |
+| 20:49 | Edited lib/screens/home/home_page.dart | 24→20 lines | ~222 |
+| 20:50 | Edited backend/src/config/db.js | modified getDatabaseName() | ~221 |
+| 20:50 | Created backend/src/utils/migration.js | — | ~502 |
+
+## Session: 2026-04-21 20:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:51 | Edited backend/src/scripts/migrate.js | modified applyMigration() | ~323 |
+| 20:51 | Edited backend/src/scripts/migrationStatus.js | modified showStatus() | ~255 |
+| 20:51 | Edited backend/src/scripts/ensureDatabase.js | modified ensureDatabase() | ~208 |
+| 20:51 | Edited backend/src/scripts/ensureDatabase.js | modified ensureDatabase() | ~77 |
+| 20:52 | Edited lib/screens/auth/widgets/auth_otp_input.dart | modified AuthOtpInput() | ~773 |
+| 20:52 | Edited lib/screens/auth/verify_code_screen.dart | expanded (+9 lines) | ~324 |
+| 20:52 | Edited lib/screens/auth/verify_code_screen.dart | 4→4 lines | ~23 |
+| 20:53 | Session end: 7 writes across 5 files (migrate.js, migrationStatus.js, ensureDatabase.js, auth_otp_input.dart, verify_code_screen.dart) | 7 reads | ~7265 tok |
+| 20:54 | Session end: 7 writes across 5 files (migrate.js, migrationStatus.js, ensureDatabase.js, auth_otp_input.dart, verify_code_screen.dart) | 7 reads | ~7265 tok |
+| 20:56 | Edited lib/screens/auth/widgets/auth_page_scaffold.dart | 17→20 lines | ~228 |
+| 20:57 | Session end: 8 writes across 6 files (migrate.js, migrationStatus.js, ensureDatabase.js, auth_otp_input.dart, verify_code_screen.dart) | 7 reads | ~7618 tok |
+
+## Session: 2026-04-21 20:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:03 | Created C:/Users/charl/.claude/plans/do-multiple-commit-based-memoized-quill.md | — | ~1501 |

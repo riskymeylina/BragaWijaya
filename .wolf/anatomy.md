@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T10:12:00.000Z
-> Files: 534 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T14:03:57.609Z
+> Files: 558 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -13,11 +13,18 @@
 - `pubspec.yaml` — Dart/Flutter package manifest (~369 tok)
 - `README.md` — Project documentation (~142 tok)
 
+## ./lib/widgets/home/
+
+- `home_cards.dart` — Presentational home cards for branches, promo, property grid, and property states. (~2100 tok)
+- `home_category_item.dart` — Home category chip/card widget with selected/unselected styling. (~650 tok)
+- `home_menu_widgets.dart` — Reusable home tab placeholder, profile menu card, and drawer menu item widgets. (~1500 tok)
+- `home_models.dart` — Shared home-only view models for profile sections, categories, and office branches. (~350 tok)
+
 ## .claude/
 
 - `.gitignore` — Git ignore rules (~9 tok)
 - `settings.json` (~441 tok)
-- `settings.local.json` (~177 tok)
+- `settings.local.json` (~270 tok)
 
 ## .claude/rules/
 
@@ -977,12 +984,12 @@
 - `BookmarkMergedSurfaceOrdering` (~2 tok)
 - `BrowsingTopicsSiteData` (~7646 tok)
 - `BrowsingTopicsSiteData-journal` (~0 tok)
-- `BrowsingTopicsState` (~111 tok)
+- `BrowsingTopicsState` (~174 tok)
 - `DIPS` (~9830 tok)
-- `Favicons` — Declares INTEGER (~11890 tok)
+- `Favicons` — Declares INTEGER (~12956 tok)
 - `Favicons-journal` (~0 tok)
 - `heavy_ad_intervention_opt_out.db-journal` (~0 tok)
-- `History` (~61051 tok)
+- `History` (~61022 tok)
 - `History-journal` (~0 tok)
 - `LOCK` (~0 tok)
 - `LOG` (~0 tok)
@@ -996,10 +1003,10 @@
 - `Network Action Predictor` (~16383 tok)
 - `Network Action Predictor-journal` (~0 tok)
 - `passkey_enclave_state` (~18 tok)
-- `Preferences` (~6330 tok)
+- `Preferences` (~7025 tok)
 - `PreferredApps` (~9 tok)
 - `README` (~48 tok)
-- `Secure Preferences` (~4092 tok)
+- `Secure Preferences` (~4100 tok)
 - `ServerCertificate` (~5462 tok)
 - `ServerCertificate-journal` (~0 tok)
 - `SharedStorage` (~1093 tok)
@@ -1008,7 +1015,7 @@
 - `Top Sites` (~5462 tok)
 - `Top Sites-journal` (~0 tok)
 - `trusted_vault.pb` (~23 tok)
-- `Web Data` (~42053 tok)
+- `Web Data` (~42051 tok)
 - `Web Data-journal` (~0 tok)
 
 ## .dart_tool/chrome-device/Default/AutofillStrikeDatabase/
@@ -1037,7 +1044,7 @@
 
 ## .dart_tool/chrome-device/Default/Extension Rules/
 
-- `000003.log` (~61 tok)
+- `000003.log` (~82 tok)
 - `CURRENT` (~5 tok)
 - `LOCK` (~0 tok)
 - `LOG` (~108 tok)
@@ -1046,7 +1053,7 @@
 
 ## .dart_tool/chrome-device/Default/Extension Scripts/
 
-- `000003.log` (~61 tok)
+- `000003.log` (~82 tok)
 - `CURRENT` (~5 tok)
 - `LOCK` (~0 tok)
 - `LOG` (~109 tok)
@@ -1055,7 +1062,7 @@
 
 ## .dart_tool/chrome-device/Default/Extension State/
 
-- `000003.log` (~183 tok)
+- `000003.log` (~244 tok)
 - `CURRENT` (~5 tok)
 - `LOCK` (~0 tok)
 - `LOG` (~108 tok)
@@ -1076,7 +1083,7 @@
 
 ## .dart_tool/chrome-device/Default/GCM Store/
 
-- `000003.log` (~317 tok)
+- `000003.log` (~352 tok)
 - `CURRENT` (~5 tok)
 - `LOCK` (~0 tok)
 - `LOG` (~94 tok)
@@ -1093,7 +1100,7 @@
 
 ## .dart_tool/chrome-device/Default/Local Storage/leveldb/
 
-- `000003.log` (~14028 tok)
+- `000003.log` (~14462 tok)
 - `CURRENT` (~5 tok)
 - `LOCK` (~0 tok)
 - `LOG` (~111 tok)
@@ -1104,11 +1111,13 @@
 
 - `Cookies` — Declares INTEGER (~5462 tok)
 - `Cookies-journal` (~0 tok)
-- `Network Persistent State` (~2090 tok)
+- `Device Bound Sessions` (~5462 tok)
+- `Device Bound Sessions-journal` (~0 tok)
+- `Network Persistent State` (~2171 tok)
 - `NetworkDataMigrated` (~0 tok)
 - `Reporting and NEL` (~9827 tok)
 - `Reporting and NEL-journal` (~0 tok)
-- `TransportSecurity` (~185 tok)
+- `TransportSecurity` (~229 tok)
 - `Trust Tokens` (~9831 tok)
 - `Trust Tokens-journal` (~0 tok)
 
@@ -1135,11 +1144,6 @@
 - `LOCK` (~0 tok)
 - `LOG` (~0 tok)
 - `LOG.old` (~0 tok)
-
-## .dart_tool/chrome-device/Default/Segmentation Platform/SignalStorageConfigDB/
-
-- `LOCK` (~0 tok)
-- `LOG` (~0 tok)
 
 ## .dart_tool/chrome-device/Default/chrome_cart_db/
 
@@ -1179,51 +1183,76 @@
 
 ## C:/Users/charl/.claude/plans/
 
-- `buat-page-detail-properti-mellow-creek.md` — Context (~2297 tok)
+- `do-multiple-commit-based-memoized-quill.md` — Context (~1407 tok)
+- `fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md` — Context (~2397 tok)
+- `pada-bagian-backend-folder-transient-puzzle.md` — Context (~1547 tok)
+- `pada-bagian-frontend-folder-hazy-boot.md` — Context (~1778 tok)
+- `pada-bagian-frontend-folder-peaceful-hejlsberg.md` — Context (~1137 tok)
 
-## backend/
+## backend/src/config/
 
-- `schema.sql` — Database schema; includes properties + property gallery reference tables (~754 tok)
-
-## backend/migrations/
-
-- `0003_create_properties.sql` — SQL: tables: properties (~1226 tok)
-- `0004_sync_property_image_paths.sql` (~105 tok)
-- `0005_create_property_gallery_images.sql` — SQL: create table property_gallery_images + seed gallery rows per property slug (~1620 tok)
-
-## backend/src/
-
-- `app.js` — API routes: GET (1 endpoints) (~202 tok)
+- `db.js` — mysql: getDatabaseName, getDbConfig (~221 tok)
 
 ## backend/src/controllers/
 
-- `propertyController.js` — API routes: GET (2 endpoints); detail payload now includes gallery[] with normalized asset URLs (~960 tok)
+- `propertyController.js` — API routes: GET (1 endpoints) (~1036 tok)
 
-## backend/src/routes/
+## backend/src/scripts/
 
-- `propertyRoutes.js` — API routes: GET (2 endpoints) (~80 tok)
+- `ensureDatabase.js` — Declares ensureDatabase (~178 tok)
+- `migrate.js` — applyMigration: migrate (~323 tok)
+- `migrationStatus.js` — Declares showStatus (~255 tok)
 
 ## backend/src/services/
 
-- `propertyService.js` — pool: findAllAvailableProperties, findPropertyById, findPropertyGalleryByPropertyId (~560 tok)
+- `propertyService.js` — pool: findAllAvailableProperties, findPropertyById, findPropertyGalleryByPropertyId (~558 tok)
 
-## lib/
+## backend/src/utils/
 
-- `main.dart` — Stateless widget: MyApp (~645 tok)
+- `migration.js` — fs: createMigrationConnection, getMigrationsDir, listMigrationFiles + 5 more (~502 tok)
 
 ## lib/models/
 
-- `property_model.dart` — Classes: PropertyModel, PropertyGalleryItem (~980 tok)
+- `property_model.dart` — Class: PropertyModel (~1199 tok)
+
+## lib/screens/auth/
+
+- `forgot_password_screen.dart` — Stateful widget: ForgotPasswordScreen (~824 tok)
+- `login_screen.dart` — Stateful widget: LoginScreen (~1665 tok)
+- `register_screen.dart` — Stateful widget: RegisterScreen (~1373 tok)
+- `reset_password_screen.dart` — Stateful widget: ResetPasswordScreen (~1356 tok)
+- `verify_code_screen.dart` — Stateful widget: VerifyCodeScreen (~1604 tok)
+
+## lib/screens/auth/utils/
+
+- `auth_feedback.dart` — Declares Duration (~110 tok)
+
+## lib/screens/auth/widgets/
+
+- `auth_field_label.dart` — Stateless widget: AuthFieldLabel (~249 tok)
+- `auth_footer_link.dart` — Stateless widget: AuthFooterLink (~349 tok)
+- `auth_otp_input.dart` — Stateless widget: AuthOtpInput (~773 tok)
+- `auth_page_scaffold.dart` — Stateless widget: AuthPageScaffold (~1299 tok)
+- `auth_primary_button.dart` — Stateless widget: AuthPrimaryButton (~357 tok)
+- `auth_text_field.dart` — Stateless widget: AuthTextField (~772 tok)
+- `login_social_button.dart` — Stateless widget: LoginSocialButton (~266 tok)
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~21957 tok)
-- `promo_properti_page.dart` — Stateful widget: PromoPropertiPage (~1800 tok)
+- `home_page.dart` — Stateful widget: HomePage (~15286 tok)
 
 ## lib/screens/property/
 
-- `property_detail_page.dart` — Stateful widget: PropertyDetailPage; gallery thumbnails + modal preview now source data from backend payload (~4170 tok)
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~6860 tok)
 
 ## lib/services/
 
-- `property_service.dart` — Class: PropertyService (~711 tok)
+- `auth_service.dart` — Class: UserRoles (~3189 tok)
+- `property_service.dart` — Class: PropertyService (~760 tok)
+
+## lib/widgets/home/
+
+- `home_cards.dart` — Stateless widget: HomeOfficeBranchCard (~3446 tok)
+- `home_category_item.dart` — Stateless widget: HomeCategoryItem (~808 tok)
+- `home_menu_widgets.dart` — Stateless widget: HomeSimpleTabView (~2855 tok)
+- `home_models.dart` — Class: HomeProfileSectionData (~251 tok)
