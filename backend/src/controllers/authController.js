@@ -94,6 +94,74 @@ function createFutureDate(minutes) {
   return new Date(Date.now() + minutes * 60 * 1000);
 }
 
+function normalizeOptionalString(value) {
+  return value == null ? '' : String(value).trim();
+}
+
+function normalizeOptionalNumber(value, fieldLabel) {
+  if (value == null || value == '') {
+    return null;
+  }
+
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) {
+    throw createError(`${fieldLabel} harus lebih dari 0`, 400);
+  }
+
+  return Math.trunc(number);
+}
+
+function validatePropertyPreferencesBody(body) {
+  const rawCategories = Array.isArray(body.preferredCategories) ? body.preferredCategories : [];
+  const preferredCategories = rawCategories
+    .map((item) => String(item || '').trim())
+    .filter((item) => item.length > 0);
+
+  if (preferredCategories.length === 0) {
+    throw createError('Minimal satu kategori properti harus dipilih', 400);
+  }
+
+  const preferredLocation = normalizeOptionalString(body.preferredLocation);
+  if (!preferredLocation) {
+    throw createError('Lokasi diminati wajib diisi', 400);
+  }
+
+  const minPrice = normalizeOptionalNumber(body.minPrice, 'Harga minimum');
+  const maxPrice = normalizeOptionalNumber(body.maxPrice, 'Harga maksimum');
+  if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+    throw createError('Harga minimum tidak boleh lebih besar dari harga maksimum', 400);
+  }
+
+  return {
+    preferredCategories,
+    preferredLocation,
+    minPrice,
+    maxPrice,
+    minBedrooms: normalizeOptionalNumber(body.minBedrooms, 'Minimal kamar tidur'),
+    minBathrooms: normalizeOptionalNumber(body.minBathrooms, 'Minimal kamar mandi'),
+    minBuildingArea: normalizeOptionalNumber(body.minBuildingArea, 'Luas bangunan minimum'),
+    minLandArea: normalizeOptionalNumber(body.minLandArea, 'Luas tanah minimum'),
+    notes: normalizeOptionalString(body.notes),
+  };
+}
+
+function buildPropertyPreferencesResponse(message, preferences) {
+  return {
+    message,
+    preferences: {
+      preferredCategories: preferences.preferred_categories,
+      preferredLocation: preferences.preferred_location,
+      minPrice: preferences.min_price,
+      maxPrice: preferences.max_price,
+      minBedrooms: preferences.min_bedrooms,
+      minBathrooms: preferences.min_bathrooms,
+      minBuildingArea: preferences.min_building_area,
+      minLandArea: preferences.min_land_area,
+      notes: preferences.notes,
+    },
+  };
+}
+
 function hasResendCooldown(lastSentAt) {
   if (!lastSentAt) {
     return false;
@@ -265,6 +333,35 @@ async function me(req, res, next) {
   }
 }
 
+async function getPropertyPreferences(req, res, next) {
+  try {
+    const currentUser = await authService.findUserById(req.user.sub);
+    if (!currentUser) {
+      throw createError('User tidak ditemukan', 401);
+    }
+
+    const preferences = await authService.findUserPropertyPreferencesByUserId(req.user.sub);
+    return res.status(200).json(buildPropertyPreferencesResponse('Preferensi properti berhasil diambil', preferences));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function updatePropertyPreferences(req, res, next) {
+  try {
+    const currentUser = await authService.findUserById(req.user.sub);
+    if (!currentUser) {
+      throw createError('User tidak ditemukan', 401);
+    }
+
+    const payload = validatePropertyPreferencesBody(req.body);
+    const preferences = await authService.upsertUserPropertyPreferences(req.user.sub, payload);
+    return res.status(200).json(buildPropertyPreferencesResponse('Preferensi properti berhasil disimpan', preferences));
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function uploadProfilePhoto(req, res, next) {
   const newPublicPath = req.file ? toPublicProfilePhotoPath(req.file.filename) : null;
 
@@ -299,5 +396,7 @@ module.exports = {
   verifyResetCode,
   resetPassword,
   me,
+  getPropertyPreferences,
+  updatePropertyPreferences,
   uploadProfilePhoto,
 };

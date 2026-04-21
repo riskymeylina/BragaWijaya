@@ -1605,7 +1605,11 @@ class _HomePageState extends State<HomePage> {
         items: [
           HomeProfileMenuItem(label: 'Data Administrasi Diri', icon: Icons.badge_rounded),
           HomeProfileMenuItem(label: 'Alamat & Kontak', icon: Icons.place_rounded),
-          HomeProfileMenuItem(label: 'Preferensi Properti (Rumah/Kos/Villa)', icon: Icons.house_rounded),
+          HomeProfileMenuItem(
+            label: 'Preferensi Properti (Rumah/Kos/Villa)',
+            icon: Icons.house_rounded,
+            route: '/property-preferences',
+          ),
         ],
       ),
       HomeProfileSectionData(

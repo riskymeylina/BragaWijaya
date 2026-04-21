@@ -107,6 +107,27 @@ CREATE TABLE IF NOT EXISTS survey_requests (
     FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS user_property_preferences (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  preferred_categories TEXT NOT NULL,
+  preferred_location VARCHAR(150) NULL,
+  min_price BIGINT UNSIGNED NULL,
+  max_price BIGINT UNSIGNED NULL,
+  min_bedrooms TINYINT UNSIGNED NULL,
+  min_bathrooms TINYINT UNSIGNED NULL,
+  min_building_area INT UNSIGNED NULL,
+  min_land_area INT UNSIGNED NULL,
+  notes TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY user_property_preferences_user_id_unique (user_id),
+  CONSTRAINT user_property_preferences_user_id_foreign
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 -- Seed data awal untuk properties diterapkan melalui migration 0003_create_properties.sql.
 -- Seed data awal untuk property gallery diterapkan melalui migration 0005_create_property_gallery_images.sql.
 -- Seed data awal untuk survey requests diterapkan melalui migration 0006_create_survey_requests.sql.
+-- Seed data awal untuk property preferences diterapkan melalui migration 0007_create_user_property_preferences.sql.

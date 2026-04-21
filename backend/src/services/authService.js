@@ -197,6 +197,101 @@ async function updateProfilePhotoPath(userId, profilePhotoPath) {
   return findUserById(userId);
 }
 
+function normalizePropertyPreferences(row) {
+  if (!row) {
+    return {
+      preferred_categories: [],
+      preferred_location: '',
+      min_price: null,
+      max_price: null,
+      min_bedrooms: null,
+      min_bathrooms: null,
+      min_building_area: null,
+      min_land_area: null,
+      notes: '',
+    };
+  }
+
+  let preferredCategories = [];
+  try {
+    const parsed = JSON.parse(row.preferred_categories || '[]');
+    if (Array.isArray(parsed)) {
+      preferredCategories = parsed
+        .map((item) => String(item || '').trim())
+        .filter((item) => item.length > 0);
+    }
+  } catch (_) {
+    preferredCategories = [];
+  }
+
+  return {
+    preferred_categories: preferredCategories,
+    preferred_location: row.preferred_location || '',
+    min_price: row.min_price ?? null,
+    max_price: row.max_price ?? null,
+    min_bedrooms: row.min_bedrooms ?? null,
+    min_bathrooms: row.min_bathrooms ?? null,
+    min_building_area: row.min_building_area ?? null,
+    min_land_area: row.min_land_area ?? null,
+    notes: row.notes || '',
+  };
+}
+
+async function findUserPropertyPreferencesByUserId(userId) {
+  const [rows] = await pool.execute(
+    `SELECT user_id, preferred_categories, preferred_location, min_price, max_price,
+            min_bedrooms, min_bathrooms, min_building_area, min_land_area, notes
+     FROM user_property_preferences
+     WHERE user_id = ?
+     LIMIT 1`,
+    [userId],
+  );
+
+  return normalizePropertyPreferences(rows[0] || null);
+}
+
+async function upsertUserPropertyPreferences(userId, preferences) {
+  await pool.execute(
+    `INSERT INTO user_property_preferences (
+      user_id,
+      preferred_categories,
+      preferred_location,
+      min_price,
+      max_price,
+      min_bedrooms,
+      min_bathrooms,
+      min_building_area,
+      min_land_area,
+      notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE
+      preferred_categories = VALUES(preferred_categories),
+      preferred_location = VALUES(preferred_location),
+      min_price = VALUES(min_price),
+      max_price = VALUES(max_price),
+      min_bedrooms = VALUES(min_bedrooms),
+      min_bathrooms = VALUES(min_bathrooms),
+      min_building_area = VALUES(min_building_area),
+      min_land_area = VALUES(min_land_area),
+      notes = VALUES(notes),
+      updated_at = CURRENT_TIMESTAMP`,
+    [
+      userId,
+      JSON.stringify(preferences.preferredCategories),
+      preferences.preferredLocation,
+      preferences.minPrice,
+      preferences.maxPrice,
+      preferences.minBedrooms,
+      preferences.minBathrooms,
+      preferences.minBuildingArea,
+      preferences.minLandArea,
+      preferences.notes,
+    ],
+  );
+
+  return findUserPropertyPreferencesByUserId(userId);
+}
+
 module.exports = {
   findUserByEmail,
   findUserById,
@@ -211,4 +306,6 @@ module.exports = {
   invalidatePasswordResetRequests,
   updateUserPassword,
   updateProfilePhotoPath,
+  findUserPropertyPreferencesByUserId,
+  upsertUserPropertyPreferences,
 };
