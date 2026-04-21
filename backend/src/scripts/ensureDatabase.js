@@ -1,19 +1,17 @@
 require('dotenv').config();
-const mysql = require('mysql2/promise');
+const { getDatabaseName } = require('../config/db');
+const { createMigrationConnection } = require('../utils/migration');
 
 async function ensureDatabase() {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-  });
+  const connection = await createMigrationConnection({ includeDatabase: false });
 
-  const databaseName = process.env.DB_NAME || 'puimey_auth';
-  await connection.query(`CREATE DATABASE IF NOT EXISTS \`${databaseName}\``);
-  await connection.end();
-
-  console.log(`Database ready: ${databaseName}`);
+  try {
+    const databaseName = getDatabaseName();
+    await connection.query(`CREATE DATABASE IF NOT EXISTS \`${databaseName}\``);
+    console.log(`Database ready: ${databaseName}`);
+  } finally {
+    await connection.end();
+  }
 }
 
 ensureDatabase().catch((error) => {
