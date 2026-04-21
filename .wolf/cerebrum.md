@@ -15,6 +15,8 @@
 
 ## Do-Not-Repeat
 
+- Jika user minta "tambah" elemen UI, jangan hapus blok yang sudah ada; sisipkan di bawah atau di sekitar layout yang ada.
+
 <!-- Mistakes made and corrected. Each entry prevents the same mistake recurring. -->
 <!-- Format: [YYYY-MM-DD] Description of what went wrong and what to do instead. -->
 

@@ -64,3 +64,11 @@
 | 01:26 | Created backend/migrations/0004_sync_property_image_paths.sql | — | ~105 |
 | 01:28 | Synced dynamic property image URLs and applied migration | backend/src/controllers/propertyController.js, backend/migrations/0003_create_properties.sql, backend/migrations/0004_sync_property_image_paths.sql | success | ~900 |
 | 01:28 | Session end: 12 writes across 4 files (buat-page-detail-properti-mellow-creek.md, propertyController.js, 0003_create_properties.sql, 0004_sync_property_image_paths.sql) | 7 reads | ~5179 tok |
+
+## Session: 2026-04-21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Refreshed lib/screens/property/property_detail_page.dart to match reference-style detail layout | lib/screens/property/property_detail_page.dart | success | ~0 |
+| 00:01 | Restored the original detail layout and added a gallery section below the address block | lib/screens/property/property_detail_page.dart | success | ~0 |
+| 00:02 | Made gallery thumbnails open a larger preview modal with title and facility details | lib/screens/property/property_detail_page.dart | success | ~0 |

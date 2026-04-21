@@ -1221,7 +1221,7 @@
 
 ## lib/screens/property/
 
-- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~4277 tok)
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage; existing detail layout with tappable gallery preview modal below address (~4277 tok)
 
 ## lib/services/
 

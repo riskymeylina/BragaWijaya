@@ -94,6 +94,64 @@ class _PropertyDetailContent extends StatelessWidget {
   final PropertyModel property;
   final PropertyService propertyService;
 
+  List<_GalleryItem> get _galleryItems {
+    final bedrooms = property.bedrooms ?? 0;
+    final bathrooms = property.bathrooms ?? 0;
+    final buildingArea = property.buildingArea ?? 0;
+    final galleryItems = <_GalleryItem>[];
+
+    if (property.imageUrl.isNotEmpty) {
+      galleryItems.add(
+        _GalleryItem(
+          source: property.imageUrl,
+          title: 'Fasad Utama',
+          subtitle: 'Tampilan depan properti',
+          details: [
+            'Estetika bangunan',
+            'Area: ${buildingArea > 0 ? '$buildingArea m²' : 'Tidak tersedia'}',
+          ],
+        ),
+      );
+    }
+
+    if (property.thumbnailUrl.isNotEmpty) {
+      galleryItems.add(
+        _GalleryItem(
+          source: property.thumbnailUrl,
+          title: 'Thumbnail Properti',
+          subtitle: 'Gambar ringkas listing',
+          details: [
+            'Preview cepat listing',
+            'Cocok untuk detail promosi',
+          ],
+        ),
+      );
+    }
+
+    galleryItems.addAll([
+      _GalleryItem(
+        source: 'assets/images/1.jpg',
+        title: 'Kamar Tidur',
+        subtitle: 'Area istirahat utama',
+        details: [
+          '$bedrooms Bedroom',
+          'Ruang lebih nyaman untuk penghuni',
+        ],
+      ),
+      _GalleryItem(
+        source: 'assets/images/2.jpg',
+        title: 'Kamar Mandi',
+        subtitle: 'Fasilitas sanitasi',
+        details: [
+          '$bathrooms Bathroom',
+          'Area bersih dan fungsional',
+        ],
+      ),
+    ]);
+
+    return galleryItems;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -287,6 +345,33 @@ class _PropertyDetailContent extends StatelessWidget {
                           height: 1.5,
                         ),
                       ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Gallery',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF33241A),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 88,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: _galleryItems.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (context, index) {
+                            final galleryItem = _galleryItems[index];
+
+                            return _GalleryThumbnail(
+                              item: galleryItem,
+                              onTap: () => _showGalleryPreview(context, galleryItem),
+                            );
+                          },
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -338,6 +423,213 @@ class _PropertyDetailContent extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _showGalleryPreview(BuildContext context, _GalleryItem item) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x22000000), blurRadius: 24, offset: Offset(0, 12)),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Stack(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            height: 320,
+                            child: item.isAsset
+                                ? Image.asset(
+                                    item.source,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => _GalleryImageFallback(
+                                      title: item.title,
+                                    ),
+                                  )
+                                : Image.network(
+                                    item.source,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => _GalleryImageFallback(
+                                      title: item.title,
+                                    ),
+                                  ),
+                          ),
+                          Positioned(
+                            top: 14,
+                            right: 14,
+                            child: Material(
+                              color: Colors.white,
+                              shape: const CircleBorder(),
+                              elevation: 3,
+                              child: IconButton(
+                                onPressed: () => Navigator.pop(sheetContext),
+                                icon: const Icon(Icons.close_rounded),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.title,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF33241A),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              item.subtitle,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF6D5540),
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: item.details
+                                  .map(
+                                    (detail) => Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFFF3D9),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        detail,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF5A4634),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _GalleryItem {
+  const _GalleryItem({
+    required this.source,
+    required this.title,
+    required this.subtitle,
+    required this.details,
+  });
+
+  final String source;
+  final String title;
+  final String subtitle;
+  final List<String> details;
+
+  bool get isAsset => source.startsWith('assets/');
+}
+
+class _GalleryThumbnail extends StatelessWidget {
+  const _GalleryThumbnail({required this.item, required this.onTap});
+
+  final _GalleryItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            width: 88,
+            height: 88,
+            color: const Color(0xFFEAE5DD),
+            child: item.isAsset
+                ? Image.asset(
+                    item.source,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.image_rounded,
+                      color: Color(0xFF8B8277),
+                    ),
+                  )
+                : Image.network(
+                    item.source,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.image_rounded,
+                      color: Color(0xFF8B8277),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GalleryImageFallback extends StatelessWidget {
+  const _GalleryImageFallback({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFEAE5DD),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.image_not_supported_rounded, color: Color(0xFF8B8277), size: 42),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Color(0xFF6D5540),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
