@@ -13,6 +13,10 @@ import '../../models/property_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/property_service.dart';
 import '../../widgets/bottom_nav_section.dart';
+import '../../widgets/home/home_cards.dart';
+import '../../widgets/home/home_category_item.dart';
+import '../../widgets/home/home_menu_widgets.dart';
+import '../../widgets/home/home_models.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -28,6 +32,7 @@ class _HomePageState extends State<HomePage> {
   final PageController _promoController = PageController(viewportFraction: 0.87);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   Timer? _promoTimer;
+  bool _isPromoUserInteracting = false;
 
   int _selectedNavIndex = 0;
   int _activePromoIndex = 0;
@@ -61,6 +66,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadProperties() async {
+    _stopPromoAutoScroll();
+
     if (mounted) {
       setState(() {
         _isLoadingProperties = true;
@@ -104,29 +111,108 @@ class _HomePageState extends State<HomePage> {
       _activePromoIndex = 0;
       _isLoadingProperties = false;
     });
+    _syncPromoAutoScroll();
+  }
+
+  bool get _shouldAutoScrollPromo =>
+      mounted &&
+      _selectedNavIndex == 0 &&
+      !_isPromoUserInteracting &&
+      _featuredProperties.length > 1;
+
+  void _stopPromoAutoScroll() {
+    _promoTimer?.cancel();
+    _promoTimer = null;
+  }
+
+  void _syncPromoAutoScroll() {
+    _stopPromoAutoScroll();
+    if (!_shouldAutoScrollPromo) {
+      return;
+    }
+    _startPromoAutoScroll();
+  }
+
+  void _setPromoUserInteracting(bool value) {
+    if (_isPromoUserInteracting == value) {
+      return;
+    }
+    _isPromoUserInteracting = value;
+    _syncPromoAutoScroll();
+  }
+
+  void _handleBottomNavTap(int index) {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _selectedNavIndex = index);
+    _syncPromoAutoScroll();
+  }
+
+  void _handlePromoPageChanged(int index) {
+    if (!mounted) {
+      return;
+    }
+    final safeIndex = _featuredProperties.isEmpty ? 0 : index % _featuredProperties.length;
+    setState(() => _activePromoIndex = safeIndex);
+  }
+
+  bool _handlePromoScrollNotification(ScrollNotification notification) {
+    if (notification is ScrollStartNotification && notification.dragDetails != null) {
+      _setPromoUserInteracting(true);
+    } else if (notification is ScrollEndNotification) {
+      _setPromoUserInteracting(false);
+    }
+    return false;
+  }
+
+  void _advancePromoPage() {
+    if (!mounted || !_promoController.hasClients || _featuredProperties.length < 2) {
+      return;
+    }
+
+    if (_activePromoIndex >= _featuredProperties.length) {
+      _activePromoIndex = 0;
+    }
+
+    final next = (_activePromoIndex + 1) % _featuredProperties.length;
+    _promoController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _startPromoAutoScroll() {
+    _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!_shouldAutoScrollPromo || !_promoController.hasClients) {
+        return;
+      }
+      _advancePromoPage();
+    });
   }
 
 
-  static const List<_OfficeBranch> _branches = [
-    _OfficeBranch(
+  static const List<HomeOfficeBranch> _branches = [
+    HomeOfficeBranch(
       name: 'Kantor Pusat Bandung',
       address: 'Jl. Asia Afrika No. 120, Bandung',
       mapQuery: 'Jl. Asia Afrika No. 120 Bandung',
       phone: '(022) 423-1001',
     ),
-    _OfficeBranch(
+    HomeOfficeBranch(
       name: 'Cabang Cimahi',
       address: 'Jl. Amir Machmud No. 302, Cimahi',
       mapQuery: 'Jl. Amir Machmud No. 302 Cimahi',
       phone: '(022) 665-7712',
     ),
-    _OfficeBranch(
+    HomeOfficeBranch(
       name: 'Cabang Sumedang',
       address: 'Jl. Prabu Gajah Agung No. 15, Sumedang',
       mapQuery: 'Jl. Prabu Gajah Agung No. 15 Sumedang',
       phone: '(0261) 205-443',
     ),
-    _OfficeBranch(
+    HomeOfficeBranch(
       name: 'Cabang Garut',
       address: 'Jl. Cimanuk No. 88, Garut',
       mapQuery: 'Jl. Cimanuk No. 88 Garut',
@@ -134,26 +220,26 @@ class _HomePageState extends State<HomePage> {
     ),
   ];
 
-  static const List<_CategoryData> _categories = [
-    _CategoryData(
+  static const List<HomeCategoryData> _categories = [
+    HomeCategoryData(
       icon: Icons.house_rounded,
       label: 'Rumah',
       subtitle: 'Hunian keluarga',
       accent: Color(0xFFCC7A2E),
     ),
-    _CategoryData(
+    HomeCategoryData(
       icon: Icons.apartment_rounded,
       label: 'Kos',
       subtitle: 'Sewa harian-bulanan',
       accent: Color(0xFFB56A23),
     ),
-    _CategoryData(
+    HomeCategoryData(
       icon: Icons.storefront_rounded,
       label: 'Ruko',
       subtitle: 'Untuk usaha',
       accent: Color(0xFFA65A18),
     ),
-    _CategoryData(
+    HomeCategoryData(
       icon: Icons.villa_rounded,
       label: 'Villa',
       subtitle: 'Liburan premium',
@@ -167,29 +253,13 @@ class _HomePageState extends State<HomePage> {
     _checkSessionAndLoadUser();
     _loadCurrentLocation();
     _loadProperties();
-    _startPromoAutoScroll();
   }
 
   @override
   void dispose() {
-    _promoTimer?.cancel();
+    _stopPromoAutoScroll();
     _promoController.dispose();
     super.dispose();
-  }
-
-  void _startPromoAutoScroll() {
-    _promoTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!mounted || !_promoController.hasClients || _featuredProperties.length < 2) {
-        return;
-      }
-
-      final next = (_activePromoIndex + 1) % _featuredProperties.length;
-      _promoController.animateToPage(
-        next,
-        duration: const Duration(milliseconds: 450),
-        curve: Curves.easeOutCubic,
-      );
-    });
   }
 
   Future<void> _loadCurrentLocation() async {
@@ -556,7 +626,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _openBranchMap(_OfficeBranch branch) async {
+  Future<void> _openBranchMap(HomeOfficeBranch branch) async {
     final encoded = Uri.encodeComponent(branch.mapQuery);
     final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$encoded');
 
@@ -832,7 +902,7 @@ class _HomePageState extends State<HomePage> {
       ),
       bottomNavigationBar: BottomNavSection(
         currentIndex: _selectedNavIndex,
-        onTap: (index) => setState(() => _selectedNavIndex = index),
+        onTap: _handleBottomNavTap,
       ),
     );
   }
@@ -866,10 +936,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 12),
           _buildHeroBanner(),
           const SizedBox(height: 14),
-          const Text(
-            'Kategori Properti',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
-          ),
+          const HomeSectionHeader(title: 'Kategori Properti'),
           const SizedBox(height: 10),
           SizedBox(
             height: 116,
@@ -879,7 +946,7 @@ class _HomePageState extends State<HomePage> {
               separatorBuilder: (_, __) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final item = _categories[index];
-                return _CategoryItem(
+                return HomeCategoryItem(
                   icon: item.icon,
                   label: item.label,
                   subtitle: item.subtitle,
@@ -899,10 +966,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Properti Unggulan',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
-          ),
+          const HomeSectionHeader(title: 'Properti Unggulan'),
           const SizedBox(height: 10),
           if (_isLoadingProperties)
             const SizedBox(
@@ -910,13 +974,13 @@ class _HomePageState extends State<HomePage> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_propertyErrorMessage != null)
-            _PropertyStateCard(
+            HomePropertyStateCard(
               message: _propertyErrorMessage!,
               buttonLabel: 'Coba Lagi',
               onPressed: _loadProperties,
             )
           else if (_featuredProperties.isEmpty)
-            _PropertyStateCard(
+            HomePropertyStateCard(
               message: 'Belum ada properti unggulan dari backend.',
               buttonLabel: 'Muat Ulang',
               onPressed: _loadProperties,
@@ -924,18 +988,21 @@ class _HomePageState extends State<HomePage> {
           else ...[
             SizedBox(
               height: 220,
-              child: PageView.builder(
-                controller: _promoController,
-                itemCount: _featuredProperties.length,
-                onPageChanged: (index) => setState(() => _activePromoIndex = index),
-                itemBuilder: (context, index) {
-                  final promo = _featuredProperties[index];
-                  return _PromoCard(
-                    property: promo,
-                    priceLabel: _propertyService.formatPrice(promo.price),
-                    onTap: () => _openPropertyDetail(promo),
-                  );
-                },
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _handlePromoScrollNotification,
+                child: PageView.builder(
+                  controller: _promoController,
+                  itemCount: _featuredProperties.length,
+                  onPageChanged: _handlePromoPageChanged,
+                  itemBuilder: (context, index) {
+                    final promo = _featuredProperties[index];
+                    return HomePromoCard(
+                      property: promo,
+                      priceLabel: _propertyService.formatPrice(promo.price),
+                      onTap: () => _openPropertyDetail(promo),
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -957,14 +1024,9 @@ class _HomePageState extends State<HomePage> {
             ),
           ],
           const SizedBox(height: 14),
-          const Text(
-            'Cabang Kantor',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Pilih kantor terdekat untuk lihat alamat lengkap dan buka di maps.',
-            style: TextStyle(fontSize: 13.5, color: Color(0xFF6D5540)),
+          const HomeSectionHeader(
+            title: 'Cabang Kantor',
+            subtitle: 'Pilih kantor terdekat untuk lihat alamat lengkap dan buka di maps.',
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -975,7 +1037,7 @@ class _HomePageState extends State<HomePage> {
               separatorBuilder: (_, __) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final branch = _branches[index];
-                return _OfficeBranchCard(
+                return HomeOfficeBranchCard(
                   branch: branch,
                   onOpenMap: () => _openBranchMap(branch),
                 );
@@ -983,10 +1045,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Rekomendasi Cepat',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
-          ),
+          const HomeSectionHeader(title: 'Rekomendasi Cepat'),
           const SizedBox(height: 10),
           if (_isLoadingProperties)
             const Padding(
@@ -994,19 +1053,19 @@ class _HomePageState extends State<HomePage> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (_propertyErrorMessage != null)
-            _PropertyStateCard(
+            HomePropertyStateCard(
               message: _propertyErrorMessage!,
               buttonLabel: 'Coba Lagi',
               onPressed: _loadProperties,
             )
           else if (_selectedCategoryProperties.isEmpty)
-            _PropertyStateCard(
+            HomePropertyStateCard(
               message: 'Belum ada properti dari backend untuk kategori ini.',
               buttonLabel: 'Muat Ulang',
               onPressed: _loadProperties,
             )
           else
-            _PropertyGrid(
+            HomePropertyGrid(
               properties: _selectedCategoryProperties,
               propertyService: _propertyService,
               onTap: _openPropertyDetail,
@@ -1018,7 +1077,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildRoleTabTwo() {
     if (_isAdmin) {
-      return _SimpleTabView(
+      return HomeSimpleTabView(
         title: 'Data Tersimpan',
         subtitle: 'Akses data properti, pengguna, dan transaksi yang sudah tersimpan.',
         icon: Icons.bookmark_rounded,
@@ -1032,7 +1091,7 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (_isMarketing) {
-      return _SimpleTabView(
+      return HomeSimpleTabView(
         title: 'Lead Tersimpan',
         subtitle: 'Lihat daftar calon pembeli dan pemesanan yang sedang Anda tangani.',
         icon: Icons.bookmark_rounded,
@@ -1045,7 +1104,7 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    return _SimpleTabView(
+    return HomeSimpleTabView(
       title: 'Properti Tersimpan',
       subtitle: 'Simpan listing favorit Anda untuk dilihat lagi kapan saja.',
       icon: Icons.bookmark_rounded,
@@ -1060,7 +1119,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildRoleTabThree() {
     if (_isAdmin) {
-      return _SimpleTabView(
+      return HomeSimpleTabView(
         title: 'Laporan Global',
         subtitle: 'Buat laporan penjualan, pemesanan, ketersediaan, serta invoice.',
         icon: Icons.analytics_rounded,
@@ -1074,7 +1133,7 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (_isMarketing) {
-      return _SimpleTabView(
+      return HomeSimpleTabView(
         title: 'Konfirmasi Survei',
         subtitle: 'Setujui jadwal survei dan tindak lanjut konsultasi pelanggan.',
         icon: Icons.event_available_rounded,
@@ -1087,7 +1146,7 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    return _SimpleTabView(
+    return HomeSimpleTabView(
       title: 'Konsultasi',
       subtitle: 'Hubungi tim kami untuk bantuan pembelian atau penjualan.',
       icon: Icons.chat_bubble_rounded,
@@ -1225,41 +1284,41 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.home_rounded,
                   label: 'Beranda',
                   active: _selectedNavIndex == 0,
                   onTap: () => _handleDrawerTap('beranda'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.local_offer_rounded,
                   label: 'Promo Properti Saat Ini',
                   onTap: () => _handleDrawerTap('promo'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.place_rounded,
                   label: 'Lokasi',
                   active: _selectedNavIndex == 1,
                   onTap: () => _handleDrawerTap('lokasi'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.bookmark_rounded,
                   label: 'Simpan',
                   active: _selectedNavIndex == 2,
                   onTap: () => _handleDrawerTap('simpan'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.notifications_rounded,
                   label: 'Notifikasi',
                   onTap: () => _handleDrawerTap('notification'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.forum_rounded,
                   label: 'Konsultasi',
                   active: _selectedNavIndex == 3,
                   onTap: () => _handleDrawerTap('konsultasi'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.person_rounded,
                   label: 'Profile',
                   active: _selectedNavIndex == 4,
@@ -1271,18 +1330,18 @@ class _HomePageState extends State<HomePage> {
                   color: Colors.white.withValues(alpha:0.22),
                 ),
                 const SizedBox(height: 10),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.settings_rounded,
                   label: 'Pengaturan',
                   onTap: () => _handleDrawerTap('pengaturan'),
                 ),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.help_rounded,
                   label: 'Help',
                   onTap: () => _handleDrawerTap('help'),
                 ),
                 const Spacer(),
-                _MenuDrawerItem(
+                HomeMenuDrawerItem(
                   icon: Icons.logout_rounded,
                   label: 'Logout',
                   onTap: () => _handleDrawerTap('logout'),
@@ -1447,121 +1506,19 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              image: const DecorationImage(
-                image: AssetImage('assets/images/2.jpg'),
-                fit: BoxFit.cover,
-              ),
-              boxShadow: const [
-                BoxShadow(color: Color(0x26000000), blurRadius: 12, offset: Offset(0, 5)),
-              ],
-            ),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x7F000000), Color(0xD13E230F)],
-                ),
-              ),
-              child: Row(
-                children: [
-                  Stack(
-                    children: [
-                      Container(
-                        width: 82,
-                        height: 82,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2.6),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x40000000),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: _buildProfileAvatar(),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: InkWell(
-                          onTap: _canChangeProfilePhoto ? _showPhotoSourceSheet : null,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFE2B7),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white, width: 1.8),
-                            ),
-                            child: const Icon(Icons.edit_rounded, size: 16, color: Color(0xFF70411A)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _userName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          email,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.4, color: Color(0xFFEFE3D8)),
-                        ),
-                        const SizedBox(height: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha:0.22),
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.white.withValues(alpha:0.34)),
-                          ),
-                          child: Text(
-                            UserRoles.label(_userRole),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          HomeProfileHeaderCard(
+            avatar: _buildProfileAvatar(),
+            canEditPhoto: _canChangeProfilePhoto,
+            onEditPhoto: _showPhotoSourceSheet,
+            userName: _userName,
+            email: email,
+            roleLabel: UserRoles.label(_userRole),
           ),
           const SizedBox(height: 14),
           ...roleSections.map(
             (section) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _ProfileMenuCard(
+              child: HomeProfileMenuCard(
                 title: section.title,
                 icon: section.icon,
                 items: section.items,
@@ -1591,26 +1548,26 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  List<_ProfileSectionData> _buildRoleProfileSections() {
+  List<HomeProfileSectionData> _buildRoleProfileSections() {
     if (_isAdmin) {
       return const [
-        _ProfileSectionData(
+        HomeProfileSectionData(
           title: 'Administrasi Sistem',
           icon: Icons.admin_panel_settings_rounded,
           items: [
-            _ProfileMenuItem(label: 'Kelola Data Properti', icon: Icons.apartment_rounded),
-            _ProfileMenuItem(label: 'Kelola Data Calon Pembeli', icon: Icons.person_add_alt_rounded),
-            _ProfileMenuItem(label: 'Kelola Data Staf Pemasaran', icon: Icons.group_add_rounded),
+            HomeProfileMenuItem(label: 'Kelola Data Properti', icon: Icons.apartment_rounded),
+            HomeProfileMenuItem(label: 'Kelola Data Calon Pembeli', icon: Icons.person_add_alt_rounded),
+            HomeProfileMenuItem(label: 'Kelola Data Staf Pemasaran', icon: Icons.group_add_rounded),
           ],
         ),
-        _ProfileSectionData(
+        HomeProfileSectionData(
           title: 'Operasional Global',
           icon: Icons.analytics_rounded,
           items: [
-            _ProfileMenuItem(label: 'Laporan Penjualan Properti', icon: Icons.bar_chart_rounded),
-            _ProfileMenuItem(label: 'Laporan Pemesanan', icon: Icons.assignment_rounded),
-            _ProfileMenuItem(label: 'Laporan Ketersediaan Properti', icon: Icons.domain_rounded),
-            _ProfileMenuItem(label: 'Cetak Invoice / Data Transaksi', icon: Icons.receipt_long_rounded),
+            HomeProfileMenuItem(label: 'Laporan Penjualan Properti', icon: Icons.bar_chart_rounded),
+            HomeProfileMenuItem(label: 'Laporan Pemesanan', icon: Icons.assignment_rounded),
+            HomeProfileMenuItem(label: 'Laporan Ketersediaan Properti', icon: Icons.domain_rounded),
+            HomeProfileMenuItem(label: 'Cetak Invoice / Data Transaksi', icon: Icons.receipt_long_rounded),
           ],
         ),
       ];
@@ -1618,44 +1575,44 @@ class _HomePageState extends State<HomePage> {
 
     if (_isMarketing) {
       return const [
-        _ProfileSectionData(
+        HomeProfileSectionData(
           title: 'Manajemen Pemasaran',
           icon: Icons.campaign_rounded,
           items: [
-            _ProfileMenuItem(label: 'Data Pemesanan Saya', icon: Icons.bookmark_rounded),
-            _ProfileMenuItem(label: 'Permintaan Konsultasi', icon: Icons.forum_rounded),
-            _ProfileMenuItem(label: 'Permintaan Jadwal Survei', icon: Icons.event_available_rounded),
+            HomeProfileMenuItem(label: 'Data Pemesanan Saya', icon: Icons.bookmark_rounded),
+            HomeProfileMenuItem(label: 'Permintaan Konsultasi', icon: Icons.forum_rounded),
+            HomeProfileMenuItem(label: 'Permintaan Jadwal Survei', icon: Icons.event_available_rounded),
           ],
         ),
-        _ProfileSectionData(
+        HomeProfileSectionData(
           title: 'Verifikasi & Konfirmasi',
           icon: Icons.fact_check_rounded,
           items: [
-            _ProfileMenuItem(label: 'Verifikasi Bukti Transaksi', icon: Icons.verified_user_rounded),
-            _ProfileMenuItem(label: 'Konfirmasi Ketersediaan Properti', icon: Icons.home_work_rounded),
-            _ProfileMenuItem(label: 'Rekap Data Transaksi Saya', icon: Icons.summarize_rounded),
+            HomeProfileMenuItem(label: 'Verifikasi Bukti Transaksi', icon: Icons.verified_user_rounded),
+            HomeProfileMenuItem(label: 'Konfirmasi Ketersediaan Properti', icon: Icons.home_work_rounded),
+            HomeProfileMenuItem(label: 'Rekap Data Transaksi Saya', icon: Icons.summarize_rounded),
           ],
         ),
       ];
     }
 
     return const [
-      _ProfileSectionData(
+      HomeProfileSectionData(
         title: 'Akun & Data Diri',
         icon: Icons.person_rounded,
         items: [
-          _ProfileMenuItem(label: 'Data Administrasi Diri', icon: Icons.badge_rounded),
-          _ProfileMenuItem(label: 'Alamat & Kontak', icon: Icons.place_rounded),
-          _ProfileMenuItem(label: 'Preferensi Properti (Rumah/Kos/Villa)', icon: Icons.house_rounded),
+          HomeProfileMenuItem(label: 'Data Administrasi Diri', icon: Icons.badge_rounded),
+          HomeProfileMenuItem(label: 'Alamat & Kontak', icon: Icons.place_rounded),
+          HomeProfileMenuItem(label: 'Preferensi Properti (Rumah/Kos/Villa)', icon: Icons.house_rounded),
         ],
       ),
-      _ProfileSectionData(
+      HomeProfileSectionData(
         title: 'Aktivitas Pembelian',
         icon: Icons.shopping_bag_rounded,
         items: [
-          _ProfileMenuItem(label: 'Jadwal Survei Disetujui', icon: Icons.event_note_rounded),
-          _ProfileMenuItem(label: 'Status Pemesanan & Konfirmasi', icon: Icons.assignment_turned_in_rounded),
-          _ProfileMenuItem(label: 'Upload Bukti Transaksi Uang Muka', icon: Icons.upload_file_rounded),
+          HomeProfileMenuItem(label: 'Jadwal Survei Disetujui', icon: Icons.event_note_rounded),
+          HomeProfileMenuItem(label: 'Status Pemesanan & Konfirmasi', icon: Icons.assignment_turned_in_rounded),
+          HomeProfileMenuItem(label: 'Upload Bukti Transaksi Uang Muka', icon: Icons.upload_file_rounded),
         ],
       ),
     ];
@@ -1667,15 +1624,11 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF0DA),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFD8B88A)),
-            ),
-            child: const Column(
+          const HomeSectionCard(
+            backgroundColor: Color(0xFFFFF0DA),
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+            borderSide: BorderSide(color: Color(0xFFD8B88A)),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -1698,7 +1651,7 @@ class _HomePageState extends State<HomePage> {
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final branch = _branches[index];
-              return _OfficeBranchCard(
+              return HomeOfficeBranchCard(
                 branch: branch,
                 onOpenMap: () => _openBranchMap(branch),
                 expanded: true,
@@ -1709,678 +1662,5 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-}
-
-class _SimpleTabView extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final String buttonLabel;
-  final VoidCallback? onPressed;
-
-  const _SimpleTabView({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.buttonLabel,
-    this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.black12),
-            boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4)),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 56, color: Colors.black87),
-              const SizedBox(height: 14),
-              Text(title, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 10),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: Colors.black54, height: 1.35),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: onPressed ?? () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFDD096),
-                    foregroundColor: Colors.black,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(buttonLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileSectionData {
-  final String title;
-  final IconData icon;
-  final List<_ProfileMenuItem> items;
-
-  const _ProfileSectionData({
-    required this.title,
-    required this.icon,
-    required this.items,
-  });
-}
-
-class _ProfileMenuItem {
-  final String label;
-  final IconData icon;
-
-  const _ProfileMenuItem({required this.label, required this.icon});
-}
-
-class _ProfileMenuCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final List<_ProfileMenuItem> items;
-
-  const _ProfileMenuCard({
-    required this.title,
-    required this.icon,
-    required this.items,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE7CCAE)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFE9C9),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(icon, size: 18, color: const Color(0xFF8E4E16)),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF3A2B1F),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ...items.asMap().entries.map(
-            (entry) {
-              final index = entry.key;
-              final item = entry.value;
-              return Column(
-                children: [
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 2),
-                    minLeadingWidth: 24,
-                    leading: Icon(item.icon, size: 18, color: const Color(0xFF8A5525)),
-                    title: Text(
-                      item.label,
-                      style: const TextStyle(
-                        fontSize: 13.8,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF574332),
-                      ),
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFB88D65)),
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${item.label} akan dibuat bertahap.')),
-                      );
-                    },
-                  ),
-                  if (index != items.length - 1)
-                    const Divider(height: 1, color: Color(0xFFF0E1CF)),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final Color accent;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CategoryItem({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.accent,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        width: 170,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: selected ? accent : const Color(0xFFFFF0D8),
-          border: Border.all(
-            color: selected ? Colors.transparent : const Color(0xFFD8B88A),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: selected ? accent.withValues(alpha:0.35) : const Color(0x1A000000),
-              blurRadius: selected ? 14 : 8,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? Colors.white.withValues(alpha:0.22) : Colors.white,
-              ),
-              child: Icon(
-                icon,
-                size: 24,
-                color: selected ? Colors.white : const Color(0xFF6D5540),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: selected ? Colors.white : const Color(0xFF3A2B1F),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.8,
-                      color: selected ? const Color(0xFFFEE7C7) : const Color(0xFF81624A),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryData {
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final Color accent;
-
-  const _CategoryData({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.accent,
-  });
-}
-
-class _OfficeBranchCard extends StatelessWidget {
-  final _OfficeBranch branch;
-  final VoidCallback onOpenMap;
-  final bool expanded;
-
-  const _OfficeBranchCard({
-    required this.branch,
-    required this.onOpenMap,
-    this.expanded = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: expanded ? double.infinity : 250,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8CFB0)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x18000000), blurRadius: 10, offset: Offset(0, 5)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFE8C9),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.apartment_rounded, color: Color(0xFF8C4D14)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  branch.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF3A2B1F)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.place_rounded, size: 16, color: Color(0xFF8C4D14)),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  branch.address,
-                  style: const TextStyle(fontSize: 12.8, color: Color(0xFF6D5540), height: 1.3),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Row(
-            children: [
-              const Icon(Icons.phone_rounded, size: 16, color: Color(0xFF8C4D14)),
-              const SizedBox(width: 6),
-              Text(
-                branch.phone,
-                style: const TextStyle(fontSize: 12.8, color: Color(0xFF6D5540), fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onOpenMap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF2A642),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: const Icon(Icons.map_rounded, size: 18),
-              label: const Text('Buka di Maps', style: TextStyle(fontWeight: FontWeight.w700)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PromoCard extends StatelessWidget {
-  final PropertyModel property;
-  final String priceLabel;
-  final VoidCallback onTap;
-
-  const _PromoCard({
-    required this.property,
-    required this.priceLabel,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: const [
-              BoxShadow(color: Color(0x26000000), blurRadius: 12, offset: Offset(0, 6)),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.network(
-                  property.thumbnailUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF0DCC0)),
-                ),
-                Container(color: Colors.black.withValues(alpha: 0.28)),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        property.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 19,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        property.promoBadge?.isNotEmpty == true
-                            ? property.promoBadge!
-                            : property.shortDescription,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFFF7E6CF), fontSize: 13),
-                      ),
-                      const SizedBox(height: 7),
-                      Row(
-                        children: [
-                          const Icon(Icons.place_rounded, size: 14, color: Colors.white),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              property.location,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          Text(
-                            priceLabel,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PropertyGrid extends StatelessWidget {
-  final List<PropertyModel> properties;
-  final PropertyService propertyService;
-  final ValueChanged<PropertyModel> onTap;
-
-  const _PropertyGrid({
-    required this.properties,
-    required this.propertyService,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      itemCount: properties.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.82,
-      ),
-      itemBuilder: (context, index) {
-        final property = properties[index];
-        return InkWell(
-          onTap: () => onTap(property),
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF6E8),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFD8B88A)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(13)),
-                    child: Image.network(
-                      property.thumbnailUrl,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: const Color(0xFFFFE8C5),
-                        child: const Center(
-                          child: Icon(Icons.image_not_supported_rounded, color: Color(0xFF8E4E16)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        property.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF3A2B1F),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        property.location,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF6D5540),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        propertyService.formatPrice(property.price),
-                        style: const TextStyle(
-                          color: Color(0xFF8E4E16),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _PropertyStateCard extends StatelessWidget {
-  final String message;
-  final String buttonLabel;
-  final VoidCallback onPressed;
-
-  const _PropertyStateCard({
-    required this.message,
-    required this.buttonLabel,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8CFB0)),
-      ),
-      child: Column(
-        children: [
-          const Icon(Icons.home_work_rounded, size: 40, color: Color(0xFF8E4E16)),
-          const SizedBox(height: 10),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF574332),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E2B5B),
-              foregroundColor: Colors.white,
-            ),
-            child: Text(buttonLabel),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MenuDrawerItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _MenuDrawerItem({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: active ? const Color(0xFFFFF2E2) : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: active ? const Color(0xFF8F4E1E) : const Color(0xFFFFE8CC),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                label,
-                style: TextStyle(
-                  color: active ? const Color(0xFF8B4F1F) : const Color(0xFFFFE8CC),
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OfficeBranch {
-  final String name;
-  final String address;
-  final String mapQuery;
-  final String phone;
-
-  const _OfficeBranch({
-    required this.name,
-    required this.address,
-    required this.mapQuery,
-    required this.phone,
-  });
 }
 
