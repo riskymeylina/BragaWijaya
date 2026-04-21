@@ -1,37 +1,31 @@
 {
-  "generated_at": "2026-04-19T17:27:34.483Z",
+  "generated_at": "2026-04-21T14:18:39.438Z",
   "achievements": [
-    "Added an end-to-end property feature slice spanning database, backend API, and Flutter UI: migration `backend/migrations/0003_create_properties.sql`, schema update `backend/schema.sql`, backend service/controller/routes in `backend/src/services/propertyService.js`, `backend/src/controllers/propertyController.js`, `backend/src/routes/propertyRoutes.js`, and route wiring in `backend/src/app.js`.",
-    "Implemented Flutter-side property domain support with a dedicated model and API client in `lib/models/property_model.dart` and `lib/services/property_service.dart`, establishing a clean contract between app and backend.",
-    "Built a dedicated property detail experience in `lib/screens/property/property_detail_page.dart` and connected navigation from `lib/main.dart`, enabling direct entry into the new property flow.",
-    "Expanded the home experience to surface promotional property content via `lib/screens/home/promo_properti_page.dart` and multiple updates in `lib/screens/home/home_page.dart`, including promo integration and auto-scroll behavior adjustments.",
-    "Completed a substantial vertical feature delivery in one session across 13 files and 27 writes, which suggests the team moved from concept/planning into a working first version of the property listing/detail capability."
+    "Implemented end-to-end property detail support, including database schema/migrations, backend service/controller/routes, Flutter model/service integration, a dedicated property detail screen, promo property entry points, and later backend-driven gallery support with preview modal UX.",
+    "Refactored the home screen into reusable presentation modules (`lib/widgets/home/home_cards.dart`, `lib/widgets/home/home_category_item.dart`, `lib/widgets/home/home_menu_widgets.dart`, `lib/widgets/home/home_models.dart`) and simplified `lib/screens/home/home_page.dart`, then validated the refactor with Flutter analyzer and no reported issues.",
+    "Reworked the auth flow UI into shared building blocks (`lib/screens/auth/widgets/*` and `lib/screens/auth/utils/auth_feedback.dart`), added password show/hide toggles across auth screens, and improved forgot-password/OTP verification responsiveness and spacing.",
+    "Refactored backend migration tooling to centralize DB config and migration helpers (`backend/src/config/db.js`, `backend/src/utils/migration.js`, `backend/src/scripts/*`) and verified the migration workflow with ensure/status/re-run checks.",
+    "Fixed property image delivery to use dynamic/backend-friendly paths and added sync migrations, reducing hardcoded image URL issues between seed data and app rendering."
   ],
   "improvements": [
-    "Add automated coverage for the new property stack: backend route/service tests for list/detail endpoints and Flutter widget/service tests for `PropertyDetailPage` and `PropertyService`. This is the highest leverage gap.",
-    "Refactor `lib/screens/home/home_page.dart` (~21k+ tokens per anatomy) into smaller widgets/controllers. It is becoming a maintenance hotspot and already absorbed many edits for the new promo feature.",
-    "Validate API contract consistency between backend and Flutter model parsing. Add explicit handling for null/missing fields, numeric conversions, and image URL defaults to prevent runtime parsing issues.",
-    "Ensure the new backend property endpoints enforce clear filtering and error semantics: 404 for missing property, safe parsing for featured/query params, and stable response shapes for the mobile app.",
-    "Add loading, empty, and failure UI states around property promo/detail fetches if not already complete. The memory log shows heavy UI additions, but resilience states are not evident from the summary.",
-    "Review whether promo auto-scroll in `lib/screens/home/home_page.dart` is lifecycle-safe and pauses correctly on dispose/background/user interaction; that area was edited repeatedly and is a likely source of subtle UI bugs.",
-    "Consider introducing a lightweight repository/provider layer on the Flutter side only if property data is now reused across screens; otherwise keep current service usage but avoid duplicating fetch logic as the feature expands."
+    "Add automated coverage for the newly refactored home/auth/property flows: Flutter widget tests for auth screens and property detail gallery, plus backend API tests for property list/detail payloads and migration helpers.",
+    "Reduce churn in `lib/screens/home/home_page.dart` by continuing to extract controller/state logic from the large stateful page into smaller helpers or a dedicated view-model/controller layer; the UI split is done, but orchestration still appears concentrated there.",
+    "Harden the property data contract by defining and validating a stable response shape between `backend/src/controllers/propertyController.js`, `backend/src/services/propertyService.js`, `lib/models/property_model.dart`, and `lib/services/property_service.dart` so future field additions do not silently break the app.",
+    "Review the auth component set for duplicated styling/behavior now that shared widgets exist; several screens were created and then immediately edited multiple times, which suggests some common patterns can be normalized in the shared scaffold/text-field/button widgets.",
+    "Add a lightweight smoke-check command or CI step that runs migration status plus Flutter analyze/tests together, so backend schema changes and frontend model changes are caught in one pass before manual verification."
   ],
   "next_tasks": [
-    "Seed realistic property data and verify the migration in a real/dev database so the new endpoints and screens can be exercised with meaningful content.",
-    "Run and fix validation checks across the full stack: Flutter analyzer/tests, backend startup smoke test, and route-level API verification for `/properties` and `/properties/:id`.",
-    "Connect the promo cards on the home page to the detail page with full navigation arguments and confirm deep-link/app-route behavior from `lib/main.dart`.",
-    "Add backend pagination/sorting/filtering for property lists before the catalog grows; featured-only support is a good start but likely insufficient for the next UI iteration.",
-    "Add image/content fallbacks and formatting polish on `lib/screens/property/property_detail_page.dart` so incomplete property records do not degrade the UI.",
-    "Document the property API contract and expected response fields for frontend/backend alignment, especially if more contributors will touch the feature this week.",
-    "Update OpenWolf tracking artifacts properly for the new files if not already completed, especially anatomy coverage and bug log entries for any fixes made during repeated edits."
+    "Finish and verify the current uncommitted `lib/screens/home/home_page.dart` work so the refactor lands in a stable, reviewable state.",
+    "Run end-to-end manual QA for the property flow: home promo/list entry -> property detail -> gallery modal -> backend image loading, including empty/missing gallery cases and slow-network states.",
+    "Add backend migration/tooling documentation in code comments or package scripts usage output so future DB changes follow the new shared helper path consistently.",
+    "Create regression tests for auth password visibility toggles, OTP input layout, and responsive auth screens to lock in the recent UX fixes.",
+    "Audit all newly added migrations (`0003`-`0005`) and seed assumptions against a clean database to ensure first-time setup works, not just re-runs on an existing environment."
   ],
   "risks": [
-    "`lib/screens/home/home_page.dart` is now very large and received many rapid edits in one session; this raises regression risk around unrelated home screen behavior, state handling, and scrolling.",
-    "No explicit evidence of tests or build verification after the new feature landed. The biggest near-term risk is integration drift between backend JSON and Flutter model/UI expectations.",
-    "The backend property feature appears new and likely lacks production-hardening around validation, malformed IDs, empty datasets, and unexpected database values.",
-    "Repeated edits to home page auto-scroll logic suggest possible race conditions or lifecycle issues such as timers/controllers surviving dispose, double-starting, or interfering with user gestures.",
-    "Database migration `0003_create_properties.sql` introduces schema change risk if environments are out of sync or seed data is absent; the mobile UI may appear broken even when code is correct.",
-    "The new property feature spans multiple layers but seems implemented in a single burst, so missing cross-layer observability/debug logging could make failures harder to isolate.",
-    "OpenWolf process risk: current git status shows modified `.wolf/*` files and new feature files, so if anatomy/buglog/cerebrum updates are incomplete, future sessions may miss context and repeat mistakes."
+    "`lib/screens/home/home_page.dart` remains a high-change hotspot and is currently modified in the working tree; despite UI modularization, its size and recent edit frequency make regressions likely during further feature work.",
+    "The property feature spans DB migrations, backend payload shaping, Flutter parsing, and UI rendering; without contract tests, any backend field/path change can break the mobile app silently.",
+    "Migration tooling was refactored recently and verified by command runs, but there is still risk around clean-environment bootstrapping and migration ordering, especially with multiple sequential property migrations already introduced.",
+    "Auth screens were rapidly created and refined in several consecutive edits, which raises the chance of subtle inconsistencies in validation, focus behavior, spacing, or state handling across login/register/reset/verify flows.",
+    "OpenWolf process artifacts show heavy reliance on manual memory logs and repeated plan iterations; if buglog/test coverage is incomplete, the team may reintroduce already-solved issues such as image path mismatches or layout regressions."
   ]
 }

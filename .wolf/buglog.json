@@ -3,242 +3,41 @@
   "bugs": [
     {
       "id": "bug-001",
-      "timestamp": "2026-04-19T16:58:02.581Z",
-      "error_message": "Wrong reference: image_url should be URL",
-      "file": "C:/Users/charl/.claude/plans/buat-page-detail-properti-mellow-creek.md",
-      "root_cause": "Used \"image_url\" instead of \"URL\"",
-      "fix": "Changed image_url → URL",
+      "timestamp": "2026-04-21T14:42:55.705Z",
+      "error_message": "Missing import: package:intl/date_symbol_data_local.dart, package:intl/intl.dart",
+      "file": "lib/screens/surveys/buyer_survey_requests_page.dart",
+      "root_cause": "Module(s) not imported: package:intl/date_symbol_data_local.dart, package:intl/intl.dart",
+      "fix": "Added import(s) for package:intl/date_symbol_data_local.dart, package:intl/intl.dart",
       "tags": [
         "auto-detected",
-        "wrong-reference",
-        "md"
+        "missing-import",
+        "dart"
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-04-19T16:58:02.581Z"
+      "last_seen": "2026-04-21T14:42:55.705Z"
     },
     {
       "id": "bug-002",
-      "timestamp": "2026-04-19T17:02:01.360Z",
-      "error_message": "Missing import: ./routes/propertyRoutes",
-      "file": "backend/src/app.js",
-      "root_cause": "Module(s) not imported: ./routes/propertyRoutes",
-      "fix": "Added import(s) for ./routes/propertyRoutes",
+      "timestamp": "2026-04-21T14:42:56.980Z",
+      "error_message": "Missing import: package:intl/date_symbol_data_local.dart, package:intl/intl.dart",
+      "file": "lib/screens/surveys/marketing_survey_requests_page.dart",
+      "root_cause": "Module(s) not imported: package:intl/date_symbol_data_local.dart, package:intl/intl.dart",
+      "fix": "Added import(s) for package:intl/date_symbol_data_local.dart, package:intl/intl.dart",
       "tags": [
         "auto-detected",
         "missing-import",
-        "js"
+        "dart"
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-04-19T17:02:01.360Z"
+      "last_seen": "2026-04-21T14:42:56.980Z"
     },
     {
       "id": "bug-003",
-      "timestamp": "2026-04-19T17:04:19.895Z",
-      "error_message": "Missing import: screens/property/property_detail_page.dart",
-      "file": "lib/main.dart",
-      "root_cause": "Module(s) not imported: screens/property/property_detail_page.dart",
-      "fix": "Added import(s) for screens/property/property_detail_page.dart",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-19T17:04:19.895Z"
-    },
-    {
-      "id": "bug-004",
-      "timestamp": "2026-04-19T17:05:44.437Z",
-      "error_message": "Missing import: ../../models/property_model.dart, ../../services/property_service.dart",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "Module(s) not imported: ../../models/property_model.dart, ../../services/property_service.dart",
-      "fix": "Added import(s) for ../../models/property_model.dart, ../../services/property_service.dart",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-19T17:05:44.437Z"
-    },
-    {
-      "id": "bug-005",
-      "timestamp": "2026-04-19T17:06:17.459Z",
-      "error_message": "Missing guard clause",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "No early return/throw for edge case: mounted",
-      "fix": "Added guard clause: if (mounted)",
-      "tags": [
-        "auto-detected",
-        "guard-clause",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-19T17:06:17.459Z"
-    },
-    {
-      "id": "bug-006",
-      "timestamp": "2026-04-19T17:06:56.070Z",
-      "error_message": "Null/undefined access in ",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "Property access on potentially null/undefined value",
-      "fix": "Added null safety (optional chaining or null check) | Also: if (_isLoadingProperties); const Padding( | Also: final PropertyModel property;; final String priceLabel;",
-      "tags": [
-        "auto-detected",
-        "null-safety",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 3,
-      "last_seen": "2026-04-19T17:08:14.066Z"
-    },
-    {
-      "id": "bug-007",
-      "timestamp": "2026-04-19T18:20:03.608Z",
-      "error_message": "Incorrect value in code",
-      "file": "backend/migrations/0003_create_properties.sql",
-      "root_cause": "Had 'http://10.0.2.2:3000/uploads/properties/royal-mer",
-      "fix": "Changed to 'http://10.0.2.2:3000/uploads/properties/Thumnails",
-      "tags": [
-        "auto-detected",
-        "wrong-value",
-        "sql"
-      ],
-      "related_bugs": [],
-      "occurrences": 5,
-      "last_seen": "2026-04-19T18:20:21.544Z"
-    },
-    {
-      "id": "bug-008",
-      "timestamp": "2026-04-19T18:24:33.303Z",
-      "error_message": "Significant refactor of ",
-      "file": "C:/Users/charl/.claude/plans/buat-page-detail-properti-mellow-creek.md",
-      "root_cause": "2 lines replaced/restructured",
-      "fix": "Rewrote 3→3 lines (2 removed) | Also: Semua seed property harus mengisi `thumbnail_url` ; Karena `0003_create_properties.sql` bisa saja suda",
-      "tags": [
-        "auto-detected",
-        "refactor",
-        "md"
-      ],
-      "related_bugs": [],
-      "occurrences": 2,
-      "last_seen": "2026-04-19T18:24:43.269Z"
-    },
-    {
-      "id": "bug-009",
-      "timestamp": "2026-04-19T18:26:18.199Z",
-      "error_message": "Significant refactor of ",
-      "file": "backend/src/controllers/propertyController.js",
-      "root_cause": "3 lines replaced/restructured",
-      "fix": "Rewrote 23→36 lines (3 removed)",
-      "tags": [
-        "auto-detected",
-        "refactor",
-        "js"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-19T18:26:18.199Z"
-    },
-    {
-      "id": "bug-010",
-      "timestamp": "2026-04-19T18:26:23.118Z",
-      "error_message": "Wrong reference: buildPropertyPayload should be property",
-      "file": "backend/src/controllers/propertyController.js",
-      "root_cause": "Used \"buildPropertyPayload\" instead of \"property\"",
-      "fix": "Changed buildPropertyPayload → property",
-      "tags": [
-        "auto-detected",
-        "wrong-reference",
-        "js"
-      ],
-      "related_bugs": [],
-      "occurrences": 2,
-      "last_seen": "2026-04-19T18:26:27.787Z"
-    },
-    {
-      "id": "bug-011",
-      "timestamp": "2026-04-19T18:26:33.267Z",
-      "error_message": "Incorrect value in code",
-      "file": "backend/migrations/0003_create_properties.sql",
-      "root_cause": "Had 'http://10.0.2.2:3000/uploads/properties/Thumnails",
-      "fix": "Changed to '/uploads/properties/Thumnails.jpg'",
-      "tags": [
-        "auto-detected",
-        "wrong-value",
-        "sql"
-      ],
-      "related_bugs": [],
-      "occurrences": 2,
-      "last_seen": "2026-04-19T18:26:39.021Z"
-    },
-    {
-      "id": "bug-012",
-      "timestamp": "2026-04-21T00:20:00.000Z",
-      "error_message": "UI gallery detail properti belum mengambil data terstruktur dari backend",
-      "file": "lib/screens/property/property_detail_page.dart",
-      "root_cause": "Gallery di UI masih menggabungkan data hardcoded asset lokal sehingga tidak sinkron dengan konten backend",
-      "fix": "Menambah tabel + seed gallery di migration 0005, expose gallery pada endpoint detail properti, lalu ubah model/UI untuk membaca gallery dari payload backend",
-      "tags": [
-        "user-reported",
-        "backend-sync",
-        "migration",
-        "seeder",
-        "dart",
-        "js",
-        "sql"
-      ],
-      "related_bugs": [
-        "bug-009",
-        "bug-011"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T00:20:00.000Z"
-    },
-    {
-      "id": "bug-013",
-      "timestamp": "2026-04-21T10:12:00.000Z",
-      "error_message": "Field password belum memiliki opsi show/hide di seluruh auth screen",
-      "file": "lib/screens/auth/login_screen.dart, lib/screens/auth/register_screen.dart, lib/screens/auth/reset_password_screen.dart",
-      "root_cause": "Input password memakai obscureText statis tanpa state visibility toggle per field",
-      "fix": "Menambah state visibility + suffixIcon eye toggle pada semua password field termasuk konfirmasi password",
-      "tags": [
-        "user-reported",
-        "auth-ui",
-        "password-visibility",
-        "dart",
-        "flutter"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T10:12:00.000Z"
-    },
-    {
-      "id": "bug-014",
-      "timestamp": "2026-04-21T13:15:40.427Z",
-      "error_message": "Significant refactor of ",
-      "file": "lib/models/property_model.dart",
-      "root_cause": "24 lines replaced/restructured",
-      "fix": "Rewrote 89→134 lines (24 removed)",
-      "tags": [
-        "auto-detected",
-        "refactor",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:15:40.427Z"
-    },
-    {
-      "id": "bug-015",
-      "timestamp": "2026-04-21T13:15:42.783Z",
+      "timestamp": "2026-04-21T14:45:35.663Z",
       "error_message": "Missing error handling in unknown",
-      "file": "lib/services/property_service.dart",
+      "file": "lib/screens/surveys/buyer_survey_requests_page.dart",
       "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
       "fix": "Added try/catch block",
       "tags": [
@@ -248,127 +47,95 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-04-21T13:15:42.783Z"
+      "last_seen": "2026-04-21T14:45:35.663Z"
     },
     {
-      "id": "bug-016",
-      "timestamp": "2026-04-21T13:17:58.143Z",
+      "id": "bug-004",
+      "timestamp": "2026-04-21T14:45:36.843Z",
+      "error_message": "Missing error handling in unknown",
+      "file": "lib/screens/surveys/marketing_survey_requests_page.dart",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-21T14:45:36.843Z"
+    },
+    {
+      "id": "bug-005",
+      "timestamp": "2026-04-21T16:04:05.028Z",
+      "error_message": "Missing error handling in function",
+      "file": "backend/src/services/authService.js",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-21T16:04:05.028Z"
+    },
+    {
+      "id": "bug-006",
+      "timestamp": "2026-04-21T16:04:06.188Z",
       "error_message": "Null/undefined access in ",
-      "file": "lib/screens/home/home_page.dart",
+      "file": "backend/src/controllers/authController.js",
       "root_cause": "Property access on potentially null/undefined value",
       "fix": "Added null safety (optional chaining or null check)",
       "tags": [
         "auto-detected",
         "null-safety",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-21T16:04:06.188Z"
+    },
+    {
+      "id": "bug-007",
+      "timestamp": "2026-04-21T16:06:06.868Z",
+      "error_message": "Missing import: screens/property/property_preferences_page.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/property/property_preferences_page.dart",
+      "fix": "Added import(s) for screens/property/property_preferences_page.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
         "dart"
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-04-21T13:17:58.143Z"
+      "last_seen": "2026-04-21T16:06:06.868Z"
     },
     {
-      "id": "bug-017",
-      "timestamp": "2026-04-21T13:17:59.316Z",
+      "id": "bug-008",
+      "timestamp": "2026-04-21T16:10:00.000Z",
+      "error_message": "Backend start command failed with listen EADDRINUSE: address already in use :::3000",
+      "file": "backend/src/server.js",
+      "root_cause": "A backend process was already listening on port 3000 when verification attempted to start a second server process.",
+      "fix": "Reused the existing backend instance for endpoint verification instead of launching a duplicate server process.",
+      "tags": [
+        "verification",
+        "port-conflict",
+        "backend"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-21T16:10:00.000Z"
+    },
+    {
+      "id": "bug-009",
+      "timestamp": "2026-04-21T16:15:27.560Z",
       "error_message": "Significant refactor of ",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "12 lines replaced/restructured",
-      "fix": "Rewrote 22→7 lines (12 removed)",
-      "tags": [
-        "auto-detected",
-        "refactor",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:17:59.316Z"
-    },
-    {
-      "id": "bug-018",
-      "timestamp": "2026-04-21T13:26:40.157Z",
-      "error_message": "Missing import: ../../widgets/home/home_cards.dart, ../../widgets/home/home_category_item.dart, ../../widgets/home/home_menu_widgets.dart, ../../widgets/home/home_models.dart",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "Module(s) not imported: ../../widgets/home/home_cards.dart, ../../widgets/home/home_category_item.dart, ../../widgets/home/home_menu_widgets.dart, ../../widgets/home/home_models.dart",
-      "fix": "Added import(s) for ../../widgets/home/home_cards.dart, ../../widgets/home/home_category_item.dart, ../../widgets/home/home_menu_widgets.dart, ../../widgets/home/home_models.dart",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:26:40.157Z"
-    },
-    {
-      "id": "bug-019",
-      "timestamp": "2026-04-21T13:27:08.004Z",
-      "error_message": "Wrong reference: _OfficeBranch should be HomeOfficeBranch",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "Used \"_OfficeBranch\" instead of \"HomeOfficeBranch\"",
-      "fix": "Changed _OfficeBranch → HomeOfficeBranch",
-      "tags": [
-        "auto-detected",
-        "wrong-reference",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 14,
-      "last_seen": "2026-04-21T13:27:23.296Z"
-    },
-    {
-      "id": "bug-020",
-      "timestamp": "2026-04-21T13:47:29.778Z",
-      "error_message": "Missing import: ../../services/auth_service.dart",
-      "file": "lib/widgets/home/home_menu_widgets.dart",
-      "root_cause": "Module(s) not imported: ../../services/auth_service.dart",
-      "fix": "Added import(s) for ../../services/auth_service.dart",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:47:29.778Z"
-    },
-    {
-      "id": "bug-021",
-      "timestamp": "2026-04-21T13:47:30.944Z",
-      "error_message": "Missing import: dart:typed_data",
-      "file": "lib/widgets/home/home_cards.dart",
-      "root_cause": "Module(s) not imported: dart:typed_data",
-      "fix": "Added import(s) for dart:typed_data",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:47:30.944Z"
-    },
-    {
-      "id": "bug-022",
-      "timestamp": "2026-04-21T13:48:49.508Z",
-      "error_message": "Null/undefined access in ",
-      "file": "lib/widgets/home/home_cards.dart",
-      "root_cause": "Property access on potentially null/undefined value",
-      "fix": "Added null safety (optional chaining or null check)",
-      "tags": [
-        "auto-detected",
-        "null-safety",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:48:49.508Z"
-    },
-    {
-      "id": "bug-023",
-      "timestamp": "2026-04-21T13:49:09.078Z",
-      "error_message": "Significant refactor of ",
-      "file": "lib/screens/home/home_page.dart",
-      "root_cause": "7 lines replaced/restructured",
-      "fix": "Rewrote 10→5 lines (7 removed) | Also: Container(; width: double.infinity,",
+      "file": "lib/screens/property/property_preferences_page.dart",
+      "root_cause": "6 lines replaced/restructured",
+      "fix": "Rewrote 25→56 lines (6 removed) | Also: int? _parseOptionalInt(String value) {; return int.tryParse(normalized);",
       "tags": [
         "auto-detected",
         "refactor",
@@ -376,96 +143,33 @@
       ],
       "related_bugs": [],
       "occurrences": 2,
-      "last_seen": "2026-04-21T13:49:47.823Z"
+      "last_seen": "2026-04-21T16:15:29.957Z"
     },
     {
-      "id": "bug-024",
-      "timestamp": "2026-04-21T13:51:03.887Z",
-      "error_message": "Missing import: ../utils/migration",
-      "file": "backend/src/scripts/migrate.js",
-      "root_cause": "Module(s) not imported: ../utils/migration",
-      "fix": "Added import(s) for ../utils/migration",
+      "id": "bug-010",
+      "timestamp": "2026-04-21T16:18:00.000Z",
+      "error_message": "Property preference numeric inputs accepted 0 or negative values",
+      "file": "backend/src/controllers/authController.js, lib/screens/property/property_preferences_page.dart",
+      "root_cause": "Numeric validation allowed zero on the backend and lacked explicit positive-only checks in the Flutter form submit flow.",
+      "fix": "Updated backend validation to require values > 0 when provided and added matching frontend submit validation with user feedback for each numeric field.",
       "tags": [
-        "auto-detected",
-        "missing-import",
+        "validation",
+        "backend",
+        "frontend",
+        "dart",
         "js"
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-04-21T13:51:03.887Z"
+      "last_seen": "2026-04-21T16:18:00.000Z"
     },
     {
-      "id": "bug-025",
-      "timestamp": "2026-04-21T13:52:00.000Z",
-      "error_message": "npm backend verification failed from repo root because package.json was not found",
-      "file": "backend/package.json",
-      "root_cause": "Ran npm scripts from repository root instead of targeting the backend package directory",
-      "fix": "Re-ran verification with `npm --prefix \"K:/MWS/puimey/backend\" run ...` so backend scripts resolve the correct package.json",
-      "tags": [
-        "auto-detected",
-        "command-path",
-        "npm",
-        "backend"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:52:00.000Z"
-    },
-    {
-      "id": "bug-025",
-      "timestamp": "2026-04-21T13:51:05.073Z",
-      "error_message": "Missing import: ../utils/migration",
-      "file": "backend/src/scripts/migrationStatus.js",
-      "root_cause": "Module(s) not imported: ../utils/migration",
-      "fix": "Added import(s) for ../utils/migration",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "js"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:51:05.073Z"
-    },
-    {
-      "id": "bug-026",
-      "timestamp": "2026-04-21T13:51:06.294Z",
-      "error_message": "Missing import: ../config/db, ../utils/migration",
-      "file": "backend/src/scripts/ensureDatabase.js",
-      "root_cause": "Module(s) not imported: ../config/db, ../utils/migration",
-      "fix": "Added import(s) for ../config/db, ../utils/migration",
-      "tags": [
-        "auto-detected",
-        "missing-import",
-        "js"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:51:06.294Z"
-    },
-    {
-      "id": "bug-027",
-      "timestamp": "2026-04-21T13:52:02.364Z",
+      "id": "bug-011",
+      "timestamp": "2026-04-21T16:32:25.046Z",
       "error_message": "Significant refactor of ",
-      "file": "lib/screens/auth/widgets/auth_otp_input.dart",
-      "root_cause": "8 lines replaced/restructured",
-      "fix": "Rewrote 63→79 lines (8 removed)",
-      "tags": [
-        "auto-detected",
-        "refactor",
-        "dart"
-      ],
-      "related_bugs": [],
-      "occurrences": 1,
-      "last_seen": "2026-04-21T13:52:02.364Z"
-    },
-    {
-      "id": "bug-028",
-      "timestamp": "2026-04-21T13:52:03.522Z",
-      "error_message": "Significant refactor of ",
-      "file": "lib/screens/auth/verify_code_screen.dart",
+      "file": "lib/screens/property/property_preferences_page.dart",
       "root_cause": "4 lines replaced/restructured",
-      "fix": "Rewrote 27→36 lines (4 removed)",
+      "fix": "Rewrote 9→5 lines (4 removed)",
       "tags": [
         "auto-detected",
         "refactor",
@@ -473,7 +177,7 @@
       ],
       "related_bugs": [],
       "occurrences": 1,
-      "last_seen": "2026-04-21T13:52:03.522Z"
+      "last_seen": "2026-04-21T16:32:25.046Z"
     }
   ]
 }

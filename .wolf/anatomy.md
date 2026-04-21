@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T14:48:06.141Z
-> Files: 579 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T16:36:00.533Z
+> Files: 587 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1212,6 +1212,7 @@
 
 ## C:/Users/charl/.claude/plans/
 
+- `buat-halaman-untuk-tombol-typed-fog.md` — Context (~3099 tok)
 - `buat-ketika-ini-di-synthetic-whistle.md` — Rencana Implementasi Jadwal Survei (~2068 tok)
 - `do-multiple-commit-based-memoized-quill.md` — Context (~1407 tok)
 - `fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md` — Context (~2397 tok)
@@ -1221,11 +1222,12 @@
 
 ## backend/
 
-- `schema.sql` — Database schema (~1330 tok)
+- `schema.sql` — Database schema (~1583 tok)
 
 ## backend/migrations/
 
 - `0006_create_survey_requests.sql` — SQL: tables: survey_requests (~1416 tok)
+- `0007_create_user_property_preferences.sql` — SQL: tables: user_property_preferences (~428 tok)
 
 ## backend/src/
 
@@ -1237,6 +1239,7 @@
 
 ## backend/src/controllers/
 
+- `authController.js` — authService: createError, normalizeEmail, isValidEmail + 21 more (~3415 tok)
 - `propertyController.js` — API routes: GET (1 endpoints) (~1036 tok)
 - `surveyController.js` — surveyService: createError, normalizeStatus, validateSurveyRequestId + 10 more (~1738 tok)
 
@@ -1246,6 +1249,7 @@
 
 ## backend/src/routes/
 
+- `authRoutes.js` — API routes: POST, GET, PATCH (9 endpoints) (~264 tok)
 - `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~187 tok)
 
 ## backend/src/scripts/
@@ -1256,6 +1260,7 @@
 
 ## backend/src/services/
 
+- `authService.js` — pool: createError, findUserByEmail, findUserById + 16 more (~2480 tok)
 - `propertyService.js` — pool: findAllAvailableProperties, findPropertyById, findPropertyGalleryByPropertyId (~558 tok)
 - `surveyService.js` — pool: createSurveyRequest, findSurveyRequestsByBuyerId, findSurveyRequestsForMarketing + 3 more (~1367 tok)
 
@@ -1265,11 +1270,12 @@
 
 ## lib/
 
-- `main.dart` — Stateless widget: MyApp (~723 tok)
+- `main.dart` — Stateless widget: MyApp (~760 tok)
 
 ## lib/models/
 
 - `property_model.dart` — Class: PropertyModel (~1199 tok)
+- `property_preferences_model.dart` — Class: PropertyPreferencesModel (~887 tok)
 - `survey_request_model.dart` — Class: SurveyRequestModel (~864 tok)
 
 ## lib/screens/auth/
@@ -1296,11 +1302,12 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~15309 tok)
+- `home_page.dart` — Stateful widget: HomePage (~15332 tok)
 
 ## lib/screens/property/
 
 - `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~6860 tok)
+- `property_preferences_page.dart` — Stateful widget: PropertyPreferencesPage (~4805 tok)
 
 ## lib/screens/surveys/
 
@@ -1310,6 +1317,7 @@
 ## lib/services/
 
 - `auth_service.dart` — Class: UserRoles (~3189 tok)
+- `property_preferences_service.dart` — Class: PropertyPreferencesService (~695 tok)
 - `property_service.dart` — Class: PropertyService (~760 tok)
 - `survey_service.dart` — Class: SurveyService (~1266 tok)
 
