@@ -1,14 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/property_model.dart';
 import 'auth_service.dart';
 
 class PropertyService {
-  static String get _apiBaseUrl =>
-      kIsWeb ? 'http://127.0.0.1:3000/api/properties' : 'http://10.0.2.2:3000/api/properties';
+  static String get _apiBaseUrl => '${AuthService.serverBaseUrl}/api/properties';
 
   Future<ApiResponse> getProperties({bool featuredOnly = false}) async {
     try {
@@ -48,19 +46,30 @@ class PropertyService {
       return const [];
     }
 
-    return rawItems
-        .whereType<Map>()
-        .map((item) => PropertyModel.fromJson(Map<String, dynamic>.from(item)))
-        .toList();
+    final properties = <PropertyModel>[];
+    for (final item in rawItems.whereType<Map>()) {
+      try {
+        properties.add(PropertyModel.fromJson(Map<String, dynamic>.from(item)));
+      } on FormatException {
+        continue;
+      }
+    }
+    return properties;
   }
 
   PropertyModel parsePropertyDetail(String body) {
-    final decoded = jsonDecode(body);
-    if (decoded is! Map<String, dynamic> || decoded['property'] is! Map) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic> || decoded['property'] is! Map) {
+        throw const FormatException('Data properti tidak valid');
+      }
+
+      return PropertyModel.fromJson(Map<String, dynamic>.from(decoded['property'] as Map));
+    } on FormatException {
+      rethrow;
+    } catch (_) {
       throw const FormatException('Data properti tidak valid');
     }
-
-    return PropertyModel.fromJson(Map<String, dynamic>.from(decoded['property'] as Map));
   }
 
   String parseMessage(String body) {

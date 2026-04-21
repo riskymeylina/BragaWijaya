@@ -42,25 +42,32 @@ class PropertyModel {
   });
 
   factory PropertyModel.fromJson(Map<String, dynamic> json) {
+    final id = _toInt(json['id']);
+    final price = _toInt(json['price']);
+
+    if (id == null || price == null) {
+      throw const FormatException('Data properti tidak valid');
+    }
+
     return PropertyModel(
-      id: (json['id'] as num).toInt(),
-      slug: (json['slug'] ?? '').toString(),
-      title: (json['title'] ?? '').toString(),
-      category: (json['category'] ?? '').toString(),
-      location: (json['location'] ?? '').toString(),
-      address: (json['address'] ?? '').toString(),
-      price: (json['price'] as num).toInt(),
-      thumbnailUrl: (json['thumbnailUrl'] ?? '').toString(),
-      imageUrl: (json['imageUrl'] ?? '').toString(),
-      promoBadge: json['promoBadge']?.toString(),
-      shortDescription: (json['shortDescription'] ?? '').toString(),
-      description: (json['description'] ?? '').toString(),
-      bedrooms: _toNullableInt(json['bedrooms']),
-      bathrooms: _toNullableInt(json['bathrooms']),
-      buildingArea: _toNullableInt(json['buildingArea']),
-      landArea: _toNullableInt(json['landArea']),
-      status: (json['status'] ?? '').toString(),
-      isFeatured: json['isFeatured'] == true,
+      id: id,
+      slug: _toText(json['slug']),
+      title: _toText(json['title']),
+      category: _toText(json['category']),
+      location: _toText(json['location']),
+      address: _toText(json['address']),
+      price: price,
+      thumbnailUrl: _toText(json['thumbnailUrl']),
+      imageUrl: _toText(json['imageUrl']),
+      promoBadge: _toOptionalText(json['promoBadge']),
+      shortDescription: _toText(json['shortDescription']),
+      description: _toText(json['description']),
+      bedrooms: _toInt(json['bedrooms']),
+      bathrooms: _toInt(json['bathrooms']),
+      buildingArea: _toInt(json['buildingArea']),
+      landArea: _toInt(json['landArea']),
+      status: _toText(json['status']),
+      isFeatured: _toBool(json['isFeatured']),
       gallery: _parseGallery(json['gallery']),
     );
   }
@@ -70,18 +77,56 @@ class PropertyModel {
       return const [];
     }
 
-    return value
-        .whereType<Map>()
-        .map((item) => PropertyGalleryItem.fromJson(Map<String, dynamic>.from(item)))
-        .toList();
+    final items = <PropertyGalleryItem>[];
+    for (final item in value.whereType<Map>()) {
+      try {
+        items.add(PropertyGalleryItem.fromJson(Map<String, dynamic>.from(item)));
+      } on FormatException {
+        continue;
+      }
+    }
+    return items;
   }
 
-  static int? _toNullableInt(dynamic value) {
+  static int? _toInt(dynamic value) {
     if (value == null) {
       return null;
     }
 
-    return (value as num).toInt();
+    if (value is num) {
+      return value.toInt();
+    }
+
+    if (value is String) {
+      final normalized = value.trim();
+      if (normalized.isEmpty) {
+        return null;
+      }
+      return int.tryParse(normalized);
+    }
+
+    return null;
+  }
+
+  static String _toText(dynamic value) => value?.toString() ?? '';
+
+  static String? _toOptionalText(dynamic value) {
+    final text = value?.toString().trim();
+    if (text == null || text.isEmpty) {
+      return null;
+    }
+    return text;
+  }
+
+  static bool _toBool(dynamic value) {
+    if (value is bool) {
+      return value;
+    }
+    if (value is num) {
+      return value != 0;
+    }
+    final normalized = value?.toString().trim().toLowerCase();
+    return normalized == 'true' || normalized == '1';
   }
 }
 

@@ -50,6 +50,7 @@ async function findPropertyGalleryByPropertyId(id) {
   } catch (error) {
     // Keep detail endpoint backward-compatible if migration has not been applied yet.
     if (error && error.code === 'ER_NO_SUCH_TABLE') {
+      console.warn('[property] gallery table missing, returning empty gallery', { propertyId: id });
       return [];
     }
 

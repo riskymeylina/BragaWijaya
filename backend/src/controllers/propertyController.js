@@ -70,8 +70,15 @@ function buildGalleryPayload(req, item) {
 
 async function listProperties(req, res, next) {
   try {
+    const featuredOnly = parseFeaturedQuery(req.query.featured);
+    console.info('[property] list request started', { featuredOnly });
     const properties = await propertyService.findAllAvailableProperties({
-      featuredOnly: parseFeaturedQuery(req.query.featured),
+      featuredOnly,
+    });
+
+    console.info('[property] list request completed', {
+      featuredOnly,
+      count: properties.length,
     });
 
     return res.status(200).json({
@@ -86,13 +93,20 @@ async function listProperties(req, res, next) {
 async function getPropertyDetail(req, res, next) {
   try {
     const propertyId = validatePropertyId(req.params.id);
+    console.info('[property] detail request started', { propertyId });
     const property = await propertyService.findPropertyById(propertyId);
 
     if (!property || property.status !== 'available') {
+      console.info('[property] detail request not found', { propertyId });
       throw createError('Properti tidak ditemukan', 404);
     }
 
     const galleryItems = await propertyService.findPropertyGalleryByPropertyId(propertyId);
+
+    console.info('[property] detail request completed', {
+      propertyId,
+      galleryCount: galleryItems.length,
+    });
 
     return res.status(200).json({
       message: 'Detail properti berhasil diambil',

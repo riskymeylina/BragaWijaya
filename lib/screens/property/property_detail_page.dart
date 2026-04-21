@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 
 import '../../models/property_model.dart';
@@ -36,9 +34,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     try {
       final response = await _propertyService.getPropertyDetail(widget.propertyId);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         setState(() {
-          _errorMessage = (decoded['message'] ?? 'Gagal memuat detail properti').toString();
+          _errorMessage = _propertyService.parseMessage(response.body);
           _isLoading = false;
         });
         return;
