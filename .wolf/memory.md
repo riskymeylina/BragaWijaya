@@ -72,3 +72,4 @@
 | 00:00 | Refreshed lib/screens/property/property_detail_page.dart to match reference-style detail layout | lib/screens/property/property_detail_page.dart | success | ~0 |
 | 00:01 | Restored the original detail layout and added a gallery section below the address block | lib/screens/property/property_detail_page.dart | success | ~0 |
 | 00:02 | Made gallery thumbnails open a larger preview modal with title and facility details | lib/screens/property/property_detail_page.dart | success | ~0 |
+| 00:20 | Synced property detail gallery end-to-end (migration+seed, backend payload, Flutter model/UI backend-driven) | backend/migrations/0005_create_property_gallery_images.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, lib/models/property_model.dart, lib/screens/property/property_detail_page.dart | success | ~4200 |

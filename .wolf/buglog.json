@@ -176,6 +176,29 @@
       "related_bugs": [],
       "occurrences": 2,
       "last_seen": "2026-04-19T18:26:39.021Z"
+    },
+    {
+      "id": "bug-012",
+      "timestamp": "2026-04-21T00:20:00.000Z",
+      "error_message": "UI gallery detail properti belum mengambil data terstruktur dari backend",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "Gallery di UI masih menggabungkan data hardcoded asset lokal sehingga tidak sinkron dengan konten backend",
+      "fix": "Menambah tabel + seed gallery di migration 0005, expose gallery pada endpoint detail properti, lalu ubah model/UI untuk membaca gallery dari payload backend",
+      "tags": [
+        "user-reported",
+        "backend-sync",
+        "migration",
+        "seeder",
+        "dart",
+        "js",
+        "sql"
+      ],
+      "related_bugs": [
+        "bug-009",
+        "bug-011"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-21T00:20:00.000Z"
     }
   ]
 }

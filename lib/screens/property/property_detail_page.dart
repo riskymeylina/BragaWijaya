@@ -95,61 +95,47 @@ class _PropertyDetailContent extends StatelessWidget {
   final PropertyService propertyService;
 
   List<_GalleryItem> get _galleryItems {
-    final bedrooms = property.bedrooms ?? 0;
-    final bathrooms = property.bathrooms ?? 0;
-    final buildingArea = property.buildingArea ?? 0;
-    final galleryItems = <_GalleryItem>[];
+    final fromApi = property.gallery
+        .where((item) => item.imageUrl.trim().isNotEmpty)
+        .map(
+          (item) => _GalleryItem(
+            source: item.imageUrl,
+            title: item.title.isNotEmpty ? item.title : 'Gallery Properti',
+            subtitle: item.subtitle.isNotEmpty ? item.subtitle : 'Detail visual properti',
+            details: item.details.isNotEmpty ? item.details : const ['Detail belum tersedia'],
+          ),
+        )
+        .toList();
+
+    if (fromApi.isNotEmpty) {
+      return fromApi;
+    }
+
+    final fallbackItems = <_GalleryItem>[];
 
     if (property.imageUrl.isNotEmpty) {
-      galleryItems.add(
+      fallbackItems.add(
         _GalleryItem(
           source: property.imageUrl,
-          title: 'Fasad Utama',
-          subtitle: 'Tampilan depan properti',
-          details: [
-            'Estetika bangunan',
-            'Area: ${buildingArea > 0 ? '$buildingArea m²' : 'Tidak tersedia'}',
-          ],
+          title: 'Gambar Properti',
+          subtitle: 'Foto utama dari properti',
+          details: const ['Data gallery belum diisi di backend'],
         ),
       );
     }
 
     if (property.thumbnailUrl.isNotEmpty) {
-      galleryItems.add(
+      fallbackItems.add(
         _GalleryItem(
           source: property.thumbnailUrl,
           title: 'Thumbnail Properti',
-          subtitle: 'Gambar ringkas listing',
-          details: [
-            'Preview cepat listing',
-            'Cocok untuk detail promosi',
-          ],
+          subtitle: 'Foto tambahan dari properti',
+          details: const ['Silakan update data gallery pada backend'],
         ),
       );
     }
 
-    galleryItems.addAll([
-      _GalleryItem(
-        source: 'assets/images/1.jpg',
-        title: 'Kamar Tidur',
-        subtitle: 'Area istirahat utama',
-        details: [
-          '$bedrooms Bedroom',
-          'Ruang lebih nyaman untuk penghuni',
-        ],
-      ),
-      _GalleryItem(
-        source: 'assets/images/2.jpg',
-        title: 'Kamar Mandi',
-        subtitle: 'Fasilitas sanitasi',
-        details: [
-          '$bathrooms Bathroom',
-          'Area bersih dan fungsional',
-        ],
-      ),
-    ]);
-
-    return galleryItems;
+    return fallbackItems;
   }
 
   @override
@@ -455,21 +441,13 @@ class _PropertyDetailContent extends StatelessWidget {
                           SizedBox(
                             width: double.infinity,
                             height: 320,
-                            child: item.isAsset
-                                ? Image.asset(
-                                    item.source,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => _GalleryImageFallback(
-                                      title: item.title,
-                                    ),
-                                  )
-                                : Image.network(
-                                    item.source,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => _GalleryImageFallback(
-                                      title: item.title,
-                                    ),
-                                  ),
+                            child: Image.network(
+                              item.source,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => _GalleryImageFallback(
+                                title: item.title,
+                              ),
+                            ),
                           ),
                           Positioned(
                             top: 14,
@@ -559,8 +537,6 @@ class _GalleryItem {
   final String title;
   final String subtitle;
   final List<String> details;
-
-  bool get isAsset => source.startsWith('assets/');
 }
 
 class _GalleryThumbnail extends StatelessWidget {
@@ -582,23 +558,14 @@ class _GalleryThumbnail extends StatelessWidget {
             width: 88,
             height: 88,
             color: const Color(0xFFEAE5DD),
-            child: item.isAsset
-                ? Image.asset(
-                    item.source,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.image_rounded,
-                      color: Color(0xFF8B8277),
-                    ),
-                  )
-                : Image.network(
-                    item.source,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.image_rounded,
-                      color: Color(0xFF8B8277),
-                    ),
-                  ),
+            child: Image.network(
+              item.source,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.image_rounded,
+                color: Color(0xFF8B8277),
+              ),
+            ),
           ),
         ),
       ),

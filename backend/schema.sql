@@ -61,4 +61,23 @@ CREATE TABLE IF NOT EXISTS properties (
   KEY properties_is_featured_index (is_featured)
 );
 
+CREATE TABLE IF NOT EXISTS property_gallery_images (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  property_id BIGINT UNSIGNED NOT NULL,
+  image_url VARCHAR(255) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  subtitle VARCHAR(255) NULL,
+  detail_primary VARCHAR(180) NULL,
+  detail_secondary VARCHAR(180) NULL,
+  sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY property_gallery_images_property_order_unique (property_id, sort_order),
+  KEY property_gallery_images_property_id_index (property_id),
+  CONSTRAINT property_gallery_images_property_id_foreign
+    FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE CASCADE
+);
+
 -- Seed data awal untuk properties diterapkan melalui migration 0003_create_properties.sql.
+-- Seed data awal untuk property gallery diterapkan melalui migration 0005_create_property_gallery_images.sql.
