@@ -3,6 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
+import 'utils/auth_feedback.dart';
+import 'widgets/auth_field_label.dart';
+import 'widgets/auth_footer_link.dart';
+import 'widgets/auth_page_scaffold.dart';
+import 'widgets/auth_primary_button.dart';
+import 'widgets/auth_text_field.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -15,9 +21,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final AuthService _authService = AuthService();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-
-  static const Color creamColor = Color(0xFFFDD096);
-  static const double primaryButtonHeight = 56;
 
   bool _isLoading = false;
   bool _isPasswordVisible = false;
@@ -53,17 +56,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final confirmPassword = _confirmController.text;
 
     if (email.isEmpty || resetToken.isEmpty) {
-      _showSnackBar('Sesi reset password tidak valid');
+      showAuthSnackBar(context, 'Sesi reset password tidak valid', isError: true);
       return;
     }
 
     if (password.length < 8) {
-      _showSnackBar('Kata sandi baru minimal 8 karakter');
+      showAuthSnackBar(context, 'Kata sandi baru minimal 8 karakter', isError: true);
       return;
     }
 
     if (password != confirmPassword) {
-      _showSnackBar('Konfirmasi kata sandi tidak sama');
+      showAuthSnackBar(context, 'Konfirmasi kata sandi tidak sama', isError: true);
       return;
     }
 
@@ -77,14 +80,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       if (!mounted) return;
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        _showSnackBar(message);
+        showAuthSnackBar(context, message);
         Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
       } else {
-        _showSnackBar(message);
+        showAuthSnackBar(context, message, isError: true);
       }
     } catch (_) {
       if (!mounted) return;
-      _showSnackBar('Tidak dapat terhubung ke backend');
+      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -92,219 +95,70 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     }
   }
 
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      body: Stack(
+    return AuthPageScaffold(
+      headerImagePath: 'assets/images/2.jpg',
+      title: 'Masukkan Kata Sandi Baru',
+      subtitle:
+          'Kata sandi baru harus berbeda dari kata sandi yang pernah digunakan sebelumnya.',
+      showBackButton: true,
+      overlayButtonColor: Colors.black.withValues(alpha: 0.3),
+      panelRadius: 30,
+      topImageFraction: 0.4,
+      panelTopFraction: 0.38,
+      footer: AuthFooterLink(
+        prefixText: 'Kembali ke ',
+        actionText: 'Masuk',
+        onTap: () => Navigator.popUntil(context, ModalRoute.withName('/login')),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            height: screenHeight * 0.4,
-            width: double.infinity,
-            child: Image.asset(
-              'assets/images/2.jpg',
-              fit: BoxFit.cover,
-            ),
+          const AuthFieldLabel(
+            text: 'Kata Sandi',
+            isRequired: true,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SafeArea(
-              top: false,
-              child: Container(
-                height: screenHeight * 0.62,
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                ),
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Masukkan Kata Sandi Baru',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'TomatoGrotesk',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Kata sandi baru harus berbeda dari kata sandi yang pernah digunakan sebelumnya.',
-                      style: TextStyle(
-                        color: Colors.black54,
-                        fontFamily: 'TomatoGrotesk',
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    _buildLabel('Kata Sandi'),
-                    _buildTextField(
-                      _passwordController,
-                      isPassword: true,
-                      isPasswordVisible: _isPasswordVisible,
-                      onTogglePasswordVisibility: () {
-                        setState(() => _isPasswordVisible = !_isPasswordVisible);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    _buildLabel('Konfirmasi Kata Sandi'),
-                    _buildTextField(
-                      _confirmController,
-                      isPassword: true,
-                      isPasswordVisible: _isConfirmPasswordVisible,
-                      onTogglePasswordVisibility: () {
-                        setState(
-                          () => _isConfirmPasswordVisible =
-                              !_isConfirmPasswordVisible,
-                        );
-                      },
-                    ),
-                    const Spacer(),
-                    SizedBox(
-                      width: double.infinity,
-                      height: primaryButtonHeight,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _submitResetPassword,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: creamColor,
-                          foregroundColor: Colors.black,
-                          shape: const StadiumBorder(),
-                          elevation: 0,
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.black,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text(
-                                'Lanjutkan',
-                                style: TextStyle(
-                                  fontFamily: 'TomatoGrotesk',
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: RichText(
-                        text: TextSpan(
-                          style: const TextStyle(
-                            fontFamily: 'TomatoGrotesk',
-                            fontSize: 15,
-                          ),
-                          children: [
-                            const TextSpan(
-                              text: 'Kembali ke ',
-                              style: TextStyle(color: Colors.black87),
-                            ),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: GestureDetector(
-                                onTap: () => Navigator.popUntil(
-                                  context,
-                                  ModalRoute.withName('/login'),
-                                ),
-                                child: const Text(
-                                  'Masuk',
-                                  style: TextStyle(
-                                    color: creamColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 0.3),
-                  ],
-                ),
-              ),
-            ),
+          const SizedBox(height: 8),
+          AuthTextField(
+            controller: _passwordController,
+            isPassword: true,
+            isPasswordVisible: _isPasswordVisible,
+            onTogglePasswordVisibility: () {
+              setState(() => _isPasswordVisible = !_isPasswordVisible);
+            },
+            borderRadius: 12,
+            filledColor: Colors.grey.shade100,
           ),
-          Positioned(
-            top: 40,
-            left: 16,
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
+          const SizedBox(height: 16),
+          const AuthFieldLabel(
+            text: 'Konfirmasi Kata Sandi',
+            isRequired: true,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+          const SizedBox(height: 8),
+          AuthTextField(
+            controller: _confirmController,
+            isPassword: true,
+            isPasswordVisible: _isConfirmPasswordVisible,
+            onTogglePasswordVisibility: () {
+              setState(() => _isConfirmPasswordVisible = !_isConfirmPasswordVisible);
+            },
+            borderRadius: 12,
+            filledColor: Colors.grey.shade100,
+          ),
+          const SizedBox(height: 32),
+          AuthPrimaryButton(
+            label: 'Lanjutkan',
+            onPressed: _submitResetPassword,
+            isLoading: _isLoading,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text) {
-    return RichText(
-      text: TextSpan(
-        text: '$text ',
-        style: const TextStyle(
-          fontFamily: 'TomatoGrotesk',
-          fontSize: 16,
-          color: Colors.black,
-          fontWeight: FontWeight.w500,
-        ),
-        children: const [
-          TextSpan(
-            text: '*',
-            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTextField(
-    TextEditingController controller, {
-    bool isPassword = false,
-    bool isPasswordVisible = false,
-    VoidCallback? onTogglePasswordVisibility,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: isPassword ? !isPasswordVisible : false,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: Colors.grey.shade100,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        suffixIcon: isPassword
-            ? Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: IconButton(
-                  onPressed: onTogglePasswordVisibility,
-                  icon: Icon(
-                    isPasswordVisible ? Icons.visibility_off : Icons.visibility,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              )
-            : null,
       ),
     );
   }

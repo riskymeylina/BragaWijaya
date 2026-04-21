@@ -49,6 +49,7 @@ class AuthService {
       kIsWeb ? 'http://127.0.0.1:3000/api/auth' : 'http://10.0.2.2:3000/api/auth';
   static String get _serverBaseUrl =>
       kIsWeb ? 'http://127.0.0.1:3000' : 'http://10.0.2.2:3000';
+  static String get serverBaseUrl => _serverBaseUrl;
 
   static Map<String, dynamic>? _session;
 

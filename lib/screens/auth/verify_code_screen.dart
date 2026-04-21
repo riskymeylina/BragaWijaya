@@ -3,6 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
+import 'utils/auth_feedback.dart';
+import 'widgets/auth_footer_link.dart';
+import 'widgets/auth_otp_input.dart';
+import 'widgets/auth_page_scaffold.dart';
+import 'widgets/auth_primary_button.dart';
 
 class VerifyCodeScreen extends StatefulWidget {
   const VerifyCodeScreen({super.key});
@@ -21,9 +26,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     6,
     (_) => FocusNode(),
   );
-
-  static const Color creamColor = Color(0xFFFDD096);
-  static const double primaryButtonHeight = 56;
 
   bool _isLoading = false;
   bool _isResending = false;
@@ -74,12 +76,12 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     final code = _codeValue().trim();
 
     if (email.isEmpty) {
-      _showSnackBar('Email reset password tidak ditemukan');
+      showAuthSnackBar(context, 'Email reset password tidak ditemukan', isError: true);
       return;
     }
 
     if (code.length != 6) {
-      _showSnackBar('Kode verifikasi harus 6 digit');
+      showAuthSnackBar(context, 'Kode verifikasi harus 6 digit', isError: true);
       return;
     }
 
@@ -102,11 +104,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
           },
         );
       } else {
-        _showSnackBar(message);
+        showAuthSnackBar(context, message, isError: true);
       }
     } catch (_) {
       if (!mounted) return;
-      _showSnackBar('Tidak dapat terhubung ke backend');
+      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -117,7 +119,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   Future<void> _resendCode() async {
     final email = _resolveEmail();
     if (email.isEmpty) {
-      _showSnackBar('Email reset password tidak ditemukan');
+      showAuthSnackBar(context, 'Email reset password tidak ditemukan', isError: true);
       return;
     }
 
@@ -127,10 +129,10 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       final response = await _authService.forgotPassword(email);
       final data = jsonDecode(response.body);
       if (!mounted) return;
-      _showSnackBar((data['message'] ?? 'Kode verifikasi telah dikirim ulang').toString());
+      showAuthSnackBar(context, (data['message'] ?? 'Kode verifikasi telah dikirim ulang').toString());
     } catch (_) {
       if (!mounted) return;
-      _showSnackBar('Tidak dapat terhubung ke backend');
+      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
     } finally {
       if (mounted) {
         setState(() => _isResending = false);
@@ -138,217 +140,62 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     }
   }
 
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
     final email = _resolveEmail();
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            SizedBox(
-              height: height * 0.46,
-              width: double.infinity,
-              child: Image.asset(
-                'assets/images/2.jpg',
-                fit: BoxFit.cover,
+    return AuthPageScaffold(
+      headerImagePath: 'assets/images/2.jpg',
+      title: 'Masukkan Kode',
+      subtitle: email.isEmpty
+          ? 'Masukkan kode verifikasi yang dikirim ke email Anda'
+          : 'Kode verifikasi telah dikirim ke $email',
+      showBackButton: true,
+      overlayButtonColor: Colors.black.withValues(alpha: 0.3),
+      panelRadius: 25,
+      topImageFraction: 0.44,
+      panelTopFraction: 0.38,
+      titleAlignment: CrossAxisAlignment.center,
+      titleTextAlign: TextAlign.center,
+      footer: AuthFooterLink(
+        prefixText: 'Kembali ke ',
+        actionText: 'Masuk',
+        onTap: () => Navigator.popUntil(context, ModalRoute.withName('/login')),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: AuthOtpInput(
+              controllers: _digitControllers,
+              focusNodes: _digitFocusNodes,
+              onChanged: _onDigitChanged,
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextButton(
+            onPressed: _isResending ? null : _resendCode,
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.black87,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            Container(
-              margin: EdgeInsets.only(top: height * 0.42),
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            const Text(
-                              'Masukkan Kode',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'TomatoGrotesk',
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              email.isEmpty
-                                  ? 'Masukkan kode verifikasi yang dikirim ke email Anda'
-                                  : 'Kode verifikasi telah dikirim ke $email',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontFamily: 'TomatoGrotesk',
-                                fontSize: 14,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 40),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: List.generate(
-                                6,
-                                (index) => SizedBox(
-                                  width: 46,
-                                  child: TextField(
-                                    controller: _digitControllers[index],
-                                    focusNode: _digitFocusNodes[index],
-                                    keyboardType: TextInputType.number,
-                                    textAlign: TextAlign.center,
-                                    textInputAction: index == 5
-                                        ? TextInputAction.done
-                                        : TextInputAction.next,
-                                    style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'TomatoGrotesk',
-                                    ),
-                                    decoration: InputDecoration(
-                                      filled: true,
-                                      fillColor: Colors.grey.shade100,
-                                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide(color: Colors.grey.shade300),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: creamColor, width: 1.5),
-                                      ),
-                                    ),
-                                    maxLength: 1,
-                                    buildCounter: (
-                                      context, {
-                                      required currentLength,
-                                      required isFocused,
-                                      required maxLength,
-                                    }) => null,
-                                    onChanged: (value) => _onDigitChanged(value, index),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            TextButton(
-                              onPressed: _isResending ? null : _resendCode,
-                              child: Text(
-                                _isResending ? 'Mengirim ulang...' : 'Belum menerima kode? Kirim ulang',
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontFamily: 'TomatoGrotesk',
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 25),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      height: primaryButtonHeight,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _verifyCode,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: creamColor,
-                          foregroundColor: Colors.black,
-                          shape: const StadiumBorder(),
-                          elevation: 0,
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.black,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text(
-                                'Verifikasi dan Lanjutkan',
-                                style: TextStyle(
-                                  fontFamily: 'TomatoGrotesk',
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: RichText(
-                        text: TextSpan(
-                          style: const TextStyle(
-                            fontFamily: 'TomatoGrotesk',
-                            fontSize: 15,
-                          ),
-                          children: [
-                            const TextSpan(
-                              text: 'Kembali ke ',
-                              style: TextStyle(color: Colors.black87),
-                            ),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: GestureDetector(
-                                onTap: () => Navigator.popUntil(
-                                  context,
-                                  ModalRoute.withName('/login'),
-                                ),
-                                child: const Text(
-                                  'Masuk',
-                                  style: TextStyle(
-                                    color: creamColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: Text(
+              _isResending ? 'Mengirim ulang...' : 'Belum menerima kode? Kirim ulang',
+              textAlign: TextAlign.center,
             ),
-            Positioned(
-              top: 10,
-              left: 10,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+          AuthPrimaryButton(
+            label: 'Verifikasi dan Lanjutkan',
+            onPressed: _verifyCode,
+            isLoading: _isLoading,
+          ),
+        ],
       ),
     );
   }
