@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-23T20:41:42.744Z
-> Files: 600 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-23T21:38:41.573Z
+> Files: 607 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -1228,17 +1228,19 @@
 - `pada-bagian-backend-folder-transient-puzzle.md` — Context (~1547 tok)
 - `pada-bagian-frontend-folder-hazy-boot.md` — Context (~1778 tok)
 - `pada-bagian-frontend-folder-peaceful-hejlsberg.md` — Context (~1137 tok)
+- `sekarang-buat-tombol-alamat-precious-umbrella.md` — Context (~2287 tok)
 - `untuk-membuat-multiple-agent-agile-nova.md` — Context (~1856 tok)
 
 ## backend/
 
 - `package.json` — Node.js package manifest (~199 tok)
-- `schema.sql` — Database schema (~1583 tok)
+- `schema.sql` — Database schema (~1823 tok)
 
 ## backend/migrations/
 
 - `0006_create_survey_requests.sql` — SQL: tables: survey_requests (~1416 tok)
 - `0007_create_user_property_preferences.sql` — SQL: tables: user_property_preferences (~428 tok)
+- `0008_create_user_buyer_profiles.sql` — SQL: tables: user_buyer_profiles (~211 tok)
 
 ## backend/src/
 
@@ -1251,7 +1253,7 @@
 
 ## backend/src/controllers/
 
-- `authController.js` — authService: createError, normalizeEmail, isValidEmail + 21 more (~3415 tok)
+- `authController.js` — authService: createError, normalizeEmail, isValidEmail + 23 more (~5192 tok)
 - `propertyController.js` — API routes: GET (1 endpoints) (~1036 tok)
 - `surveyController.js` — surveyService: createError, normalizeStatus, validateSurveyRequestId + 10 more (~1738 tok)
 
@@ -1263,7 +1265,7 @@
 
 ## backend/src/routes/
 
-- `authRoutes.js` — API routes: POST, GET, PATCH (9 endpoints) (~352 tok)
+- `authRoutes.js` — API routes: POST, GET, PATCH (13 endpoints) (~476 tok)
 - `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~187 tok)
 
 ## backend/src/scripts/
@@ -1274,7 +1276,7 @@
 
 ## backend/src/services/
 
-- `authService.js` — pool: createError, findUserByEmail, findUserById + 16 more (~2480 tok)
+- `authService.js` — pool: createError, findUserByEmail, findUserById + 22 more (~3325 tok)
 - `propertyService.js` — pool: findAllAvailableProperties, findPropertyById, findPropertyGalleryByPropertyId (~558 tok)
 - `surveyService.js` — pool: createSurveyRequest, findSurveyRequestsByBuyerId, findSurveyRequestsForMarketing + 3 more (~1367 tok)
 
@@ -1285,10 +1287,12 @@
 
 ## lib/
 
-- `main.dart` — Stateless widget: _VerificationRequiredScreen (~1484 tok)
+- `main.dart` — Stateless widget: _VerificationRequiredScreen (~1559 tok)
 
 ## lib/models/
 
+- `buyer_address_model.dart` — Class: BuyerAddressModel (~282 tok)
+- `buyer_contact_model.dart` — Class: BuyerContactModel (~156 tok)
 - `property_model.dart` — Class: PropertyModel (~1199 tok)
 - `property_preferences_model.dart` — Class: PropertyPreferencesModel (~887 tok)
 - `survey_request_model.dart` — Class: SurveyRequestModel (~864 tok)
@@ -1317,7 +1321,12 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~15689 tok)
+- `home_page.dart` — Stateful widget: HomePage (~15722 tok)
+
+## lib/screens/profile/
+
+- `buyer_address_page.dart` — Stateful widget: BuyerAddressPage (~2791 tok)
+- `buyer_contact_page.dart` — Stateful widget: BuyerContactPage (~2317 tok)
 
 ## lib/screens/property/
 
@@ -1333,6 +1342,7 @@
 
 - `app_config.dart` — Class: AppConfig (~214 tok)
 - `auth_service.dart` — Class: UserRoles (~3919 tok)
+- `buyer_profile_service.dart` — Class: BuyerProfileData (~1736 tok)
 - `property_preferences_service.dart` — Class: PropertyPreferencesService (~782 tok)
 - `property_service.dart` — Class: PropertyService (~760 tok)
 - `survey_service.dart` — Class: SurveyService (~1430 tok)

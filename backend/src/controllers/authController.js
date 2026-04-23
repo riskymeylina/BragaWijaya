@@ -162,6 +162,139 @@ function buildPropertyPreferencesResponse(message, preferences) {
   };
 }
 
+function normalizePhoneLike(value, fieldLabel) {
+  const normalized = normalizeOptionalString(value);
+  if (!normalized) {
+    return '';
+  }
+
+  if (!/^[0-9+\-()\s]{8,20}$/.test(normalized)) {
+    throw createError(`${fieldLabel} tidak valid`, 400);
+  }
+
+  return normalized;
+}
+
+function assertMaxLength(value, max, fieldLabel) {
+  if (value.length > max) {
+    throw createError(`${fieldLabel} maksimal ${max} karakter`, 400);
+  }
+}
+
+function validateBuyerContactBody(body) {
+  const email = normalizeEmail(body.email);
+  if (!email) {
+    throw createError('Email wajib diisi', 400);
+  }
+
+  if (!isValidEmail(email)) {
+    throw createError('Format email tidak valid', 400);
+  }
+
+  const phone = normalizePhoneLike(body.phone, 'Nomor HP');
+  if (!phone) {
+    throw createError('Nomor HP wajib diisi', 400);
+  }
+
+  const whatsapp = normalizePhoneLike(body.whatsapp, 'Nomor WhatsApp');
+  const contactNote = normalizeOptionalString(body.contactNote);
+  assertMaxLength(contactNote, 255, 'Catatan kontak');
+
+  return {
+    email,
+    phone,
+    whatsapp,
+    contactNote,
+  };
+}
+
+function validateBuyerAddressBody(body) {
+  const recipientName = normalizeOptionalString(body.recipientName);
+  if (!recipientName) {
+    throw createError('Nama penerima wajib diisi', 400);
+  }
+
+  const addressLine = normalizeOptionalString(body.addressLine);
+  if (!addressLine) {
+    throw createError('Alamat lengkap wajib diisi', 400);
+  }
+
+  const province = normalizeOptionalString(body.province);
+  if (!province) {
+    throw createError('Provinsi wajib diisi', 400);
+  }
+
+  const city = normalizeOptionalString(body.city);
+  if (!city) {
+    throw createError('Kota / kabupaten wajib diisi', 400);
+  }
+
+  const district = normalizeOptionalString(body.district);
+  if (!district) {
+    throw createError('Kecamatan wajib diisi', 400);
+  }
+
+  const subdistrict = normalizeOptionalString(body.subdistrict);
+  if (!subdistrict) {
+    throw createError('Kelurahan / desa wajib diisi', 400);
+  }
+
+  const postalCode = normalizeOptionalString(body.postalCode);
+  if (postalCode && !/^\d{5}$/.test(postalCode)) {
+    throw createError('Kode pos harus 5 digit', 400);
+  }
+
+  const landmark = normalizeOptionalString(body.landmark);
+
+  assertMaxLength(recipientName, 100, 'Nama penerima');
+  assertMaxLength(addressLine, 255, 'Alamat lengkap');
+  assertMaxLength(province, 100, 'Provinsi');
+  assertMaxLength(city, 100, 'Kota / kabupaten');
+  assertMaxLength(district, 100, 'Kecamatan');
+  assertMaxLength(subdistrict, 100, 'Kelurahan / desa');
+  assertMaxLength(postalCode, 10, 'Kode pos');
+  assertMaxLength(landmark, 255, 'Patokan');
+
+  return {
+    recipientName,
+    addressLine,
+    province,
+    city,
+    district,
+    subdistrict,
+    postalCode,
+    landmark,
+  };
+}
+
+function validateBuyerProfileBody(body) {
+  return {
+    ...validateBuyerContactBody(body),
+    ...validateBuyerAddressBody(body),
+  };
+}
+
+function buildBuyerProfileResponse(message, profile, user) {
+  return {
+    message,
+    user: user ? buildUserResponse('', user).user : undefined,
+    profile: {
+      email: profile.email,
+      phone: profile.phone,
+      whatsapp: profile.whatsapp,
+      contactNote: profile.contact_note,
+      recipientName: profile.recipient_name,
+      addressLine: profile.address_line,
+      province: profile.province,
+      city: profile.city,
+      district: profile.district,
+      subdistrict: profile.subdistrict,
+      postalCode: profile.postal_code,
+      landmark: profile.landmark,
+    },
+  };
+}
+
 function hasResendCooldown(lastSentAt) {
   if (!lastSentAt) {
     return false;
@@ -362,6 +495,78 @@ async function updatePropertyPreferences(req, res, next) {
   }
 }
 
+async function getBuyerProfile(req, res, next) {
+  try {
+    const currentUser = await authService.findUserById(req.user.sub);
+    if (!currentUser) {
+      throw createError('User tidak ditemukan', 401);
+    }
+
+    const profile = await authService.findBuyerProfileByUserId(req.user.sub);
+    return res.status(200).json(buildBuyerProfileResponse('Profil buyer berhasil diambil', profile, currentUser));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function updateBuyerProfile(req, res, next) {
+  try {
+    const currentUser = await authService.findUserById(req.user.sub);
+    if (!currentUser) {
+      throw createError('User tidak ditemukan', 401);
+    }
+
+    const payload = validateBuyerProfileBody(req.body);
+    const emailOwner = await authService.findUserByEmail(payload.email);
+    if (emailOwner && Number(emailOwner.id) !== Number(req.user.sub)) {
+      throw createError('Email sudah digunakan', 409);
+    }
+
+    const profile = await authService.upsertBuyerProfile(req.user.sub, payload);
+    const updatedUser = await authService.findUserById(req.user.sub);
+    return res.status(200).json(buildBuyerProfileResponse('Profil buyer berhasil disimpan', profile, updatedUser));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function updateBuyerContact(req, res, next) {
+  try {
+    const currentUser = await authService.findUserById(req.user.sub);
+    if (!currentUser) {
+      throw createError('User tidak ditemukan', 401);
+    }
+
+    const payload = validateBuyerContactBody(req.body);
+    const emailOwner = await authService.findUserByEmail(payload.email);
+    if (emailOwner && Number(emailOwner.id) !== Number(req.user.sub)) {
+      throw createError('Email sudah digunakan', 409);
+    }
+
+    const profile = await authService.updateBuyerContact(req.user.sub, payload);
+    const updatedUser = await authService.findUserById(req.user.sub);
+    return res.status(200).json(buildBuyerProfileResponse('Kontak buyer berhasil disimpan', profile, updatedUser));
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function updateBuyerAddress(req, res, next) {
+  try {
+    const currentUser = await authService.findUserById(req.user.sub);
+    if (!currentUser) {
+      throw createError('User tidak ditemukan', 401);
+    }
+
+    const payload = validateBuyerAddressBody(req.body);
+    const profile = await authService.updateBuyerAddress(req.user.sub, payload);
+    const updatedUser = await authService.findUserById(req.user.sub);
+    return res.status(200).json(buildBuyerProfileResponse('Alamat buyer berhasil disimpan', profile, updatedUser));
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function uploadProfilePhoto(req, res, next) {
   const newPublicPath = req.file ? toPublicProfilePhotoPath(req.file.filename) : null;
 
@@ -396,6 +601,10 @@ module.exports = {
   verifyResetCode,
   resetPassword,
   me,
+  getBuyerProfile,
+  updateBuyerProfile,
+  updateBuyerContact,
+  updateBuyerAddress,
   getPropertyPreferences,
   updatePropertyPreferences,
   uploadProfilePhoto,

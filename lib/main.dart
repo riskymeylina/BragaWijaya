@@ -13,6 +13,8 @@ import 'screens/home/promo_properti_page.dart';
 import 'screens/notifications/notifications_page.dart';
 import 'screens/property/property_detail_page.dart';
 import 'screens/property/property_preferences_page.dart';
+import 'screens/profile/buyer_address_page.dart';
+import 'screens/profile/buyer_contact_page.dart';
 import 'screens/surveys/buyer_survey_requests_page.dart';
 import 'screens/surveys/marketing_survey_requests_page.dart';
 
@@ -29,6 +31,8 @@ const Set<String> _publicRoutes = {
 
 const Set<String> _verifiedOnlyRoutes = {
   '/property-preferences',
+  '/buyer-address',
+  '/buyer-contact',
   '/buyer-survey-requests',
   '/marketing-survey-requests',
   '/notifications',
@@ -151,6 +155,8 @@ class MyApp extends StatelessWidget {
           '/promo-properti': (context) => const PromoPropertiPage(),
           '/notifications': (context) => const NotificationsPage(),
           '/property-preferences': (context) => const PropertyPreferencesPage(),
+          '/buyer-address': (context) => const BuyerAddressPage(),
+          '/buyer-contact': (context) => const BuyerContactPage(),
           '/buyer-survey-requests': (context) => const BuyerSurveyRequestsPage(),
           '/marketing-survey-requests': (context) => const MarketingSurveyRequestsPage(),
         };

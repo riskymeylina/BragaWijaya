@@ -25,6 +25,122 @@ async function findUserById(id) {
   return rows[0] || null;
 }
 
+function normalizeBuyerProfile(row) {
+  if (!row) {
+    return {
+      email: '',
+      phone: '',
+      whatsapp: '',
+      contact_note: '',
+      recipient_name: '',
+      address_line: '',
+      province: '',
+      city: '',
+      district: '',
+      subdistrict: '',
+      postal_code: '',
+      landmark: '',
+    };
+  }
+
+  return {
+    email: row.email || '',
+    phone: row.phone || '',
+    whatsapp: row.whatsapp || '',
+    contact_note: row.contact_note || '',
+    recipient_name: row.recipient_name || '',
+    address_line: row.address_line || '',
+    province: row.province || '',
+    city: row.city || '',
+    district: row.district || '',
+    subdistrict: row.subdistrict || '',
+    postal_code: row.postal_code || '',
+    landmark: row.landmark || '',
+  };
+}
+
+async function findBuyerProfileByUserId(userId) {
+  const [rows] = await pool.execute(
+    `SELECT u.email, u.phone, p.whatsapp, p.contact_note, p.recipient_name, p.address_line,
+            p.province, p.city, p.district, p.subdistrict, p.postal_code, p.landmark
+     FROM users u
+     LEFT JOIN user_buyer_profiles p ON p.user_id = u.id
+     WHERE u.id = ?
+     LIMIT 1`,
+    [userId],
+  );
+
+  return normalizeBuyerProfile(rows[0] || null);
+}
+
+async function ensureBuyerProfileRow(userId) {
+  await pool.execute(
+    `INSERT INTO user_buyer_profiles (user_id)
+     VALUES (?)
+     ON DUPLICATE KEY UPDATE user_id = VALUES(user_id)`,
+    [userId],
+  );
+}
+
+async function updateBuyerContact(userId, contact) {
+  await pool.execute(
+    `UPDATE users
+     SET email = ?,
+         phone = ?,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = ?`,
+    [contact.email, contact.phone, userId],
+  );
+
+  await ensureBuyerProfileRow(userId);
+  await pool.execute(
+    `UPDATE user_buyer_profiles
+     SET whatsapp = ?,
+         contact_note = ?,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE user_id = ?`,
+    [contact.whatsapp, contact.contactNote, userId],
+  );
+
+  return findBuyerProfileByUserId(userId);
+}
+
+async function updateBuyerAddress(userId, address) {
+  await ensureBuyerProfileRow(userId);
+  await pool.execute(
+    `UPDATE user_buyer_profiles
+     SET recipient_name = ?,
+         address_line = ?,
+         province = ?,
+         city = ?,
+         district = ?,
+         subdistrict = ?,
+         postal_code = ?,
+         landmark = ?,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE user_id = ?`,
+    [
+      address.recipientName,
+      address.addressLine,
+      address.province,
+      address.city,
+      address.district,
+      address.subdistrict,
+      address.postalCode,
+      address.landmark,
+      userId,
+    ],
+  );
+
+  return findBuyerProfileByUserId(userId);
+}
+
+async function upsertBuyerProfile(userId, profile) {
+  await updateBuyerContact(userId, profile);
+  await updateBuyerAddress(userId, profile);
+  return findBuyerProfileByUserId(userId);
+}
+
 async function createUser({ name, email, phone, password }) {
   const passwordHash = await hashPassword(password);
 
@@ -306,6 +422,10 @@ module.exports = {
   invalidatePasswordResetRequests,
   updateUserPassword,
   updateProfilePhotoPath,
+  findBuyerProfileByUserId,
+  updateBuyerContact,
+  updateBuyerAddress,
+  upsertBuyerProfile,
   findUserPropertyPreferencesByUserId,
   upsertUserPropertyPreferences,
 };
