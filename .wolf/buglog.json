@@ -178,6 +178,234 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-04-21T16:32:25.046Z"
+    },
+    {
+      "id": "bug-012",
+      "timestamp": "2026-04-23T17:22:08.357Z",
+      "error_message": "Significant refactor of ",
+      "file": "README.md",
+      "root_cause": "10 lines replaced/restructured",
+      "fix": "Rewrote 17→56 lines (10 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "md"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T17:22:08.357Z"
+    },
+    {
+      "id": "bug-013",
+      "timestamp": "2026-04-23T18:24:12.806Z",
+      "error_message": "Missing import: ../config/security",
+      "file": "backend/src/utils/token.js",
+      "root_cause": "Module(s) not imported: ../config/security",
+      "fix": "Added import(s) for ../config/security",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:24:12.806Z"
+    },
+    {
+      "id": "bug-014",
+      "timestamp": "2026-04-23T18:24:13.210Z",
+      "error_message": "Missing import: ../config/security",
+      "file": "backend/src/middleware/authMiddleware.js",
+      "root_cause": "Module(s) not imported: ../config/security",
+      "fix": "Added import(s) for ../config/security",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:24:13.210Z"
+    },
+    {
+      "id": "bug-015",
+      "timestamp": "2026-04-23T18:24:13.630Z",
+      "error_message": "Wrong reference: process should be getJwtSecret",
+      "file": "backend/src/middleware/authMiddleware.js",
+      "root_cause": "Used \"process\" instead of \"getJwtSecret\"",
+      "fix": "Changed process → getJwtSecret",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:24:13.630Z"
+    },
+    {
+      "id": "bug-016",
+      "timestamp": "2026-04-23T18:25:46.833Z",
+      "error_message": "Significant refactor of ",
+      "file": "backend/src/app.js",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 19→42 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:25:46.833Z"
+    },
+    {
+      "id": "bug-017",
+      "timestamp": "2026-04-23T18:25:47.627Z",
+      "error_message": "Significant refactor of ",
+      "file": "backend/src/routes/authRoutes.js",
+      "root_cause": "5 lines replaced/restructured",
+      "fix": "Rewrote 17→24 lines (5 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:25:47.627Z"
+    },
+    {
+      "id": "bug-018",
+      "timestamp": "2026-04-23T18:31:26.089Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/services/property_preferences_service.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:31:26.089Z"
+    },
+    {
+      "id": "bug-019",
+      "timestamp": "2026-04-23T18:31:26.862Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/services/survey_service.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:31:26.862Z"
+    },
+    {
+      "id": "bug-020",
+      "timestamp": "2026-04-23T18:31:27.557Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/auth/login_screen.dart",
+      "root_cause": "26 lines replaced/restructured",
+      "fix": "Rewrote 32→8 lines (26 removed) | Also: Row(; children: [",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-04-23T18:31:27.948Z"
+    },
+    {
+      "id": "bug-021",
+      "timestamp": "2026-04-23T18:33:30.380Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/services/survey_service.dart",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 6→6 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:33:30.380Z"
+    },
+    {
+      "id": "bug-022",
+      "timestamp": "2026-04-23T18:33:31.047Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/main.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T18:33:31.047Z"
+    },
+    {
+      "id": "bug-023",
+      "timestamp": "2026-04-23T20:04:26.697Z",
+      "error_message": "Missing error handling in isAllowedOrigin",
+      "file": "backend/src/app.js",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T20:04:26.697Z"
+    },
+    {
+      "id": "bug-024",
+      "timestamp": "2026-04-23T20:10:18.000Z",
+      "error_message": "Flutter web login preflight blocked by CORS: No 'Access-Control-Allow-Origin' header present for origin http://localhost:60015",
+      "file": "backend/src/app.js",
+      "root_cause": "Backend CORS validation only allowed exact origins from CORS_ORIGIN, while Flutter web dev uses dynamic localhost/127.0.0.1 loopback ports that change between runs.",
+      "fix": "Allowed local loopback origins on localhost/127.0.0.1 across ports in CORS validation and documented localhost in backend/.env.example; verified OPTIONS /api/auth/login now returns Access-Control-Allow-Origin for the Flutter web origin.",
+      "tags": [
+        "cors",
+        "auth",
+        "backend",
+        "flutter-web",
+        "verification"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T20:10:18.000Z"
+    },
+    {
+      "id": "bug-025",
+      "timestamp": "2026-04-23T20:20:49.000Z",
+      "error_message": "Property image URL /uploads/properties/Thumnails.jpg returned Cannot GET from backend",
+      "file": "backend/src/app.js",
+      "root_cause": "Backend built absolute property asset URLs under /uploads/properties but Express only served /uploads/profile-photos, so existing property files were unreachable over HTTP.",
+      "fix": "Added Express static serving for /uploads/properties backed by backend/uploads/properties and verified GET/HEAD for /uploads/properties/Thumnails.jpg now return 200 OK.",
+      "tags": [
+        "uploads",
+        "properties",
+        "backend",
+        "static-files",
+        "verification"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-23T20:20:49.000Z"
     }
   ]
 }

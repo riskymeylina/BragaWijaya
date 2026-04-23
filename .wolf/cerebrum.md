@@ -19,6 +19,9 @@
 - Tooling migration backend mengikuti best practice dengan memusatkan parsing env DB di `backend/src/config/db.js` dan helper migration filesystem/status di `backend/src/utils/migration.js`, sementara migration SQL historis tetap immutable.
 - Auth OTP di project ini perlu memakai lebar box yang responsif dan dibungkus constraint tengah; lebar fixed enam digit membuat layout verify rusak di viewport mobile yang sempit.
 - Fitur jadwal survei di project ini mengikuti alur buyer mengajukan request, lalu marketing memproses `pending -> approved/rejected`, dan kedua halaman Flutter harus membaca list dari backend, bukan data lokal.
+- Backend CORS untuk Flutter web dev sebaiknya mengizinkan origin loopback lokal (`localhost`/`127.0.0.1`) lintas port, karena port web dev Flutter berubah-ubah dan preflight auth akan gagal bila allowlist hanya exact-match port tertentu.
+- Asset properti memakai path `/uploads/properties/...` dari backend; selain membentuk URL absolut di controller, Express juga harus men-serve folder statis `backend/uploads/properties` atau browser akan mendapat `Cannot GET` meski file fisiknya ada.
+- Hero banner home menggunakan `DecorationImage` pada container utama; pakai `BoxFit.cover` bila user ingin gambar memenuhi seluruh kartu, karena `BoxFit.contain` + alignment kanan hanya menampilkan gambar kecil di sisi kanan.
 
 ## User Preferences
 
@@ -28,6 +31,8 @@
 - Untuk setiap shell command, cek dulu apakah `rtk` mendukung command tersebut; jika bisa, selalu pakai prefix `rtk` untuk hemat token dan konsistensi workflow.
 - Saat user meminta menu/fitur baru di app, user mengharapkan wiring end-to-end: navigation Flutter, API backend, migration, dan seed data ikut dibuat sekaligus.
 - Untuk fitur preferensi/filter buyer, user memilih scope awal yang lengkap: kategori multi-pilih, lokasi, harga, kamar, luas, dan catatan; jangan kirim versi placeholder yang hanya UI sederhana.
+- Untuk workflow Claude Code multi-agent di repo ini, user memilih tetap satu branch untuk backend + Flutter; utamakan orchestrator, ownership file yang jelas, handoff eksplisit, git/integration review, dan security gate daripada worktree/branch terpisah.
+- User ingin custom Claude agent dibuat khusus dalam scope project ini, bukan global user scope.
 
 ## Do-Not-Repeat
 

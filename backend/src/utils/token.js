@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/security');
 
 function generateToken(user) {
   return jwt.sign(
@@ -8,7 +9,7 @@ function generateToken(user) {
       email: user.email,
       role: user.role,
     },
-    process.env.JWT_SECRET || 'change-me',
+    getJwtSecret(),
     { expiresIn: '7d' },
   );
 }

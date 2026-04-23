@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../config/security');
 
 function requireAuth(req, res, next) {
   const authorization = req.headers.authorization || '';
@@ -9,7 +10,7 @@ function requireAuth(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || 'change-me');
+    const payload = jwt.verify(token, getJwtSecret());
     req.user = payload;
     return next();
   } catch (_) {

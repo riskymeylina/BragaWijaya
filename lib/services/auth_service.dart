@@ -1,10 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app_config.dart';
 
 class UserRoles {
   static const String buyer = 'buyer';
@@ -36,6 +38,12 @@ class UserRoles {
   }
 }
 
+class SessionState {
+  static const String verified = 'verified';
+  static const String cachedUnverified = 'cached_unverified';
+  static const String invalid = 'invalid';
+}
+
 class ApiResponse {
   final int statusCode;
   final String body;
@@ -45,10 +53,11 @@ class ApiResponse {
 
 class AuthService {
   static const String _sessionStorageKey = 'auth_session';
-  static String get _apiBaseUrl =>
-      kIsWeb ? 'http://127.0.0.1:3000/api/auth' : 'http://10.0.2.2:3000/api/auth';
-  static String get _serverBaseUrl =>
-      kIsWeb ? 'http://127.0.0.1:3000' : 'http://10.0.2.2:3000';
+  static const String _tokenStorageKey = 'auth_token';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+
+  static String get _apiBaseUrl => AppConfig.authApiBaseUrl;
+  static String get _serverBaseUrl => AppConfig.serverBaseUrl;
   static String get serverBaseUrl => _serverBaseUrl;
 
   static Map<String, dynamic>? _session;
@@ -73,7 +82,7 @@ class AuthService {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
-        await saveSession(data);
+        await saveSession(data, sessionState: SessionState.verified);
       }
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
@@ -112,7 +121,7 @@ class AuthService {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
-        await saveSession(data);
+        await saveSession(data, sessionState: SessionState.verified);
       }
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
@@ -204,14 +213,13 @@ class AuthService {
   }
 
   Future<ApiResponse> uploadProfilePhoto(XFile photo) async {
-    final session = _session;
-    final token = (session?['token'] ?? '').toString();
+    if (!hasVerifiedSession) {
+      return _verificationRequiredResponse();
+    }
 
+    final token = await _readToken();
     if (token.isEmpty) {
-      return ApiResponse(
-        statusCode: 401,
-        body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
-      );
+      return _unauthorizedResponse();
     }
 
     try {
@@ -229,23 +237,19 @@ class AuthService {
           ),
         );
 
-
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
-        await updateSessionUser(data['user']);
+        await updateSessionUser(data['user'], sessionState: SessionState.verified);
       }
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
-    } catch (error) {
+    } catch (_) {
       return ApiResponse(
         statusCode: 500,
-        body: jsonEncode({
-          'message': 'Gagal mengunggah foto profil',
-          'detail': error.toString(),
-        }),
+        body: jsonEncode({'message': 'Gagal mengunggah foto profil'}),
       );
     }
   }
@@ -257,18 +261,29 @@ class AuthService {
 
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_sessionStorageKey);
-    if (raw == null || raw.isEmpty) {
+    final token = await _readToken();
+    if ((raw == null || raw.isEmpty) && token.isEmpty) {
       return null;
     }
 
     try {
-      final decoded = jsonDecode(raw);
+      final decoded = raw == null || raw.isEmpty ? <String, dynamic>{} : jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) {
         await clearSession();
         return null;
       }
 
-      _session = Map<String, dynamic>.from(decoded);
+      _session = {
+        ...Map<String, dynamic>.from(decoded),
+        'token': token,
+        'sessionState': token.isEmpty ? SessionState.invalid : SessionState.cachedUnverified,
+      };
+
+      if (token.isEmpty) {
+        await clearSession();
+        return null;
+      }
+
       return verifySession();
     } catch (_) {
       await clearSession();
@@ -277,11 +292,17 @@ class AuthService {
   }
 
   Future<Map<String, dynamic>?> verifySession() async {
-    final token = (_session?['token'] ?? '').toString();
+    final token = await _readToken();
     if (token.isEmpty) {
       await clearSession();
       return null;
     }
+
+    _session = {
+      ...?_session,
+      'token': token,
+      'sessionState': (_session?['sessionState'] ?? SessionState.cachedUnverified).toString(),
+    };
 
     try {
       final response = await http.get(
@@ -289,41 +310,63 @@ class AuthService {
         headers: {'Authorization': 'Bearer $token'},
       );
 
-      if (response.statusCode < 200 || response.statusCode >= 300) {
+      if (response.statusCode == 401 || response.statusCode == 403) {
         await clearSession();
         return null;
       }
 
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        _session = {
+          ...?_session,
+          'token': token,
+          'sessionState': SessionState.cachedUnverified,
+        };
+        await _persistSession();
+        return getSession();
+      }
+
       final data = _decodeJsonObject(response.body);
-      await updateSessionUser(data['user']);
-      return _session;
+      await updateSessionUser(data['user'], sessionState: SessionState.verified);
+      return getSession();
     } catch (_) {
-      return _session;
+      _session = {
+        ...?_session,
+        'token': token,
+        'sessionState': SessionState.cachedUnverified,
+      };
+      await _persistSession();
+      return getSession();
     }
   }
 
   Future<void> saveSession(
-    Map<String, dynamic> data, [
+    Map<String, dynamic> data, {
     String? fallbackName,
     String? fallbackEmail,
-  ]) async {
+    String sessionState = SessionState.verified,
+  }) async {
     final user = _normalizeUser(data['user']);
     final resolvedRole = UserRoles.normalize(user['role']?.toString());
+    final token = (data['token'] ?? '').toString();
 
     _session = {
-      'token': (data['token'] ?? '').toString(),
+      'token': token,
       'id': user['id'],
       'name': (user['name'] ?? fallbackName ?? 'Pengguna').toString(),
       'email': (user['email'] ?? fallbackEmail ?? '').toString(),
       'phone': (user['phone'] ?? '').toString(),
       'role': resolvedRole,
       'profilePhotoPath': _normalizeProfilePhotoPath(user['profilePhotoPath']?.toString()),
+      'sessionState': sessionState,
     };
 
     await _persistSession();
   }
 
-  Future<void> updateSessionUser(dynamic rawUser) async {
+  Future<void> updateSessionUser(
+    dynamic rawUser, {
+    String? sessionState,
+  }) async {
     if (_session == null) {
       return;
     }
@@ -340,12 +383,27 @@ class AuthService {
       'profilePhotoPath': _normalizeProfilePhotoPath(
         user['profilePhotoPath']?.toString() ?? _session?['profilePhotoPath']?.toString(),
       ),
+      'sessionState': sessionState ?? _session?['sessionState'] ?? SessionState.cachedUnverified,
     };
 
     await _persistSession();
   }
 
   Map<String, dynamic>? getSession() => _session == null ? null : Map<String, dynamic>.from(_session!);
+
+  bool get hasSession {
+    final token = (_session?['token'] ?? '').toString();
+    return token.isNotEmpty;
+  }
+
+  bool get hasVerifiedSession => (_session?['sessionState'] ?? '').toString() == SessionState.verified;
+
+  bool get hasCachedUnverifiedSession =>
+      (_session?['sessionState'] ?? '').toString() == SessionState.cachedUnverified;
+
+  ApiResponse verificationRequiredResponse([
+    String message = 'Perlu tersambung ke server untuk memverifikasi sesi Anda.',
+  ]) => ApiResponse(statusCode: 403, body: jsonEncode({'message': message}));
 
   String? resolveProfilePhotoUrl(String? profilePhotoPath) {
     final normalized = _normalizeProfilePhotoPath(profilePhotoPath);
@@ -360,11 +418,25 @@ class AuthService {
     _session = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_sessionStorageKey);
+    await _secureStorage.delete(key: _tokenStorageKey);
   }
 
   Future<void> _persistSession() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_sessionStorageKey, jsonEncode(_session));
+    final token = (_session?['token'] ?? '').toString();
+    final sessionForPrefs = <String, dynamic>{...?_session}..remove('token');
+
+    if (token.isEmpty) {
+      await _secureStorage.delete(key: _tokenStorageKey);
+    } else {
+      await _secureStorage.write(key: _tokenStorageKey, value: token);
+    }
+
+    await prefs.setString(_sessionStorageKey, jsonEncode(sessionForPrefs));
+  }
+
+  Future<String> _readToken() async {
+    return (await _secureStorage.read(key: _tokenStorageKey) ?? '').trim();
   }
 
   Map<String, dynamic> _decodeJsonObject(String body) {
@@ -421,5 +493,11 @@ class AuthService {
     final value = (profilePhotoPath ?? '').trim();
     return value.isEmpty ? null : value;
   }
-}
 
+  ApiResponse _unauthorizedResponse() => ApiResponse(
+    statusCode: 401,
+    body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
+  );
+
+  ApiResponse _verificationRequiredResponse() => verificationRequiredResponse();
+}

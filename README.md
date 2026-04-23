@@ -1,16 +1,55 @@
-# mobile
+# Puimey
 
-A new Flutter project.
+Puimey is a cross-stack project with a Flutter mobile app in `lib/` and a Node/Express backend in `backend/`.
 
-## Getting Started
+## Project structure
 
-This project is a starting point for a Flutter application.
+- `lib/` — Flutter frontend/mobile application
+- `backend/` — Express API, services, middleware, and SQL migrations
+- `.claude/` — Claude Code repo rules and settings
+- `.wolf/` — OpenWolf project context, memory, anatomy, and hooks
 
-A few resources to get you started if this is your first Flutter project:
+## Multi-agent workflow
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+This repo uses a **single-branch multi-agent workflow**.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Roles
+- **Orchestrator** — scopes work, assigns ownership, sequences handoffs
+- **Backend agent** — routes, controllers, services, middleware, migrations, API contracts
+- **Frontend agent** — Flutter services, models, routes, screens, widgets
+- **Security agent** — auth, validation, uploads, secrets, authorization, sensitive data exposure
+- **Git/integration agent** — working tree checks, overlap review, staging discipline, commit/PR readiness
+
+### Operating rules
+1. Claim file ownership before editing.
+2. Parallelize only when agents have disjoint file sets.
+3. Backend contract changes happen before Flutter integration when a task spans both layers.
+4. Re-check git status before handoff, commit, or PR work.
+5. Keep each commit to one coherent vertical slice.
+6. Treat `.wolf/` as shared operational context, never as a place for secrets or sensitive payloads.
+
+### Recommended Claude skills
+- Orchestrator: `agent-orchestrator`, `parallel-agents`, `concise-planning`
+- Backend: `backend-architect`, `nodejs-backend-patterns`, `api-design-principles`, `backend-security-coder`
+- Frontend: `frontend-dev-guidelines`, `frontend-mobile-development-component-scaffold`
+- Git/integration: `git-pr-workflows-git-workflow`, `code-review-checklist`, `commit`
+- Security: `security-review`, `api-security-best-practices`, `backend-security-coder`, `mobile-security-coder`
+
+## Verification
+
+- Backend verification should use the existing scripts in `backend/package.json`.
+- Flutter changes should be validated against the real backend contract.
+- UI changes should be tested in-app before completion.
+- Prefer `rtk`-prefixed shell commands whenever supported.
+
+## Getting started
+
+### Flutter app
+- Install Flutter SDK compatible with `pubspec.yaml`
+- Run dependencies for the mobile app
+- Launch the Flutter app from the repo root
+
+### Backend API
+- Install Node.js dependencies in `backend/`
+- Configure environment values from `backend/.env.example`
+- Use the existing migration scripts before starting the API

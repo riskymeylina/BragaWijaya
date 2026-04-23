@@ -26,9 +26,9 @@ class SurveyService {
   }
 
   Future<ApiResponse> getMarketingSurveyRequests({String? status}) async {
-    final token = _getToken();
+    final token = _getToken(requireVerifiedSession: true);
     if (token == null) {
-      return _unauthorizedResponse();
+      return _unauthorizedResponse(requireVerifiedSession: true);
     }
 
     try {
@@ -77,9 +77,9 @@ class SurveyService {
     String? approvedScheduleTime,
     String? rejectionReason,
   }) async {
-    final token = _getToken();
+    final token = _getToken(requireVerifiedSession: true);
     if (token == null) {
-      return _unauthorizedResponse();
+      return _unauthorizedResponse(requireVerifiedSession: true);
     }
 
     try {
@@ -149,8 +149,13 @@ class SurveyService {
     return 'Terjadi kesalahan';
   }
 
-  String? _getToken() {
+  String? _getToken({bool requireVerifiedSession = false}) {
     final session = AuthService().getSession();
+    final state = (session?['sessionState'] ?? '').toString();
+    if (requireVerifiedSession && state != SessionState.verified) {
+      return null;
+    }
+
     final token = (session?['token'] ?? '').toString();
     return token.isEmpty ? null : token;
   }
@@ -165,8 +170,16 @@ class SurveyService {
     body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
   );
 
-  ApiResponse _unauthorizedResponse() => ApiResponse(
-    statusCode: 401,
-    body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
-  );
+  ApiResponse _unauthorizedResponse({bool requireVerifiedSession = false}) {
+    final session = AuthService().getSession();
+    final state = (session?['sessionState'] ?? '').toString();
+    if (requireVerifiedSession && state == SessionState.cachedUnverified) {
+      return AuthService().verificationRequiredResponse();
+    }
+
+    return ApiResponse(
+      statusCode: 401,
+      body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
+    );
+  }
 }

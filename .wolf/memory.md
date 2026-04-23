@@ -35,6 +35,7 @@
 | 00:09 | Edited lib/screens/home/home_page.dart | — | ~0 |
 | 00:09 | Edited lib/screens/home/home_page.dart | — | ~0 |
 | 00:10 | Session end: 27 writes across 13 files (buat-page-detail-properti-mellow-creek.md, 0003_create_properties.sql, schema.sql, propertyService.js, propertyController.js) | 48 reads | ~44903 tok |
+| 00:52 | Completed backend+frontend security audit review; verified auth/token, CORS, upload, and route/session risks | backend/src/*, lib/services/*, lib/screens/* | findings summarized | ~18000 |
 
 ## Session: 2026-04-19 00:27
 
@@ -74,11 +75,13 @@
 | 00:02 | Made gallery thumbnails open a larger preview modal with title and facility details | lib/screens/property/property_detail_page.dart | success | ~0 |
 | 00:20 | Synced property detail gallery end-to-end (migration+seed, backend payload, Flutter model/UI backend-driven) | backend/migrations/0005_create_property_gallery_images.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, lib/models/property_model.dart, lib/screens/property/property_detail_page.dart | success | ~4200 |
 | 10:12 | Added show/hide toggles to every auth password input field | lib/screens/auth/login_screen.dart, lib/screens/auth/register_screen.dart, lib/screens/auth/reset_password_screen.dart | success | ~1200 |
+| 20:10 | Fixed backend CORS to allow Flutter web localhost/127.0.0.1 dev origins across dynamic ports; verified auth preflight returns allow-origin header | backend/src/app.js, backend/.env.example | success | ~900 |
 
 ## Session: 2026-04-21 20:10
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 | 20:48 | Refactored backend migration tooling to share DB config and migration helpers | backend/src/config/db.js, backend/src/utils/migration.js, backend/src/scripts/ensureDatabase.js, backend/src/scripts/migrate.js, backend/src/scripts/migrationStatus.js | success | ~2200 |
+| 20:20 | Fixed missing property image delivery by serving backend/uploads/properties as static files; verified /uploads/properties/Thumnails.jpg returns 200 OK | backend/src/app.js | success | ~700 |
 | 20:52 | Verified backend migration flow with db:ensure, migrate:status, and migrate re-run | backend/package.json, backend/src/scripts/ensureDatabase.js, backend/src/scripts/migrate.js, backend/src/scripts/migrationStatus.js | success | ~900 |
 | 20:52 | Fixed forgot-password verify UI spacing and responsive OTP layout | lib/screens/auth/verify_code_screen.dart, lib/screens/auth/widgets/auth_otp_input.dart | success | ~900 |
 | 20:50 | Refactored shared home section/profile wrappers and simplified home page composition | lib/screens/home/home_page.dart, lib/widgets/home/home_cards.dart, lib/widgets/home/home_menu_widgets.dart | success | ~1800 |
@@ -121,6 +124,8 @@
 | 21:30 | Added survey request backend module with migration, seed, role-protected APIs, and Flutter buyer/marketing screens wired from home menu | backend/migrations/0006_create_survey_requests.sql, backend/src/routes/surveyRoutes.js, backend/src/controllers/surveyController.js, backend/src/services/surveyService.js, backend/src/app.js, backend/schema.sql, lib/main.dart, lib/screens/home/home_page.dart, lib/widgets/home/home_models.dart, lib/widgets/home/home_menu_widgets.dart, lib/models/survey_request_model.dart, lib/services/survey_service.dart, lib/screens/surveys/buyer_survey_requests_page.dart, lib/screens/surveys/marketing_survey_requests_page.dart | success | ~6500 |
 | 21:31 | Fixed MySQL seed migration syntax for survey requests and reran backend migration successfully | backend/migrations/0006_create_survey_requests.sql | success | ~1200 |
 | 21:32 | Ran Flutter analyzer after survey feature wiring | lib/main.dart, lib/screens/home/home_page.dart, lib/widgets/home/home_models.dart, lib/widgets/home/home_menu_widgets.dart, lib/models/survey_request_model.dart, lib/services/survey_service.dart, lib/screens/surveys/buyer_survey_requests_page.dart, lib/screens/surveys/marketing_survey_requests_page.dart | no issues | ~120 |
+| 12:10 | Added single-branch multi-agent workflow guidance and skill mapping for backend + Flutter collaboration | CLAUDE.md, README.md, .claude/rules/openwolf.md, .wolf/cerebrum.md, .wolf/anatomy.md | success | ~2600 |
+| 12:22 | Created project-scoped Claude agents for orchestrator, backend, frontend, security, and git/integration roles | .claude/agents/puimey-orchestrator.md, .claude/agents/puimey-backend-agent.md, .claude/agents/puimey-frontend-agent.md, .claude/agents/puimey-security-agent.md, .claude/agents/puimey-git-integration-agent.md | success | ~3200 |
 |------|--------|---------|---------|--------|
 | 20:26 | Created lib/widgets/home/home_models.dart | — | ~251 |
 | 20:26 | Created lib/widgets/home/home_category_item.dart | — | ~808 |
@@ -243,6 +248,7 @@
 |------|--------|---------|---------|--------|
 
 ## Session: 2026-04-21 21:15
+| 12:00 | Updated hero banner image fit to fill the full welcome card instead of only the right side | lib/screens/home/home_page.dart | success | ~220 |
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
@@ -344,3 +350,98 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+## Session: 2026-04-23 23:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-23 23:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-23 23:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:14 | Created C:/Users/charl/.claude/plans/untuk-membuat-multiple-agent-agile-nova.md | — | ~1980 |
+| 00:22 | Edited CLAUDE.md | expanded (+34 lines) | ~650 |
+| 00:22 | Edited README.md | expanded (+39 lines) | ~662 |
+| 00:24 | Edited .claude/rules/openwolf.md | 11→16 lines | ~467 |
+| 00:29 | Session end: 4 writes across 4 files (untuk-membuat-multiple-agent-agile-nova.md, CLAUDE.md, README.md, openwolf.md) | 29 reads | ~38061 tok |
+| 00:38 | Created .claude/agents/puimey-orchestrator.md | — | ~362 |
+| 00:38 | Created .claude/agents/puimey-backend-agent.md | — | ~376 |
+| 00:38 | Created .claude/agents/puimey-frontend-agent.md | — | ~340 |
+| 00:38 | Created .claude/agents/puimey-security-agent.md | — | ~315 |
+| 00:38 | Created .claude/agents/puimey-git-integration-agent.md | — | ~290 |
+| 00:41 | Session end: 9 writes across 9 files (untuk-membuat-multiple-agent-agile-nova.md, CLAUDE.md, README.md, openwolf.md, puimey-orchestrator.md) | 37 reads | ~41713 tok |
+
+## Session: 2026-04-23 00:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-23 00:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-23 00:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 01:11 | Created C:/Users/charl/.claude/plans/curious-twirling-lynx.md | — | ~1998 |
+| 01:23 | Created backend/src/config/security.js | — | ~144 |
+| 01:23 | Created backend/src/middleware/rateLimitMiddleware.js | — | ~389 |
+| 01:24 | Edited backend/src/utils/token.js | modified generateToken() | ~89 |
+| 01:24 | Edited backend/src/middleware/authMiddleware.js | modified requireAuth() | ~38 |
+| 01:24 | Edited backend/src/middleware/authMiddleware.js | 2→2 lines | ~16 |
+| 01:24 | Edited backend/package.json | 3→4 lines | ~25 |
+| 01:25 | Edited backend/src/app.js | added 2 condition(s) | ~308 |
+| 01:25 | Edited backend/src/middleware/uploadMiddleware.js | modified ensureUploadDirectory() | ~336 |
+| 01:25 | Edited backend/src/routes/authRoutes.js | expanded (+7 lines) | ~345 |
+| 01:26 | Edited pubspec.yaml | 4→5 lines | ~29 |
+| 01:26 | Created lib/services/app_config.dart | — | ~131 |
+| 01:29 | Created lib/services/auth_service.dart | — | ~3919 |
+| 01:31 | Edited lib/services/property_preferences_service.dart | added 1 condition(s) | ~75 |
+| 01:31 | Edited lib/services/property_preferences_service.dart | added nullish coalescing | ~98 |
+| 01:31 | Edited lib/services/survey_service.dart | added 1 condition(s) | ~98 |
+| 01:31 | Edited lib/services/survey_service.dart | added nullish coalescing | ~122 |
+| 01:31 | Edited lib/screens/auth/login_screen.dart | — | ~0 |
+| 01:31 | Edited lib/screens/auth/login_screen.dart | removed 32 lines | ~45 |
+| 01:31 | Edited lib/screens/auth/login_screen.dart | reduced (-24 lines) | ~68 |
+| 01:33 | Edited lib/services/survey_service.dart | modified if() | ~62 |
+| 01:33 | Edited lib/services/survey_service.dart | modified if() | ~98 |
+| 01:33 | Edited lib/main.dart | added nullish coalescing | ~836 |
+| 01:33 | Edited lib/main.dart | added 1 condition(s) | ~447 |
+| 01:35 | Edited lib/screens/home/home_page.dart | 5→6 lines | ~47 |
+| 01:35 | Edited lib/screens/home/home_page.dart | modified setState() | ~92 |
+| 01:35 | Edited lib/screens/home/home_page.dart | 2→2 lines | ~23 |
+| 01:35 | Edited lib/screens/home/home_page.dart | added 1 condition(s) | ~211 |
+| 01:35 | Edited lib/screens/home/home_page.dart | added 1 condition(s) | ~204 |
+| 02:57 | Edited lib/services/app_config.dart | added 1 condition(s) | ~214 |
+| 02:57 | Session end: 30 writes across 17 files (curious-twirling-lynx.md, security.js, rateLimitMiddleware.js, token.js, authMiddleware.js) | 43 reads | ~81645 tok |
+| 03:04 | Edited backend/src/app.js | added error handling | ~274 |
+| 03:04 | Session end: 31 writes across 17 files (curious-twirling-lynx.md, security.js, rateLimitMiddleware.js, token.js, authMiddleware.js) | 44 reads | ~82071 tok |
+
+## Session: 2026-04-23 03:06
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-23 03:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 03:09 | Edited backend/src/app.js | added 1 condition(s) | ~282 |
+| 03:12 | Session end: 1 writes across 1 files (app.js) | 4 reads | ~1023 tok |
+| 03:20 | Edited backend/src/app.js | modified setHeaders() | ~152 |
+| 03:22 | Session end: 2 writes across 1 files (app.js) | 7 reads | ~2865 tok |
+
+## Session: 2026-04-23 03:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 03:41 | Edited lib/screens/home/home_page.dart | 16→16 lines | ~141 |
+| 03:43 | Session end: 1 writes across 1 files (home_page.dart) | 2 reads | ~17942 tok |

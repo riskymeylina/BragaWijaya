@@ -3,6 +3,11 @@ const path = require('path');
 const multer = require('multer');
 
 const uploadDirectory = path.join(__dirname, '..', '..', 'uploads', 'profile-photos');
+const allowedMimeTypes = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+};
 
 function ensureUploadDirectory() {
   fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -14,15 +19,17 @@ const storage = multer.diskStorage({
     cb(null, uploadDirectory);
   },
   filename: (req, file, cb) => {
-    const extension = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+    const extension = allowedMimeTypes[file.mimetype] || '.jpg';
     cb(null, `user-${req.user.sub}-${Date.now()}${extension}`);
   },
 });
 
 function fileFilter(req, file, cb) {
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-  if (!allowedTypes.includes(file.mimetype)) {
-    cb(new Error('File harus berupa gambar JPG, PNG, atau WEBP'));
+  const expectedExtension = allowedMimeTypes[file.mimetype];
+  const actualExtension = path.extname(file.originalname || '').toLowerCase();
+
+  if (!expectedExtension || actualExtension !== expectedExtension) {
+    cb(new Error('File harus berupa gambar JPG, PNG, atau WEBP yang valid'));
     return;
   }
 

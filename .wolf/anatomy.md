@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-21T16:36:00.533Z
-> Files: 587 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-23T20:41:42.744Z
+> Files: 600 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -9,9 +9,9 @@
 - `.gitignore` — Git ignore rules (~200 tok)
 - `.metadata` — This file tracks properties of this Flutter project. (~467 tok)
 - `analysis_options.yaml` — This file configures the analyzer, which statically analyzes Dart code to (~414 tok)
-- `CLAUDE.md` — OpenWolf (~57 tok)
-- `pubspec.yaml` — Dart/Flutter package manifest (~374 tok)
-- `README.md` — Project documentation (~142 tok)
+- `CLAUDE.md` — Repo-level Claude/OpenWolf guidance plus single-branch multi-agent workflow and skill mapping. (~1200 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~383 tok)
+- `README.md` — Project overview and multi-agent operating guide for backend + Flutter collaboration. (~1200 tok)
 
 ## ./backend/migrations/
 
@@ -55,9 +55,17 @@
 - `settings.json` (~441 tok)
 - `settings.local.json` (~270 tok)
 
+## .claude/agents/
+
+- `puimey-backend-agent.md` (~353 tok)
+- `puimey-frontend-agent.md` (~319 tok)
+- `puimey-git-integration-agent.md` (~272 tok)
+- `puimey-orchestrator.md` (~340 tok)
+- `puimey-security-agent.md` (~295 tok)
+
 ## .claude/rules/
 
-- `openwolf.md` (~313 tok)
+- `openwolf.md` (~459 tok)
 
 ## .claude/worktrees/agent-a1fd7251/
 
@@ -1214,14 +1222,17 @@
 
 - `buat-halaman-untuk-tombol-typed-fog.md` — Context (~3099 tok)
 - `buat-ketika-ini-di-synthetic-whistle.md` — Rencana Implementasi Jadwal Survei (~2068 tok)
+- `curious-twirling-lynx.md` — Context (~1873 tok)
 - `do-multiple-commit-based-memoized-quill.md` — Context (~1407 tok)
 - `fix-this-lib-screens-home-home-page-dart-memoized-lollipop.md` — Context (~2397 tok)
 - `pada-bagian-backend-folder-transient-puzzle.md` — Context (~1547 tok)
 - `pada-bagian-frontend-folder-hazy-boot.md` — Context (~1778 tok)
 - `pada-bagian-frontend-folder-peaceful-hejlsberg.md` — Context (~1137 tok)
+- `untuk-membuat-multiple-agent-agile-nova.md` — Context (~1856 tok)
 
 ## backend/
 
+- `package.json` — Node.js package manifest (~199 tok)
 - `schema.sql` — Database schema (~1583 tok)
 
 ## backend/migrations/
@@ -1231,11 +1242,12 @@
 
 ## backend/src/
 
-- `app.js` — API routes: GET (1 endpoints) (~228 tok)
+- `app.js` — API routes: GET (1 endpoints) (~707 tok)
 
 ## backend/src/config/
 
 - `db.js` — mysql: getDatabaseName, getDbConfig (~221 tok)
+- `security.js` — getRequiredEnv: getJwtSecret, getAllowedCorsOrigins (~144 tok)
 
 ## backend/src/controllers/
 
@@ -1245,11 +1257,13 @@
 
 ## backend/src/middleware/
 
-- `authMiddleware.js` — jwt: requireAuth, requireRole, roleGuard (~295 tok)
+- `authMiddleware.js` — jwt: requireAuth, requireRole, roleGuard (~304 tok)
+- `rateLimitMiddleware.js` — rateLimit: createAuthRateLimiter (~389 tok)
+- `uploadMiddleware.js` — fs: ensureUploadDirectory, fileFilter (~349 tok)
 
 ## backend/src/routes/
 
-- `authRoutes.js` — API routes: POST, GET, PATCH (9 endpoints) (~264 tok)
+- `authRoutes.js` — API routes: POST, GET, PATCH (9 endpoints) (~352 tok)
 - `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~187 tok)
 
 ## backend/src/scripts/
@@ -1267,10 +1281,11 @@
 ## backend/src/utils/
 
 - `migration.js` — fs: createMigrationConnection, getMigrationsDir, listMigrationFiles + 5 more (~502 tok)
+- `token.js` — crypto: generateToken, generateResetCode, generateResetSessionToken, hashResetValue (~229 tok)
 
 ## lib/
 
-- `main.dart` — Stateless widget: MyApp (~760 tok)
+- `main.dart` — Stateless widget: _VerificationRequiredScreen (~1484 tok)
 
 ## lib/models/
 
@@ -1281,7 +1296,7 @@
 ## lib/screens/auth/
 
 - `forgot_password_screen.dart` — Stateful widget: ForgotPasswordScreen (~824 tok)
-- `login_screen.dart` — Stateful widget: LoginScreen (~1665 tok)
+- `login_screen.dart` — Stateful widget: LoginScreen (~1227 tok)
 - `register_screen.dart` — Stateful widget: RegisterScreen (~1373 tok)
 - `reset_password_screen.dart` — Stateful widget: ResetPasswordScreen (~1356 tok)
 - `verify_code_screen.dart` — Stateful widget: VerifyCodeScreen (~1604 tok)
@@ -1302,7 +1317,7 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~15332 tok)
+- `home_page.dart` — Stateful widget: HomePage (~15689 tok)
 
 ## lib/screens/property/
 
@@ -1316,10 +1331,11 @@
 
 ## lib/services/
 
-- `auth_service.dart` — Class: UserRoles (~3189 tok)
-- `property_preferences_service.dart` — Class: PropertyPreferencesService (~695 tok)
+- `app_config.dart` — Class: AppConfig (~214 tok)
+- `auth_service.dart` — Class: UserRoles (~3919 tok)
+- `property_preferences_service.dart` — Class: PropertyPreferencesService (~782 tok)
 - `property_service.dart` — Class: PropertyService (~760 tok)
-- `survey_service.dart` — Class: SurveyService (~1266 tok)
+- `survey_service.dart` — Class: SurveyService (~1430 tok)
 
 ## lib/widgets/home/
 

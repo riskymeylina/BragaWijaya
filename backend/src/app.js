@@ -6,16 +6,88 @@ const authRoutes = require('./routes/authRoutes');
 const propertyRoutes = require('./routes/propertyRoutes');
 const surveyRoutes = require('./routes/surveyRoutes');
 const errorHandler = require('./middleware/errorHandler');
+const { getAllowedCorsOrigins } = require('./config/security');
 
 const app = express();
+const allowedOrigins = getAllowedCorsOrigins();
+const allowAllOrigins = allowedOrigins.includes('*');
+const localHosts = new Set(['localhost', '127.0.0.1']);
+
+function isLocalLoopbackOrigin(origin) {
+  try {
+    const parsed = new URL(origin);
+    return ['http:', 'https:'].includes(parsed.protocol) && localHosts.has(parsed.hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
+function isAllowedOrigin(origin) {
+  if (allowAllOrigins) {
+    return true;
+  }
+
+  if (allowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  if (isLocalLoopbackOrigin(origin)) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(origin);
+    const alternateHost = parsed.hostname === 'localhost' ? '127.0.0.1' : parsed.hostname === '127.0.0.1' ? 'localhost' : null;
+
+    if (!alternateHost) {
+      return false;
+    }
+
+    parsed.hostname = alternateHost;
+    return allowedOrigins.includes(parsed.toString().replace(/\/$/, ''));
+  } catch (_) {
+    return false;
+  }
+}
 
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || '*',
+    origin(origin, callback) {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error('Origin tidak diizinkan oleh konfigurasi CORS'));
+    },
   }),
 );
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use(
+  '/uploads/profile-photos',
+  express.static(path.join(__dirname, '..', 'uploads', 'profile-photos'), {
+    index: false,
+    redirect: false,
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  }),
+);
+app.use(
+  '/uploads/properties',
+  express.static(path.join(__dirname, '..', 'uploads', 'properties'), {
+    index: false,
+    redirect: false,
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  }),
+);
 
 app.get('/api/health', (req, res) => {
   res.json({ message: 'Backend berjalan' });

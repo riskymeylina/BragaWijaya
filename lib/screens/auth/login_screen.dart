@@ -9,7 +9,6 @@ import 'widgets/auth_footer_link.dart';
 import 'widgets/auth_page_scaffold.dart';
 import 'widgets/auth_primary_button.dart';
 import 'widgets/auth_text_field.dart';
-import 'widgets/login_social_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -75,36 +74,12 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _socialLogin(String provider) async {
-    setState(() => _isLoading = true);
-    try {
-      final socialEmail = provider == 'Google'
-          ? 'google.user@properti.com'
-          : 'facebook.user@properti.com';
-      final socialName = provider == 'Google' ? 'Pengguna Google' : 'Pengguna Facebook';
-
-      await _authService.saveSession(
-        {
-          'token': 'social-token-${provider.toLowerCase()}',
-          'user': {
-            'name': socialName,
-            'email': socialEmail,
-            'role': UserRoles.buyer,
-          },
-        },
-        socialName,
-        socialEmail,
-      );
-
-      if (!mounted) return;
-      showAuthSnackBar(context, 'Berhasil masuk dengan $provider');
-      Navigator.pushReplacementNamed(context, '/home');
-    } catch (_) {
-      if (!mounted) return;
-      showAuthSnackBar(context, 'Login dengan $provider gagal', isError: true);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+  void _showSocialLoginUnavailable() {
+    showAuthSnackBar(
+      context,
+      'Login Google dan Facebook belum tersedia saat ini.',
+      isError: true,
+    );
   }
 
   @override
@@ -162,34 +137,10 @@ class _LoginScreenState extends State<LoginScreen> {
             isLoading: _isLoading,
           ),
           const SizedBox(height: 30),
-          Row(
-            children: [
-              Expanded(child: Divider(color: Colors.grey[300], thickness: 1)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'Atau lanjut dengan',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                ),
-              ),
-              Expanded(child: Divider(color: Colors.grey[300], thickness: 1)),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              LoginSocialButton(
-                icon: Icons.g_mobiledata,
-                label: 'Google',
-                onTap: () => _socialLogin('Google'),
-              ),
-              const SizedBox(width: 12),
-              LoginSocialButton(
-                icon: Icons.facebook,
-                label: 'Facebook',
-                onTap: () => _socialLogin('Facebook'),
-              ),
-            ],
+          OutlinedButton.icon(
+            onPressed: _showSocialLoginUnavailable,
+            icon: const Icon(Icons.info_outline),
+            label: const Text('Login Google/Facebook belum tersedia'),
           ),
           SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
         ],

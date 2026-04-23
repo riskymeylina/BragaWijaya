@@ -73,6 +73,10 @@ class PropertyPreferencesService {
 
   String? _getToken() {
     final session = AuthService().getSession();
+    if ((session?['sessionState'] ?? '').toString() != SessionState.verified) {
+      return null;
+    }
+
     final token = (session?['token'] ?? '').toString();
     return token.isEmpty ? null : token;
   }
@@ -87,8 +91,15 @@ class PropertyPreferencesService {
     body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
   );
 
-  ApiResponse _unauthorizedResponse() => ApiResponse(
-    statusCode: 401,
-    body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
-  );
+  ApiResponse _unauthorizedResponse() {
+    final session = AuthService().getSession();
+    if ((session?['sessionState'] ?? '').toString() == SessionState.cachedUnverified) {
+      return AuthService().verificationRequiredResponse();
+    }
+
+    return ApiResponse(
+      statusCode: 401,
+      body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
+    );
+  }
 }

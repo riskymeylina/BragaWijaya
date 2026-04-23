@@ -43,6 +43,7 @@ class _HomePageState extends State<HomePage> {
   String? _profilePhotoPath;
   Uint8List? _profilePhotoBytes;
   bool _isUploadingProfilePhoto = false;
+  bool _isSessionVerified = false;
   bool _isLoadingProperties = true;
   String? _propertyErrorMessage;
   List<PropertyModel> _featuredProperties = const [];
@@ -486,6 +487,7 @@ class _HomePageState extends State<HomePage> {
       _userName = (session['name'] ?? 'Pengguna').toString();
       _userRole = UserRoles.normalize(session['role']?.toString());
       _profilePhotoPath = session['profilePhotoPath']?.toString();
+      _isSessionVerified = (session['sessionState'] ?? '').toString() == SessionState.verified;
     });
   }
 
@@ -564,7 +566,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  bool get _canChangeProfilePhoto => !_isUploadingProfilePhoto;
+  bool get _canChangeProfilePhoto => !_isUploadingProfilePhoto && _isSessionVerified;
 
   bool get _isMarketing => _userRole == UserRoles.marketing;
   bool get _isAdmin => _userRole == UserRoles.admin;
@@ -898,7 +900,27 @@ class _HomePageState extends State<HomePage> {
             stops: [0.0, 0.4, 1.0],
           ),
         ),
-        child: SafeArea(child: _buildCurrentTabBody()),
+        child: SafeArea(
+          child: Column(
+            children: [
+              if (!_isSessionVerified)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  color: const Color(0xFFFFE7C2),
+                  child: const Text(
+                    'Anda sedang memakai sesi cache. Sambungkan ke server untuk membuka fitur sensitif.',
+                    style: TextStyle(
+                      color: Color(0xFF7A4B16),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              Expanded(child: _buildCurrentTabBody()),
+            ],
+          ),
+        ),
       ),
       bottomNavigationBar: BottomNavSection(
         currentIndex: _selectedNavIndex,
@@ -1400,8 +1422,8 @@ class _HomePageState extends State<HomePage> {
           color: const Color(0xFF8D4E18),
           image: const DecorationImage(
             image: AssetImage('assets/images/home.jpg'),
-            fit: BoxFit.contain,
-            alignment: Alignment.centerRight,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
           ),
           boxShadow: const [
             BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 8)),
@@ -1512,6 +1534,15 @@ class _HomePageState extends State<HomePage> {
             email: email,
             roleLabel: UserRoles.label(_userRole),
           ),
+          if (!_isSessionVerified) ...[
+            const SizedBox(height: 12),
+            const ListTile(
+              tileColor: Color(0xFFFFF1D8),
+              leading: Icon(Icons.cloud_off, color: Color(0xFF8F4E1E)),
+              title: Text('Mode offline aktif'),
+              subtitle: Text('Ubah foto profil dan fitur sensitif lainnya akan tersedia kembali setelah sesi terverifikasi.'),
+            ),
+          ],
           const SizedBox(height: 14),
           ...roleSections.map(
             (section) => Padding(
