@@ -40,6 +40,7 @@
 
 ## ./lib/screens/home/
 
+- `home_page.dart` — Home page with role tabs, Jelajah property discovery tab, and redesigned Lokasi tab branch history list layout. (~19000 tok)
 - `promo_properti_page.dart` — Hero-led promo showcase page with responsive anti-clipping hero spacing, property summary, facility tiles, repositioned detail CTA, and promo grid cards. (~4300 tok)
 
 ## ./lib/services/

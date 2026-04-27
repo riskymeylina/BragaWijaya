@@ -1661,46 +1661,532 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildExploreTab() {
+    final featured = _featuredProperties;
+    final exploreItems = _properties.isNotEmpty ? _properties : _featuredProperties;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const HomeSectionCard(
-            backgroundColor: Color(0xFFFFF0DA),
-            borderRadius: BorderRadius.all(Radius.circular(18)),
-            borderSide: BorderSide(color: Color(0xFFD8B88A)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Jelajah Cabang Perusahaan',
-                  style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Color(0xFF3A2B1F)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Let\'s Explore',
+                      style: TextStyle(
+                        color: Color(0xFF2F2318),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        height: 1.05,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Temukan properti yang paling cocok untuk kebutuhan Anda.',
+                      style: TextStyle(
+                        color: Color(0xFF6F5A47),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 6),
-                Text(
-                  'Scroll atas-bawah untuk daftar cabang.\nSetiap cabang punya tombol arah ke maps.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF6D5540), height: 1.35),
+              ),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x12000000), blurRadius: 8, offset: Offset(0, 4)),
+                  ],
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Pencarian Jelajah akan dibuat berikutnya.')),
+                    );
+                  },
+                  icon: const Icon(Icons.search_rounded, size: 20, color: Color(0xFF2F2318)),
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 88,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final item = _categories[index];
+                final selected = _activeCategoryIndex == index;
+                return _ExploreCategoryChip(
+                  icon: item.icon,
+                  label: item.label,
+                  selected: selected,
+                  accent: item.accent,
+                  onTap: () => setState(() => _activeCategoryIndex = index),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 14),
+          _ExploreSectionHeader(
+            title: 'Properti Unggulan',
+            actionLabel: 'See all',
+            onActionTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Lihat semua properti akan dibuat berikutnya.')),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          if (featured.isEmpty)
+            HomePropertyStateCard(
+              message: 'Belum ada properti unggulan dari backend.',
+              buttonLabel: 'Muat Ulang',
+              onPressed: _loadProperties,
+            )
+          else
+            SizedBox(
+              height: 288,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: featured.length > 3 ? 3 : featured.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final property = featured[index];
+                  return _ExploreFeaturedPropertyCard(
+                    property: property,
+                    propertyService: _propertyService,
+                    onTap: () => _openPropertyDetail(property),
+                  );
+                },
+              ),
+            ),
+          const SizedBox(height: 16),
+          _ExploreSectionHeader(
+            title: 'Harga Terjangkau',
+            actionLabel: 'Lihat',
+            onActionTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Filter harga akan dibuat berikutnya.')),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          if (_isLoadingProperties)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_propertyErrorMessage != null)
+            HomePropertyStateCard(
+              message: _propertyErrorMessage!,
+              buttonLabel: 'Coba Lagi',
+              onPressed: _loadProperties,
+            )
+          else if (exploreItems.isEmpty)
+            HomePropertyStateCard(
+              message: 'Belum ada properti untuk ditampilkan.',
+              buttonLabel: 'Muat Ulang',
+              onPressed: _loadProperties,
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: exploreItems.length > 4 ? 4 : exploreItems.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final property = exploreItems[index];
+                return _ExploreCompactPropertyCard(
+                  property: property,
+                  propertyService: _propertyService,
+                  onTap: () => _openPropertyDetail(property),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExploreSectionHeader extends StatelessWidget {
+  const _ExploreSectionHeader({
+    required this.title,
+    required this.actionLabel,
+    required this.onActionTap,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onActionTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: Color(0xFF2F2318),
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: onActionTap,
+          style: TextButton.styleFrom(foregroundColor: const Color(0xFFCB7D2A)),
+          child: Text(
+            actionLabel,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ExploreCategoryChip extends StatelessWidget {
+  const _ExploreCategoryChip({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        width: 76,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? accent : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: selected ? Colors.transparent : const Color(0xFFE3C9A7)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x10000000), blurRadius: 10, offset: Offset(0, 4)),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              color: selected ? Colors.white : accent,
+              size: 22,
+            ),
+            const SizedBox(height: 7),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? Colors.white : const Color(0xFF4B3828),
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExploreFeaturedPropertyCard extends StatelessWidget {
+  const _ExploreFeaturedPropertyCard({
+    required this.property,
+    required this.propertyService,
+    required this.onTap,
+  });
+
+  final PropertyModel property;
+  final PropertyService propertyService;
+  final VoidCallback onTap;
+
+  String get _imageUrl {
+    if (property.gallery.isNotEmpty && property.gallery.first.imageUrl.isNotEmpty) {
+      return property.gallery.first.imageUrl;
+    }
+    return property.thumbnailUrl;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 250,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: const [
+              BoxShadow(color: Color(0x22000000), blurRadius: 16, offset: Offset(0, 8)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(
+                  _imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF0E0CF)),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.04),
+                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.76),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.90),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      property.category,
+                      style: const TextStyle(
+                        color: Color(0xFF8E4E16),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.30),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star_rounded, color: Color(0xFFF8C15A), size: 14),
+                        const SizedBox(width: 3),
+                        Text(
+                          property.isFeatured ? 'Featured' : 'New',
+                          style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 14,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        property.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          height: 1.05,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.place_rounded, size: 14, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              property.location,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Text(
+                            propertyService.formatPrice(property.price),
+                            style: const TextStyle(
+                              color: Color(0xFFF7E0BC),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const Spacer(),
+                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _branches.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final branch = _branches[index];
-              return HomeOfficeBranchCard(
-                branch: branch,
-                onOpenMap: () => _openBranchMap(branch),
-                expanded: true,
-              );
-            },
+        ),
+      ),
+    );
+  }
+}
+
+class _ExploreCompactPropertyCard extends StatelessWidget {
+  const _ExploreCompactPropertyCard({
+    required this.property,
+    required this.propertyService,
+    required this.onTap,
+  });
+
+  final PropertyModel property;
+  final PropertyService propertyService;
+  final VoidCallback onTap;
+
+  String get _imageUrl {
+    if (property.gallery.isNotEmpty && property.gallery.first.imageUrl.isNotEmpty) {
+      return property.gallery.first.imageUrl;
+    }
+    return property.thumbnailUrl;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE6D4BC)),
+            boxShadow: const [
+              BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
+            ],
           ),
-        ],
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: 74,
+                  height: 74,
+                  child: Image.network(
+                    _imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: const Color(0xFFF0E0CF),
+                      child: const Icon(Icons.image_not_supported_rounded, color: Color(0xFF8E4E16)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      property.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF2F2318),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      property.location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF786351),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          propertyService.formatPrice(property.price),
+                          style: const TextStyle(
+                            color: Color(0xFFCB7D2A),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          property.promoBadge?.isNotEmpty == true ? property.promoBadge! : property.category,
+                          style: const TextStyle(
+                            color: Color(0xFF8E4E16),
+                            fontSize: 11.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFFB28B62), size: 24),
+            ],
+          ),
+        ),
       ),
     );
   }

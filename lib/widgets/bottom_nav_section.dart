@@ -20,7 +20,7 @@ class BottomNavSection extends StatelessWidget {
 
   static const List<String> _labels = [
     'Beranda',
-    'Lokasi',
+    'Jelajah',
     'Simpan',
     'Konsultasi',
     'Profil',

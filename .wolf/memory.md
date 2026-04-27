@@ -346,6 +346,8 @@
 | 00:00 | Reworked promo properti page into a hero-first layout with facility tiles, overview card, and promo gallery while leaving other screens unchanged | lib/screens/home/promo_properti_page.dart | success | ~2600 |
 | 00:08 | Removed hero price/staycation chips and moved the detail button to the lower content block on promo page | lib/screens/home/promo_properti_page.dart | success | ~480 |
 | 00:16 | Fixed clipped promo hero content by reducing panel overlap and making hero height/padding responsive | lib/screens/home/promo_properti_page.dart | success | ~280 |
+| 00:26 | Redesigned Lokasi tab cabang kantor into a compact history-style card list with map action button; changes isolated to location tab UI only | lib/screens/home/home_page.dart | success | ~980 |
+| 00:42 | Reworked Jelajah tab into a property discovery page with header, category chips, featured cards, and compact property list; other tabs left untouched | lib/screens/home/home_page.dart | success | ~1800 |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | _buildTextField() → _buildLocationAutocomplete() | ~31 |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | added 2 condition(s) | ~910 |
 | 23:33 | Session end: 24 writes across 11 files (buat-halaman-untuk-tombol-typed-fog.md, 0007_create_user_property_preferences.sql, authService.js, authController.js, authRoutes.js) | 67 reads | ~167013 tok |
