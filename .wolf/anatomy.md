@@ -38,6 +38,10 @@
 - `buyer_survey_requests_page.dart` — Buyer survey request list page with backend-driven status cards and refresh/error states. (~3600 tok)
 - `marketing_survey_requests_page.dart` — Marketing survey processing list with backend filters and approve/reject dialogs. (~6200 tok)
 
+## ./lib/screens/home/
+
+- `promo_properti_page.dart` — Hero-led promo showcase page with responsive anti-clipping hero spacing, property summary, facility tiles, repositioned detail CTA, and promo grid cards. (~4300 tok)
+
 ## ./lib/services/
 
 - `survey_service.dart` — Survey API client for buyer/marketing list, create, and approve/reject actions. (~2200 tok)

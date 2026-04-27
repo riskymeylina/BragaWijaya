@@ -338,6 +338,14 @@
 | 23:29 | Ran Flutter analyzer after preferred location validation update | lib/screens/property/property_preferences_page.dart, backend/src/controllers/authController.js | no issues | ~120 |
 | 23:29 | Session end: 21 writes across 11 files (buat-halaman-untuk-tombol-typed-fog.md, 0007_create_user_property_preferences.sql, authService.js, authController.js, authRoutes.js) | 67 reads | ~164955 tok |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | expanded (+38 lines) | ~219 |
+
+## Session: 2026-04-27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Reworked promo properti page into a hero-first layout with facility tiles, overview card, and promo gallery while leaving other screens unchanged | lib/screens/home/promo_properti_page.dart | success | ~2600 |
+| 00:08 | Removed hero price/staycation chips and moved the detail button to the lower content block on promo page | lib/screens/home/promo_properti_page.dart | success | ~480 |
+| 00:16 | Fixed clipped promo hero content by reducing panel overlap and making hero height/padding responsive | lib/screens/home/promo_properti_page.dart | success | ~280 |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | _buildTextField() → _buildLocationAutocomplete() | ~31 |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | added 2 condition(s) | ~910 |
 | 23:33 | Session end: 24 writes across 11 files (buat-halaman-untuk-tombol-typed-fog.md, 0007_create_user_property_preferences.sql, authService.js, authController.js, authRoutes.js) | 67 reads | ~167013 tok |

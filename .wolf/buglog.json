@@ -406,6 +406,62 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-04-23T20:20:49.000Z"
+    },
+    {
+      "id": "bug-026",
+      "timestamp": "2026-04-27T00:00:00.000Z",
+      "error_message": "Promo page layout did not match the reference image",
+      "file": "lib/screens/home/promo_properti_page.dart",
+      "root_cause": "The promo screen still used a plain list card layout instead of a hero-first promo presentation.",
+      "fix": "Reworked the promo page into a hero image header, floating summary panel, facility tiles, overview cards, and a promo gallery while leaving other screens unchanged.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "promo"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T00:00:00.000Z"
+    },
+    {
+      "id": "bug-027",
+      "timestamp": "2026-04-27T00:08:00.000Z",
+      "error_message": "Promo hero still showed price and staycation buttons; detail button position was not as requested",
+      "file": "lib/screens/home/promo_properti_page.dart",
+      "root_cause": "The hero section kept price and promo badge chips and placed detail CTA on top of the hero instead of the lower content block.",
+      "fix": "Removed hero chip row and moved the detail CTA into the lower promo summary block with right alignment.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "promo"
+      ],
+      "related_bugs": [
+        "bug-026"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T00:08:00.000Z"
+    },
+    {
+      "id": "bug-028",
+      "timestamp": "2026-04-27T00:16:00.000Z",
+      "error_message": "Promo hero text looked clipped/overlapped by the white content panel on smaller viewport",
+      "file": "lib/screens/home/promo_properti_page.dart",
+      "root_cause": "Fixed hero height and large negative overlap offset left insufficient vertical room for bottom hero text before panel overlay.",
+      "fix": "Made hero height responsive to viewport, reduced panel overlap offset, and increased hero bottom padding to preserve text visibility.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "responsive"
+      ],
+      "related_bugs": [
+        "bug-026",
+        "bug-027"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T00:16:00.000Z"
     }
   ]
 }
