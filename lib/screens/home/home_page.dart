@@ -888,18 +888,7 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: const Color(0xFFFFF6EC),
       drawer: _buildSideMenuDrawer(),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFF8EF),
-              Color(0xFFFFEED4),
-              Color(0xFFFFF6EA),
-            ],
-            stops: [0.0, 0.4, 1.0],
-          ),
-        ),
+        color: Colors.transparent,
         child: SafeArea(
           child: Column(
             children: [

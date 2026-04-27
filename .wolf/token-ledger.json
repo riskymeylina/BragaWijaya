@@ -2,14 +2,14 @@
   "version": 1,
   "created_at": "2026-04-19T16:39:32.210Z",
   "lifetime": {
-    "total_tokens_estimated": 1628829,
-    "total_reads": 816,
-    "total_writes": 392,
-    "total_sessions": 33,
-    "anatomy_hits": 290,
-    "anatomy_misses": 200,
-    "repeated_reads_blocked": 320,
-    "estimated_savings_vs_bare_cli": 1619301
+    "total_tokens_estimated": 1702269,
+    "total_reads": 833,
+    "total_writes": 421,
+    "total_sessions": 41,
+    "anatomy_hits": 303,
+    "anatomy_misses": 203,
+    "repeated_reads_blocked": 331,
+    "estimated_savings_vs_bare_cli": 1652939
   },
   "sessions": [
     {
@@ -7388,6 +7388,489 @@
         "writes_count": 1,
         "repeated_reads_blocked": 4,
         "anatomy_lookups": 2
+      }
+    },
+    {
+      "id": "session-2026-04-27-2057",
+      "started": "2026-04-27T13:57:55.610Z",
+      "ended": "2026-04-27T14:03:53.902Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/.wolf/anatomy.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 582,
+          "action": "create"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 0,
+        "output_tokens_estimated": 582,
+        "reads_count": 2,
+        "writes_count": 1,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:15:54.154Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 544,
+        "output_tokens_estimated": 0,
+        "reads_count": 1,
+        "writes_count": 0,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:18:57.865Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 50,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 544,
+        "output_tokens_estimated": 60,
+        "reads_count": 1,
+        "writes_count": 2,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:31:39.793Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 50,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 544,
+        "output_tokens_estimated": 60,
+        "reads_count": 1,
+        "writes_count": 2,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:33:00.297Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 50,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 544,
+        "output_tokens_estimated": 60,
+        "reads_count": 1,
+        "writes_count": 2,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:37:50.400Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 50,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 544,
+        "output_tokens_estimated": 60,
+        "reads_count": 1,
+        "writes_count": 2,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:38:29.159Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 50,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 544,
+        "output_tokens_estimated": 70,
+        "reads_count": 2,
+        "writes_count": 3,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2114",
+      "started": "2026-04-27T14:14:49.668Z",
+      "ended": "2026-04-27T14:39:07.041Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 544,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 20364,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 50,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 9,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 20908,
+        "output_tokens_estimated": 79,
+        "reads_count": 2,
+        "writes_count": 4,
+        "repeated_reads_blocked": 2,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2144",
+      "started": "2026-04-27T14:44:14.664Z",
+      "ended": "2026-04-27T14:44:51.289Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 20363,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 20363,
+        "output_tokens_estimated": 10,
+        "reads_count": 1,
+        "writes_count": 1,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2144",
+      "started": "2026-04-27T14:44:14.664Z",
+      "ended": "2026-04-27T14:48:42.195Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 20363,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 10,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/screens/home/home_page.dart",
+          "tokens_estimated": 12,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 20363,
+        "output_tokens_estimated": 22,
+        "reads_count": 1,
+        "writes_count": 2,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2212",
+      "started": "2026-04-27T15:12:56.431Z",
+      "ended": "2026-04-27T15:16:06.303Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 1804,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [],
+      "totals": {
+        "input_tokens_estimated": 1804,
+        "output_tokens_estimated": 0,
+        "reads_count": 1,
+        "writes_count": 0,
+        "repeated_reads_blocked": 0,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2212",
+      "started": "2026-04-27T15:12:56.431Z",
+      "ended": "2026-04-27T15:20:45.954Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 1804,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 16,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 20,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 17,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 1804,
+        "output_tokens_estimated": 53,
+        "reads_count": 1,
+        "writes_count": 3,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2212",
+      "started": "2026-04-27T15:12:56.431Z",
+      "ended": "2026-04-27T15:24:11.816Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 1804,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 16,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 20,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 17,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 1804,
+        "output_tokens_estimated": 53,
+        "reads_count": 1,
+        "writes_count": 3,
+        "repeated_reads_blocked": 1,
+        "anatomy_lookups": 1
+      }
+    },
+    {
+      "id": "session-2026-04-27-2212",
+      "started": "2026-04-27T15:12:56.431Z",
+      "ended": "2026-04-27T15:35:29.087Z",
+      "reads": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 1901,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 16,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 20,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 17,
+          "action": "edit"
+        },
+        {
+          "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
+          "tokens_estimated": 67,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 1901,
+        "output_tokens_estimated": 120,
+        "reads_count": 1,
+        "writes_count": 4,
+        "repeated_reads_blocked": 2,
+        "anatomy_lookups": 1
       }
     }
   ],

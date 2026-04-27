@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class BottomNavSection extends StatelessWidget {
+class BottomNavSection extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -10,118 +10,199 @@ class BottomNavSection extends StatelessWidget {
     required this.onTap,
   });
 
+  @override
+  State<BottomNavSection> createState() => _BottomNavSectionState();
+}
+
+class _BottomNavSectionState extends State<BottomNavSection> {
+  double _fromIndex = 0;
+  double _toIndex = 0;
+
   static const List<IconData> _icons = [
     Icons.home_rounded,
-    Icons.place_rounded,
-    Icons.bookmark_rounded,
-    Icons.forum_rounded,
-    Icons.person_rounded,
+    Icons.explore_outlined,
+    Icons.bookmark_border_rounded,
+    Icons.chat_bubble_outline_rounded,
+    Icons.person_outline_rounded,
   ];
 
   static const List<String> _labels = [
-    'Beranda',
+    'Home',
     'Jelajah',
     'Simpan',
     'Konsultasi',
-    'Profil',
+    'Profile',
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _fromIndex = widget.currentIndex.toDouble();
+    _toIndex = widget.currentIndex.toDouble();
+  }
+
+  @override
+  void didUpdateWidget(covariant BottomNavSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      _fromIndex = _toIndex;
+      _toIndex = widget.currentIndex.toDouble();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFCE8CF), Color(0xFFFFF5E8)],
-        ),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFFD8B88A)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x26000000),
-            blurRadius: 14,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(_icons.length, (index) {
-          final selected = currentIndex == index;
-          return InkWell(
-            borderRadius: BorderRadius.circular(24),
-            onTap: () => onTap(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 230),
-              curve: Curves.easeOutCubic,
-              padding: EdgeInsets.symmetric(
-                horizontal: selected ? 12 : 8,
-                vertical: selected ? 8 : 6,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: selected
-                    ? const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFFAF6220), Color(0xFFD58A3A)],
-                      )
-                    : null,
-                color: selected ? null : Colors.white.withValues(alpha:0.65),
-                border: Border.all(
-                  color: selected ? Colors.transparent : const Color(0xFFE4C9A4),
-                ),
-                boxShadow: selected
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x459F5A1C),
-                          blurRadius: 14,
-                          offset: Offset(0, 6),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: _fromIndex, end: _toIndex),
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOutCubic,
+      builder: (context, animatedIndex, child) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final itemWidth = width / _icons.length;
+            final centerX = itemWidth * (animatedIndex + 0.5);
+            
+            const bubbleSize = 68.0; 
+            final bubbleLeft = centerX - bubbleSize / 2;
+
+            return SizedBox(
+              height: 70,
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    _icons[index],
-                    size: 21,
-                    color: selected ? Colors.white : const Color(0xFF694E38),
+                  // 1. BACKGROUND NAVBAR PUTIH DENGAN CEKUNGAN (NOTCH)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    top: 0,
+                    child: CustomPaint(
+                      painter: _BottomNavBackgroundPainter(
+                        notchCenterX: centerX,
+                      ),
+                    ),
                   ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOut,
-                    child: selected
-                        ? Padding(
-                            padding: const EdgeInsets.only(left: 7),
-                            child: Text(
-                              _labels[index],
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12.4,
-                                fontWeight: FontWeight.w800,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0x70000000),
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
+                  
+                  // 2. LINGKARAN AKTIF (BUBBLE) - WARNA PUTIH, IKON COKLAT
+                  Positioned(
+                    top: -5, // Mengambang sedikit ke atas sesuai gambar
+                    left: bubbleLeft,
+                    child: Container(
+                      width: bubbleSize,
+                      height: bubbleSize,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Icon(
+                          _icons[widget.currentIndex],
+                          size: 30,
+                          color: const Color(0xFFA76624), // COKLAT
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  // 3. ITEM ICON & LABEL
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    top: 0,
+                    child: Row(
+                      children: List.generate(_icons.length, (index) {
+                        final selected = widget.currentIndex == index;
+                        return Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => widget.onTap(index),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                // Sembunyikan ikon asli jika sedang dipilih (karena sudah ada bubble)
+                                Opacity(
+                                  opacity: selected ? 0.0 : 1.0,
+                                  child: Icon(
+                                    _icons[index],
+                                    size: 24,
+                                    color: const Color(0xFF9E9E9E),
                                   ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _labels[index],
+                                  style: TextStyle(
+                                    color: selected ? const Color(0xFFA76624) : const Color(0xFF9E9E9E),
+                                    fontSize: 12,
+                                    fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                                  ),
+                                ),
+                              ],
                             ),
-                          )
-                        : const SizedBox.shrink(),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ],
               ),
-            ),
-          );
-        }),
-      ),
+            );
+          },
+        );
+      },
     );
   }
+}
+
+class _BottomNavBackgroundPainter extends CustomPainter {
+  final double notchCenterX;
+
+  _BottomNavBackgroundPainter({required this.notchCenterX});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    const double cornerRadius = 0; 
+    const double notchRadius = 40.0; // Radius cekungan untuk mengikuti bubble
+
+    final path = Path();
+    
+    path.moveTo(0, cornerRadius);
+    path.quadraticBezierTo(0, 0, cornerRadius, 0);
+    
+    // Garis lurus sebelum cekungan
+    path.lineTo(notchCenterX - notchRadius, 0);
+    
+    // CEKUNGAN KE DALAM (NOTCH)
+    path.arcToPoint(
+      Offset(notchCenterX + notchRadius, 0),
+      radius: const Radius.circular(notchRadius),
+      clockwise: false, // Menghadap ke bawah (cekung)
+    );
+
+    path.lineTo(size.width - cornerRadius, 0);
+    path.quadraticBezierTo(size.width, 0, size.width, cornerRadius);
+    path.lineTo(size.width, size.height);
+    path.lineTo(0, size.height);
+    path.close();
+
+    canvas.drawShadow(path, Colors.black.withOpacity(0.1), 10.0, false);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BottomNavBackgroundPainter oldDelegate) => 
+      oldDelegate.notchCenterX != notchCenterX;
 }

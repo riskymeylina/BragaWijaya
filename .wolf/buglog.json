@@ -462,6 +462,132 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-04-27T00:16:00.000Z"
+    },
+    {
+      "id": "bug-029",
+      "timestamp": "2026-04-27T00:52:00.000Z",
+      "error_message": "Bottom navbar looked oversized and produced a minor bottom overflow while active color mismatched requested palette",
+      "file": "lib/widgets/bottom_nav_section.dart",
+      "root_cause": "Navbar container and active bubble dimensions were too tall for the available vertical space, and active accent used a non-brown tone.",
+      "fix": "Reduced navbar vertical footprint, tuned active bubble size/offset for framed look, and changed active accent to brown.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "navbar"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T00:52:00.000Z"
+    },
+    {
+      "id": "bug-030",
+      "timestamp": "2026-04-27T01:02:00.000Z",
+      "error_message": "Bottom navbar style still did not match the latest reference image",
+      "file": "lib/widgets/bottom_nav_section.dart",
+      "root_cause": "Previous navbar tuning focused on compact white theme, while user requested a dark bar with a prominent elevated active button from a newer reference.",
+      "fix": "Restyled navbar to dark container with muted inactive icons and elevated purple active circular button plus matching active label color.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "navbar"
+      ],
+      "related_bugs": [
+        "bug-029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T01:02:00.000Z"
+    },
+    {
+      "id": "bug-031",
+      "timestamp": "2026-04-27T01:10:00.000Z",
+      "error_message": "Bottom navbar had not yet been rebuilt to match the requested dark floating notch style",
+      "file": "lib/widgets/bottom_nav_section.dart",
+      "root_cause": "The existing navbar iterations still used compact static containers instead of a true floating active bubble with animated notch background.",
+      "fix": "Rebuilt the component as a stateful dark rounded bar with a custom painted notch, floating white active bubble, and smooth index animation.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "navbar"
+      ],
+      "related_bugs": [
+        "bug-029",
+        "bug-030"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T01:10:00.000Z"
+    },
+    {
+      "id": "bug-032",
+      "timestamp": "2026-04-27T01:18:00.000Z",
+      "error_message": "Bottom navbar proportions still looked too tall compared with the compact reference image",
+      "file": "lib/widgets/bottom_nav_section.dart",
+      "root_cause": "The dark navbar build was correct structurally but still had overly tall spacing and a wider notch than the provided image.",
+      "fix": "Reduced overall navbar height, shrank the active bubble, and narrowed the notch so the bar reads as a compact floating frame.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "navbar"
+      ],
+      "related_bugs": [
+        "bug-031"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T01:18:00.000Z"
+    },
+    {
+      "id": "bug-033",
+      "timestamp": "2026-04-27T01:24:00.000Z",
+      "error_message": "Bottom navbar still did not visually match the newest white compact screenshot",
+      "file": "lib/widgets/bottom_nav_section.dart",
+      "root_cause": "Navbar proportions and top shape were close but still too heavy, with darker inactive tones and less rounded top corners than the latest reference.",
+      "fix": "Adjusted to a tighter 80px layout, reduced active bubble size, softened shadow, lightened inactive icon/text tones, and added rounded top corners with a narrower notch.",
+      "tags": [
+        "ui",
+        "layout",
+        "flutter",
+        "navbar"
+      ],
+      "related_bugs": [
+        "bug-032"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T01:24:00.000Z"
+    },
+    {
+      "id": "bug-034",
+      "timestamp": "2026-04-27T14:18:26.772Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/widgets/bottom_nav_section.dart",
+      "root_cause": "7 lines replaced/restructured",
+      "fix": "Rewrote 11→4 lines (7 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T14:18:26.772Z"
+    },
+    {
+      "id": "bug-035",
+      "timestamp": "2026-04-27T14:38:21.317Z",
+      "error_message": "Wrong reference: 0xFFFFF8EF should be 0xFFFFEED4",
+      "file": "lib/screens/home/home_page.dart",
+      "root_cause": "Used \"0xFFFFF8EF\" instead of \"0xFFFFEED4\"",
+      "fix": "Changed 0xFFFFF8EF → 0xFFFFEED4",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-27T14:38:21.317Z"
     }
   ]
 }

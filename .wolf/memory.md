@@ -348,6 +348,11 @@
 | 00:16 | Fixed clipped promo hero content by reducing panel overlap and making hero height/padding responsive | lib/screens/home/promo_properti_page.dart | success | ~280 |
 | 00:26 | Redesigned Lokasi tab cabang kantor into a compact history-style card list with map action button; changes isolated to location tab UI only | lib/screens/home/home_page.dart | success | ~980 |
 | 00:42 | Reworked Jelajah tab into a property discovery page with header, category chips, featured cards, and compact property list; other tabs left untouched | lib/screens/home/home_page.dart | success | ~1800 |
+| 00:52 | Refined bottom navbar to reduce white container size and make active button look framed; switched active accent to brown and fixed overflow risk | lib/widgets/bottom_nav_section.dart | success | ~430 |
+| 01:02 | Reworked bottom navbar to match latest reference style with dark bar and elevated purple active button | lib/widgets/bottom_nav_section.dart | success | ~390 |
+| 01:10 | Rebuilt bottom navbar as a dark rounded bar with floating white active bubble, brown icon, and animated notch movement | lib/widgets/bottom_nav_section.dart | success | ~620 |
+| 01:18 | Tightened bottom navbar proportions to a more compact minimal look with smaller bubble and narrower notch | lib/widgets/bottom_nav_section.dart | success | ~240 |
+| 01:24 | Fine-tuned navbar to match latest white compact reference (smaller bubble, lighter inactive tones, and softer rounded top corners) | lib/widgets/bottom_nav_section.dart | success | ~260 |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | _buildTextField() → _buildLocationAutocomplete() | ~31 |
 | 23:32 | Edited lib/screens/property/property_preferences_page.dart | added 2 condition(s) | ~910 |
 | 23:33 | Session end: 24 writes across 11 files (buat-halaman-untuk-tombol-typed-fog.md, 0007_create_user_property_preferences.sql, authService.js, authController.js, authRoutes.js) | 67 reads | ~167013 tok |
@@ -455,3 +460,66 @@
 |------|--------|---------|---------|--------|
 | 03:41 | Edited lib/screens/home/home_page.dart | 16→16 lines | ~141 |
 | 03:43 | Session end: 1 writes across 1 files (home_page.dart) | 2 reads | ~17942 tok |
+
+## Session: 2026-04-27 20:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-27 20:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-27 20:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-27 20:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-04-27 20:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:03 | Created lib/widgets/bottom_nav_section.dart | — | ~544 |
+| 21:03 | Session end: 1 writes across 1 files (bottom_nav_section.dart) | 2 reads | ~582 tok |
+
+## Session: 2026-04-27 21:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:18 | Edited lib/widgets/bottom_nav_section.dart | reduced (-7 lines) | ~46 |
+| 21:18 | Edited lib/widgets/bottom_nav_section.dart | 2→1 lines | ~9 |
+| 21:18 | Session end: 2 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~604 tok |
+| 21:31 | Session end: 2 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~604 tok |
+| 21:33 | Session end: 2 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~604 tok |
+| 21:37 | Session end: 2 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~604 tok |
+| 21:38 | Edited lib/screens/home/home_page.dart | 2→1 lines | ~9 |
+| 21:38 | Session end: 3 writes across 2 files (bottom_nav_section.dart, home_page.dart) | 2 reads | ~614 tok |
+| 21:38 | Edited lib/screens/home/home_page.dart | inline fix | ~8 |
+| 21:39 | Session end: 4 writes across 2 files (bottom_nav_section.dart, home_page.dart) | 2 reads | ~20987 tok |
+
+## Session: 2026-04-27 21:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:44 | Edited lib/screens/home/home_page.dart | removed 12 lines | ~10 |
+| 21:44 | Session end: 1 writes across 1 files (home_page.dart) | 1 reads | ~20373 tok |
+| 21:48 | Edited lib/screens/home/home_page.dart | inline fix | ~12 |
+| 21:48 | Session end: 2 writes across 1 files (home_page.dart) | 1 reads | ~20385 tok |
+
+## Session: 2026-04-27 22:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:19 | Edited lib/widgets/bottom_nav_section.dart | 2→2 lines | ~15 |
+| 22:20 | Edited lib/widgets/bottom_nav_section.dart | 2→2 lines | ~18 |
+| 22:20 | Edited lib/widgets/bottom_nav_section.dart | 2→2 lines | ~16 |
+| 22:20 | Session end: 3 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~1857 tok |
+| 22:24 | Session end: 3 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~1857 tok |
+| 22:35 | Edited lib/widgets/bottom_nav_section.dart | 9→8 lines | ~63 |
+| 22:35 | Session end: 4 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~2021 tok |

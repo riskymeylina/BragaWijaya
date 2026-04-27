@@ -33,10 +33,16 @@
 - Untuk fitur preferensi/filter buyer, user memilih scope awal yang lengkap: kategori multi-pilih, lokasi, harga, kamar, luas, dan catatan; jangan kirim versi placeholder yang hanya UI sederhana.
 - Untuk workflow Claude Code multi-agent di repo ini, user memilih tetap satu branch untuk backend + Flutter; utamakan orchestrator, ownership file yang jelas, handoff eksplisit, git/integration review, dan security gate daripada worktree/branch terpisah.
 - User ingin custom Claude agent dibuat khusus dalam scope project ini, bukan global user scope.
+- Untuk navbar bawah, user ingin warna aksen tetap coklat (bukan biru/navy) dan container putih compact agar tombol aktif terlihat seperti dibingkai.
+- Untuk request yang menyertakan gambar referensi navbar, utamakan meniru style visual referensi terbaru (mis. bar gelap + tombol aktif ungu menonjol) meski berbeda dari iterasi sebelumnya.
+- Untuk navbar modern aplikasi, user sekarang mengarah ke bar gelap rounded dengan bubble aktif putih dan ikon coklat, plus notch yang bergeser mengikuti item aktif.
+- Untuk navbar modern terakhir, user ingin versi yang compact dan minimalis seperti reference: bar gelap, bubble aktif putih kecil, ikon nonaktif abu terang, label aktif oranye/coklat, dan notch yang tidak terlalu lebar.
+- Untuk update referensi navbar terbaru, user ingin versi terang (bar putih) dengan bubble aktif putih berikon coklat/oranye dan lekukan halus yang lebih compact.
 
 ## Do-Not-Repeat
 
 - Jika user minta "tambah" elemen UI, jangan hapus blok yang sudah ada; sisipkan di bawah atau di sekitar layout yang ada.
+- Saat menyesuaikan bottom navbar, jangan membuat tinggi container terlalu besar hingga label/ikon terlihat tenggelam atau menyebabkan overflow.
 
 <!-- Mistakes made and corrected. Each entry prevents the same mistake recurring. -->
 <!-- Format: [YYYY-MM-DD] Description of what went wrong and what to do instead. -->
