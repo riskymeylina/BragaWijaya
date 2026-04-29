@@ -146,6 +146,45 @@
       "last_seen": "2026-04-21T16:15:29.957Z"
     },
     {
+      "id": "bug-039",
+      "timestamp": "2026-04-29T12:10:00.000Z",
+      "error_message": "Buttons on the likes page felt unclickable or unresponsive",
+      "file": "lib/screens/like/liked_properties_section.dart",
+      "root_cause": "The unlike action used a very small tap target inside a dense card layout, so the interaction felt unreliable on touch and web pointer input.",
+      "fix": "Expanded the card actions into larger explicit buttons and separated the detail tap from the unlike button to improve hit targets and gesture clarity.",
+      "tags": [
+        "ui",
+        "ux",
+        "flutter",
+        "gesture"
+      ],
+      "related_bugs": [
+        "bug-037"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-29T12:10:00.000Z"
+    },
+    {
+      "id": "bug-040",
+      "timestamp": "2026-04-29T12:18:00.000Z",
+      "error_message": "Likes page crashed with Flutter assertion 'Cannot provide both a color and a decoration'",
+      "file": "lib/screens/like/liked_properties_section.dart",
+      "root_cause": "The recent liked card container set both Container.color and BoxDecoration.color, which Flutter rejects at runtime.",
+      "fix": "Removed the redundant Container.color so the card only defines its background through BoxDecoration.",
+      "tags": [
+        "runtime-error",
+        "flutter",
+        "ui",
+        "assertion"
+      ],
+      "related_bugs": [
+        "bug-037",
+        "bug-039"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-04-29T12:18:00.000Z"
+    },
+    {
       "id": "bug-010",
       "timestamp": "2026-04-21T16:18:00.000Z",
       "error_message": "Property preference numeric inputs accepted 0 or negative values",
@@ -588,6 +627,39 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-04-27T14:38:21.317Z"
+    },
+    {
+      "id": "bug-036",
+      "timestamp": "2026-04-29T01:10:00.000Z",
+      "error_message": "The method '_launchUrl' isn't defined for the type 'ConsultationPage'",
+      "file": "lib/screens/consultation/consultation_page.dart",
+      "root_cause": "The page called a helper that no longer existed after the consultation URL launcher was renamed to _launch.",
+      "fix": "Changed the call site to use the existing _launch helper and revalidated the file.",
+      "tags": [
+        "auto-detected",
+        "missing-method",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-29T01:10:00.000Z"
+    },
+    {
+      "id": "bug-037",
+      "timestamp": "2026-04-29T12:04:46.6278671+07:00",
+      "error_message": "Halaman Suka masih menampilkan placeholder card terpisah, bukan langsung ke layout daftar favorit seperti halaman properti pada umumnya",
+      "file": "lib/screens/like/liked_properties_section.dart",
+      "root_cause": "State kosong menggunakan HomeSimpleTabView terpusat yang berbeda struktur dari halaman daftar favorit utama.",
+      "fix": "Menghapus placeholder card terpisah, menyatukan state kosong dan berisi dalam struktur halaman Like yang sama, serta mengganti konten menjadi layout daftar favorit properti yang standar.",
+      "tags": [
+        "ui",
+        "ux",
+        "flutter",
+        "like-page"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-04-29T12:04:46.6278671+07:00"
     }
   ]
 }

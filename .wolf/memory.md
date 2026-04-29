@@ -81,8 +81,16 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 | 20:48 | Refactored backend migration tooling to share DB config and migration helpers | backend/src/config/db.js, backend/src/utils/migration.js, backend/src/scripts/ensureDatabase.js, backend/src/scripts/migrate.js, backend/src/scripts/migrationStatus.js | success | ~2200 |
+## Session: 2026-04-29 01:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 01:10 | Refined Halaman Suka into a cleaner favorites layout with compact hero, lighter empty state, and standard property cards | lib/screens/like/liked_properties_section.dart | success | ~1600 |
+| 01:18 | Rewired Home tab Suka to the modular liked-properties section and aligned it with the recent-like/history reference layout | lib/screens/home/home_page.dart, lib/screens/like/liked_properties_section.dart | success | ~1400 |
+| 12:18 | Fixed likes-page Flutter assertion caused by Container.color combined with BoxDecoration.color in the recent card | lib/screens/like/liked_properties_section.dart | success | ~120 |
 | 20:20 | Fixed missing property image delivery by serving backend/uploads/properties as static files; verified /uploads/properties/Thumnails.jpg returns 200 OK | backend/src/app.js | success | ~700 |
 | 20:52 | Verified backend migration flow with db:ensure, migrate:status, and migrate re-run | backend/package.json, backend/src/scripts/ensureDatabase.js, backend/src/scripts/migrate.js, backend/src/scripts/migrationStatus.js | success | ~900 |
+| 2026-04-29 00:15 | Added a dedicated consultation page with cream/brown aesthetic and linked the home consultation CTA to it | lib/screens/consultation/consultation_page.dart, lib/main.dart, lib/screens/home/home_page.dart | success | ~2400 |
 | 20:52 | Fixed forgot-password verify UI spacing and responsive OTP layout | lib/screens/auth/verify_code_screen.dart, lib/screens/auth/widgets/auth_otp_input.dart | success | ~900 |
 | 20:50 | Refactored shared home section/profile wrappers and simplified home page composition | lib/screens/home/home_page.dart, lib/widgets/home/home_cards.dart, lib/widgets/home/home_menu_widgets.dart | success | ~1800 |
 | 20:50 | Ran Flutter analyzer for home frontend refactor | lib/screens/home/home_page.dart, lib/widgets/home/home_cards.dart, lib/widgets/home/home_menu_widgets.dart, lib/widgets/home/home_models.dart, lib/widgets/home/home_category_item.dart | no issues | ~120 |
@@ -246,9 +254,21 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 2026-04-29 00:05 | Matched auth text field borders to the same cream CTA color for enabled and focused states | lib/screens/auth/widgets/auth_text_field.dart | success | ~120 |
+| 2026-04-29 00:10 | Adjusted auth text field idle border to visible gray while keeping cream focus state | lib/screens/auth/widgets/auth_text_field.dart | success | ~80 |
 
 ## Session: 2026-04-21 21:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 2026-04-29 00:00 | Updated auth login/register styling to use cream primary CTA color and asset-based Google/Facebook buttons | lib/screens/auth/login_screen.dart, lib/screens/auth/widgets/auth_primary_button.dart, lib/screens/auth/widgets/auth_footer_link.dart, lib/screens/auth/widgets/login_social_button.dart | success | ~900 |
 | 12:00 | Updated hero banner image fit to fill the full welcome card instead of only the right side | lib/screens/home/home_page.dart | success | ~220 |
+| 2026-04-29 00:20 | Refined the consultation page into a richer premium layout with stronger hero, section cards, and decorative background | lib/screens/consultation/consultation_page.dart | success | ~2600 |
+| 2026-04-29 00:30 | Split the buyer consultation tab into its own modular home panel while keeping the separate consultation route untouched | lib/widgets/home/home_consultation_panel.dart, lib/screens/home/home_page.dart | success | ~1100 |
+| 2026-04-29 00:40 | Removed the obsolete home consultation panel and routed the Home consultation tab directly to the main consultation page | lib/screens/home/home_page.dart, lib/screens/consultation/consultation_page.dart, lib/widgets/home/home_consultation_panel.dart | success | ~500 |
+| 2026-04-29 00:50 | Removed the remaining home-side consultation card flow so tapping Konsultasi now jumps straight into the main consultation page | lib/screens/home/home_page.dart, lib/screens/consultation/consultation_page.dart | success | ~240 |
+| 2026-04-29 01:00 | Reworked consultation topics for buyer-only use and made the survey topic jump to the existing buyer survey requests page | lib/screens/consultation/consultation_page.dart | success | ~850 |
+| 2026-04-29 01:10 | Fixed the consultation page URL launcher call so the page compiles again | lib/screens/consultation/consultation_page.dart | success | ~40 |
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
@@ -439,6 +459,9 @@
 | 02:57 | Session end: 30 writes across 17 files (curious-twirling-lynx.md, security.js, rateLimitMiddleware.js, token.js, authMiddleware.js) | 43 reads | ~81645 tok |
 | 03:04 | Edited backend/src/app.js | added error handling | ~274 |
 | 03:04 | Session end: 31 writes across 17 files (curious-twirling-lynx.md, security.js, rateLimitMiddleware.js, token.js, authMiddleware.js) | 44 reads | ~82071 tok |
+| 11:51 | Ubah tab Simpan jadi Halaman Suka + sinkron like dari detail properti ke daftar likes bergaya referensi | lib/widgets/bottom_nav_section.dart, lib/screens/property/property_detail_page.dart, lib/screens/home/home_page.dart, lib/services/liked_properties_store.dart | success | ~2600 |
+| 11:57 | Modularisasi Halaman Suka ke section fitur like, Home kini hanya memanggil modul agar struktur rapi tanpa ubah tampilan | lib/screens/like/liked_properties_section.dart, lib/screens/home/home_page.dart | success | ~1100 |
+| 12:05 | Hapus placeholder terpisah di Halaman Suka; satukan state kosong/berisi ke layout daftar favorit properti yang lebih standar | lib/screens/like/liked_properties_section.dart | success | ~900 |
 
 ## Session: 2026-04-23 03:06
 

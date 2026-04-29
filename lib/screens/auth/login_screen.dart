@@ -9,6 +9,7 @@ import 'widgets/auth_footer_link.dart';
 import 'widgets/auth_page_scaffold.dart';
 import 'widgets/auth_primary_button.dart';
 import 'widgets/auth_text_field.dart';
+import 'widgets/login_social_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -74,10 +75,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _showSocialLoginUnavailable() {
+  void _showSocialLoginUnavailable(String provider) {
     showAuthSnackBar(
       context,
-      'Login Google dan Facebook belum tersedia saat ini.',
+      'Login $provider belum tersedia saat ini.',
       isError: true,
     );
   }
@@ -136,11 +137,21 @@ class _LoginScreenState extends State<LoginScreen> {
             onPressed: _login,
             isLoading: _isLoading,
           ),
-          const SizedBox(height: 30),
-          OutlinedButton.icon(
-            onPressed: _showSocialLoginUnavailable,
-            icon: const Icon(Icons.info_outline),
-            label: const Text('Login Google/Facebook belum tersedia'),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              LoginSocialButton(
+                assetPath: 'assets/images/google.png',
+                label: 'Google',
+                onTap: () => _showSocialLoginUnavailable('Google'),
+              ),
+              const SizedBox(width: 12),
+              LoginSocialButton(
+                assetPath: 'assets/images/facebook.png',
+                label: 'Facebook',
+                onTap: () => _showSocialLoginUnavailable('Facebook'),
+              ),
+            ],
           ),
           SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
         ],

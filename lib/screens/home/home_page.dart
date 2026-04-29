@@ -11,7 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/property_model.dart';
 import '../../services/auth_service.dart';
+import '../../services/liked_properties_store.dart';
 import '../../services/property_service.dart';
+import '../like/liked_properties_section.dart';
 import '../../widgets/bottom_nav_section.dart';
 import '../../widgets/home/home_cards.dart';
 import '../../widgets/home/home_category_item.dart';
@@ -28,6 +30,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final AuthService _authService = AuthService();
   final PropertyService _propertyService = PropertyService();
+  final LikedPropertiesStore _likedPropertiesStore = LikedPropertiesStore.instance;
   final ImagePicker _imagePicker = ImagePicker();
   final PageController _promoController = PageController(viewportFraction: 0.87);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -146,6 +149,12 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) {
       return;
     }
+
+    if (index == 3) {
+      Navigator.pushNamed(context, '/consultation');
+      return;
+    }
+
     setState(() => _selectedNavIndex = index);
     _syncPromoAutoScroll();
   }
@@ -601,11 +610,12 @@ class _HomePageState extends State<HomePage> {
       case 'lokasi':
         setState(() => _selectedNavIndex = 1);
         return;
+      case 'suka':
       case 'simpan':
         setState(() => _selectedNavIndex = 2);
         return;
       case 'konsultasi':
-        setState(() => _selectedNavIndex = 3);
+        _goToRoute('/consultation');
         return;
       case 'notification':
         _goToRoute('/notifications');
@@ -1087,44 +1097,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildRoleTabTwo() {
-    if (_isAdmin) {
-      return HomeSimpleTabView(
-        title: 'Data Tersimpan',
-        subtitle: 'Akses data properti, pengguna, dan transaksi yang sudah tersimpan.',
-        icon: Icons.bookmark_rounded,
-        buttonLabel: 'Buka Data',
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Pusat data tersimpan akan dibuat berikutnya.')),
-          );
-        },
-      );
-    }
-
-    if (_isMarketing) {
-      return HomeSimpleTabView(
-        title: 'Lead Tersimpan',
-        subtitle: 'Lihat daftar calon pembeli dan pemesanan yang sedang Anda tangani.',
-        icon: Icons.bookmark_rounded,
-        buttonLabel: 'Buka Lead',
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Daftar lead tersimpan akan dibuat berikutnya.')),
-          );
-        },
-      );
-    }
-
-    return HomeSimpleTabView(
-      title: 'Properti Tersimpan',
-      subtitle: 'Simpan listing favorit Anda untuk dilihat lagi kapan saja.',
-      icon: Icons.bookmark_rounded,
-      buttonLabel: 'Lihat Simpanan',
-      onPressed: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Belum ada properti tersimpan.')),
-        );
-      },
+    return LikedPropertiesSection(
+      propertyService: _propertyService,
+      onOpenPropertyDetail: _openPropertyDetail,
     );
   }
 
@@ -1155,17 +1130,7 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    return HomeSimpleTabView(
-      title: 'Konsultasi',
-      subtitle: 'Hubungi tim kami untuk bantuan pembelian atau penjualan.',
-      icon: Icons.chat_bubble_rounded,
-      buttonLabel: 'Mulai Konsultasi',
-      onPressed: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tim konsultasi akan segera menghubungi Anda.')),
-        );
-      },
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildTopHeader() {
@@ -1311,10 +1276,10 @@ class _HomePageState extends State<HomePage> {
                   onTap: () => _handleDrawerTap('lokasi'),
                 ),
                 HomeMenuDrawerItem(
-                  icon: Icons.bookmark_rounded,
-                  label: 'Simpan',
+                  icon: Icons.favorite_rounded,
+                  label: 'Suka',
                   active: _selectedNavIndex == 2,
-                  onTap: () => _handleDrawerTap('simpan'),
+                  onTap: () => _handleDrawerTap('suka'),
                 ),
                 HomeMenuDrawerItem(
                   icon: Icons.notifications_rounded,
@@ -1807,6 +1772,223 @@ class _HomePageState extends State<HomePage> {
               },
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _LikedRecentCard extends StatelessWidget {
+  const _LikedRecentCard({
+    required this.property,
+    required this.propertyService,
+    required this.onTapDetail,
+    required this.onUnlike,
+  });
+
+  final PropertyModel property;
+  final PropertyService propertyService;
+  final VoidCallback onTapDetail;
+  final VoidCallback onUnlike;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE7D9C8)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(
+              property.thumbnailUrl,
+              width: 82,
+              height: 64,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                width: 82,
+                height: 64,
+                color: const Color(0xFFEEDFCF),
+                child: const Icon(Icons.image_not_supported_rounded),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  property.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF211A14),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  property.location,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF746353),
+                    fontSize: 12.4,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  propertyService.formatPrice(property.price),
+                  style: const TextStyle(
+                    color: Color(0xFFA76624),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            children: [
+              OutlinedButton(
+                onPressed: onTapDetail,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF1F1A15),
+                  side: const BorderSide(color: Color(0xFF1F1A15)),
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: const Text('Lihat'),
+              ),
+              TextButton(
+                onPressed: onUnlike,
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                child: const Text('Hapus', style: TextStyle(color: Color(0xFF8C4E1F))),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LikedHistoryTile extends StatelessWidget {
+  const _LikedHistoryTile({
+    required this.property,
+    required this.propertyService,
+    required this.onTap,
+    required this.onUnlike,
+  });
+
+  final PropertyModel property;
+  final PropertyService propertyService;
+  final VoidCallback onTap;
+  final VoidCallback onUnlike;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE7D9C8)),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.network(
+                property.thumbnailUrl,
+                width: 66,
+                height: 66,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 66,
+                  height: 66,
+                  color: const Color(0xFFEEDFCF),
+                  child: const Icon(Icons.image_not_supported_rounded),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    property.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF211A14),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    property.location,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF746353),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF4B33A)),
+                      const SizedBox(width: 2),
+                      const Text('4.9', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          propertyService.formatPrice(property.price),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFA76624),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 34,
+              height: 34,
+              child: ElevatedButton(
+                onPressed: onUnlike,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF121212),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                ),
+                child: const Icon(Icons.favorite_rounded, size: 18),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

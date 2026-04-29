@@ -9,6 +9,13 @@
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 - Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
 - Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
+- Untuk auth UI, primary CTA mengikuti krem onboarding (`#FDD096`) dan tombol sosial harus memakai asset lokal jika ikon gambar tersedia.
+- Border input auth juga harus mengikuti krem CTA yang sama, bukan abu-abu default tema.
+- Border input auth saat idle harus tetap terlihat abu-abu; krem hanya untuk state aktif/focus.
+- Halaman konsultasi sebaiknya bernuansa premium cream/brown dengan hero card kuat, decorative background, dan kartu section yang rapi tanpa mengubah layar lain.
+- Tab konsultasi di Home sekarang memakai panel modular terpisah; route konsultasi penuh tetap di halaman lain agar tidak membingungkan.
+- Alur konsultasi buyer sekarang harus langsung membuka route konsultasi utama; jangan tampilkan halaman perantara atau kartu konsultasi di Home.
+- Topik konsultasi buyer harus fokus ke kebutuhan calon pembeli; topik survei wajib mengarah ke halaman jadwal survei buyer yang sudah ada.
 - Untuk setiap shell command, cek dulu apakah `rtk` mendukung command tersebut; jika bisa, selalu pakai prefix `rtk` untuk hemat token dan konsistensi workflow.
 
 ## Key Learnings
@@ -38,6 +45,11 @@
 - Untuk navbar modern aplikasi, user sekarang mengarah ke bar gelap rounded dengan bubble aktif putih dan ikon coklat, plus notch yang bergeser mengikuti item aktif.
 - Untuk navbar modern terakhir, user ingin versi yang compact dan minimalis seperti reference: bar gelap, bubble aktif putih kecil, ikon nonaktif abu terang, label aktif oranye/coklat, dan notch yang tidak terlalu lebar.
 - Untuk update referensi navbar terbaru, user ingin versi terang (bar putih) dengan bubble aktif putih berikon coklat/oranye dan lekukan halus yang lebih compact.
+- Untuk tab navbar Simpan, user kini ingin diganti menjadi Halaman Suka dengan ikon favorite, dan properti yang di-like dari detail harus otomatis muncul di halaman tersebut.
+- Untuk Halaman Suka, user ingin tampilan yang lebih umum, rapi, dan aesthetic: hero ringkas, kartu favorit yang clean, dan tidak terlalu ramai elemen dekoratif.
+- Untuk Halaman Suka, user sekarang ingin layout seperti referensi recent booking/history: kartu recent di atas, daftar history di bawah, dan tanpa CTA Jelajah Properti di dalam halaman.
+- User tidak ingin semua UI/logic ditaruh di halaman Home; kode harus modular sesuai folder section fitur yang sudah disediakan, dengan tampilan tetap sama.
+- Untuk Halaman Suka, user tidak ingin placeholder card terpisah; halaman harus langsung memakai layout daftar favorit properti yang umum (baik saat kosong maupun saat ada data).
 
 ## Do-Not-Repeat
 

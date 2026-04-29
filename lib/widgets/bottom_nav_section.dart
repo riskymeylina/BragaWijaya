@@ -21,7 +21,7 @@ class _BottomNavSectionState extends State<BottomNavSection> {
   static const List<IconData> _icons = [
     Icons.home_rounded,
     Icons.explore_outlined,
-    Icons.bookmark_border_rounded,
+    Icons.favorite_border_rounded,
     Icons.chat_bubble_outline_rounded,
     Icons.person_outline_rounded,
   ];
@@ -29,7 +29,7 @@ class _BottomNavSectionState extends State<BottomNavSection> {
   static const List<String> _labels = [
     'Home',
     'Jelajah',
-    'Simpan',
+    'Suka',
     'Konsultasi',
     'Profile',
   ];

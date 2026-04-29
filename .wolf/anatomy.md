@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-27T15:35:20.542Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-04-29T01:10:00.000Z
 > Files: 2 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
@@ -24,10 +24,36 @@
 ## ./lib/screens/home/
 
 
+## ./lib/screens/auth/
+
+
+## ./lib/screens/auth/utils/
+
+
+## ./lib/screens/auth/widgets/
+
+
+## ./lib/screens/consultation/
+
+
+## ./lib/screens/like/
+
+### liked_properties_section.dart
+- UI section Halaman Suka dipisah dari Home untuk modularisasi fitur likes tanpa mengubah tampilan.
+- Menampilkan layout recent-like plus history list ala referensi, dengan data dari LikedPropertiesStore dan tanpa CTA jelajah di halaman.
+- Runtime-safe after removing the Container.color/decoration conflict in the recent liked card.
+- ~320 tokens
+
+
 ## ./lib/screens/surveys/
 
 
 ## ./lib/services/
+
+### liked_properties_store.dart
+- Holds global in-memory liked/favorite property state and listeners for cross-screen sync.
+- Used by property detail and home likes tab to keep UI updated immediately.
+- ~120 tokens
 
 
 ## ./lib/widgets/

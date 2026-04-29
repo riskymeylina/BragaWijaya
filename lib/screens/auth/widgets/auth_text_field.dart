@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AuthTextField extends StatelessWidget {
+  static const Color _cream = Color(0xFFFDD096);
+
   const AuthTextField({
     super.key,
     required this.controller,
@@ -42,7 +44,6 @@ class AuthTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -65,11 +66,11 @@ class AuthTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: enabledBorderColor ?? Colors.grey.shade300),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+          borderSide: const BorderSide(color: _cream, width: 1.8),
         ),
         suffixIcon: isPassword
             ? Padding(

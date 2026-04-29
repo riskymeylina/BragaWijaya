@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 class LoginSocialButton extends StatelessWidget {
   const LoginSocialButton({
     super.key,
-    required this.icon,
+    required this.assetPath,
     required this.label,
     required this.onTap,
   });
 
-  final IconData icon;
+  final String assetPath;
   final String label;
   final VoidCallback onTap;
 
@@ -17,7 +17,13 @@ class LoginSocialButton extends StatelessWidget {
     return Expanded(
       child: OutlinedButton.icon(
         onPressed: onTap,
-        icon: Icon(icon, color: Colors.black87, size: 20),
+        icon: Image.asset(
+          assetPath,
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Icon(Icons.login, color: Colors.black87, size: 20),
+        ),
         label: Text(
           label,
           style: const TextStyle(
@@ -27,8 +33,9 @@ class LoginSocialButton extends StatelessWidget {
         ),
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.black87,
+          backgroundColor: Colors.white,
           side: BorderSide(color: Colors.grey.shade300),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AuthFooterLink extends StatelessWidget {
+  static const Color _cream = Color(0xFFFDD096);
+
   const AuthFooterLink({
     super.key,
     required this.prefixText,
@@ -16,7 +18,6 @@ class AuthFooterLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final link = RichText(
       text: TextSpan(
         style: TextStyle(
@@ -31,7 +32,7 @@ class AuthFooterLink extends StatelessWidget {
           TextSpan(
             text: actionText,
             style: TextStyle(
-              color: colorScheme.primary,
+              color: _cream,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/property_model.dart';
+import '../../services/liked_properties_store.dart';
 import '../../services/property_service.dart';
 
 class PropertyDetailPage extends StatefulWidget {
@@ -14,10 +15,12 @@ class PropertyDetailPage extends StatefulWidget {
 
 class _PropertyDetailPageState extends State<PropertyDetailPage> {
   final PropertyService _propertyService = PropertyService();
+  final LikedPropertiesStore _likedPropertiesStore = LikedPropertiesStore.instance;
 
   PropertyModel? _property;
   String? _errorMessage;
   bool _isLoading = true;
+  bool _isLiked = false;
 
   @override
   void initState() {
@@ -44,6 +47,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
       final property = _propertyService.parsePropertyDetail(response.body);
       setState(() {
         _property = property;
+        _isLiked = _likedPropertiesStore.isLiked(property.id);
         _isLoading = false;
       });
     } catch (_) {
@@ -52,6 +56,29 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
         _isLoading = false;
       });
     }
+  }
+
+  void _toggleLike() {
+    final property = _property;
+    if (property == null) {
+      return;
+    }
+
+    final liked = _likedPropertiesStore.toggle(property);
+    if (!mounted) {
+      return;
+    }
+
+    setState(() => _isLiked = liked);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          liked
+              ? '${property.title} ditambahkan ke Halaman Suka'
+              : '${property.title} dihapus dari Halaman Suka',
+        ),
+      ),
+    );
   }
 
   @override
@@ -76,6 +103,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                     : _PropertyDetailContent(
                         property: _property!,
                         propertyService: _propertyService,
+                        isLiked: _isLiked,
+                        onLikePressed: _toggleLike,
                       ),
       ),
     );
@@ -86,10 +115,14 @@ class _PropertyDetailContent extends StatelessWidget {
   const _PropertyDetailContent({
     required this.property,
     required this.propertyService,
+    required this.isLiked,
+    required this.onLikePressed,
   });
 
   final PropertyModel property;
   final PropertyService propertyService;
+  final bool isLiked;
+  final VoidCallback onLikePressed;
 
   List<_GalleryItem> get _galleryItems {
     final fromApi = property.gallery
@@ -378,7 +411,13 @@ class _PropertyDetailContent extends StatelessWidget {
                     BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 3)),
                   ],
                 ),
-                child: const Icon(Icons.favorite_border_rounded, color: Color(0xFF1E2B5B)),
+                child: IconButton(
+                  onPressed: onLikePressed,
+                  icon: Icon(
+                    isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    color: const Color(0xFF1E2B5B),
+                  ),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(

@@ -9,6 +9,7 @@ import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/verify_code_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'screens/home/home_page.dart';
+import 'screens/consultation/consultation_page.dart';
 import 'screens/home/promo_properti_page.dart';
 import 'screens/notifications/notifications_page.dart';
 import 'screens/property/property_detail_page.dart';
@@ -152,6 +153,7 @@ class MyApp extends StatelessWidget {
           '/verify': (context) => const VerifyCodeScreen(),
           '/reset-password': (context) => const ResetPasswordScreen(),
           '/home': (context) => const HomePage(),
+          '/consultation': (context) => const ConsultationPage(),
           '/promo-properti': (context) => const PromoPropertiPage(),
           '/notifications': (context) => const NotificationsPage(),
           '/property-preferences': (context) => const PropertyPreferencesPage(),
