@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "db:ensure": "node src/scripts/ensureDatabase.js",
     "migrate": "npm run db:ensure && node src/scripts/migrate.js",
+    "migrate:fresh": "node src/scripts/migrateFresh.js",
     "migrate:status": "node src/scripts/migrationStatus.js"
   },
   "dependencies": {

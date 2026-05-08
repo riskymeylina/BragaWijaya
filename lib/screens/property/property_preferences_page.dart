@@ -364,7 +364,7 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
         ),
         const SizedBox(height: 12),
         _SectionCard(
-          title: 'Rentang Harga',
+          title: 'Rentang Harga Properti',
           child: Column(
             children: [
               _buildTextField(

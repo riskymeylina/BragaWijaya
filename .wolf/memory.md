@@ -3,6 +3,18 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-05-08 00:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:10 | Added backend migrate:fresh script that drops and recreates the database before rerunning migrations | backend/package.json, backend/src/scripts/migrate.js, backend/src/scripts/migrateFresh.js | success | ~900 |
+
+## Session: 2026-05-08 00:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Updated property listings from rent/staycation copy to sale-oriented copy and sale-price formatting | backend/migrations/0003_create_properties.sql, backend/migrations/0009_update_properties_for_sale.sql, lib/services/property_service.dart, lib/screens/home/home_page.dart, lib/screens/property/property_detail_page.dart, lib/screens/property/property_preferences_page.dart | success | ~2200 |
+
 ## Session: 2026-04-19 23:42
 
 | Time | Action | File(s) | Outcome | ~Tokens |
@@ -546,3 +558,13 @@
 | 22:24 | Session end: 3 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~1857 tok |
 | 22:35 | Edited lib/widgets/bottom_nav_section.dart | 9→8 lines | ~63 |
 | 22:35 | Session end: 4 writes across 1 files (bottom_nav_section.dart) | 1 reads | ~2021 tok |
+
+## Session: 2026-05-08 22:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-08 22:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

@@ -1,45 +1,12 @@
 {
-  "session_id": "session-2026-04-27-2212",
-  "started": "2026-04-27T15:12:56.431Z",
-  "files_read": {
-    "d:/pui/mobile/lib/widgets/bottom_nav_section.dart": {
-      "count": 3,
-      "tokens": 1901,
-      "first_read": "2026-04-27T15:14:01.458Z"
-    }
-  },
-  "files_written": [
-    {
-      "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
-      "action": "edit",
-      "tokens": 16,
-      "at": "2026-04-27T15:19:46.282Z"
-    },
-    {
-      "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
-      "action": "edit",
-      "tokens": 20,
-      "at": "2026-04-27T15:20:13.836Z"
-    },
-    {
-      "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
-      "action": "edit",
-      "tokens": 17,
-      "at": "2026-04-27T15:20:32.498Z"
-    },
-    {
-      "file": "d:/pui/mobile/lib/widgets/bottom_nav_section.dart",
-      "action": "edit",
-      "tokens": 67,
-      "at": "2026-04-27T15:35:20.552Z"
-    }
-  ],
-  "edit_counts": {
-    "lib/widgets/bottom_nav_section.dart": 4
-  },
-  "anatomy_hits": 1,
+  "session_id": "session-2026-05-08-2221",
+  "started": "2026-05-08T15:21:32.853Z",
+  "files_read": {},
+  "files_written": [],
+  "edit_counts": {},
+  "anatomy_hits": 0,
   "anatomy_misses": 0,
-  "repeated_reads_warned": 2,
+  "repeated_reads_warned": 0,
   "cerebrum_warnings": 0,
-  "stop_count": 4
+  "stop_count": 0
 }

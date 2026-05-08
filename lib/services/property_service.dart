@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/property_model.dart';
@@ -86,16 +87,10 @@ class PropertyService {
   }
 
   String formatPrice(int price) {
-    if (price >= 1000000000) {
-      final value = price / 1000000000;
-      return 'Rp ${value.toStringAsFixed(value.truncateToDouble() == value ? 0 : 1)} M';
-    }
-
-    if (price >= 1000000) {
-      final value = price / 1000000;
-      return 'Rp ${value.toStringAsFixed(value.truncateToDouble() == value ? 0 : 1)} jt';
-    }
-
-    return 'Rp $price';
+    return NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    ).format(price);
   }
 }

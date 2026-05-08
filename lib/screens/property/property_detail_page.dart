@@ -293,7 +293,7 @@ class _PropertyDetailContent extends StatelessWidget {
                                   ),
                                 ),
                                 const Text(
-                                  '/Night',
+                                  'Harga jual',
                                   style: TextStyle(
                                     color: Color(0xFFE6E8F8),
                                     fontSize: 12,

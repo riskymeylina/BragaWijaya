@@ -8,12 +8,26 @@
 
 ## ./backend/migrations/
 
+### 0003_create_properties.sql
+- Seed properti kini diposisikan sebagai listing jual, bukan staycation/sewa, dengan promo, deskripsi, dan harga yang disesuaikan.
+
+### 0009_update_properties_for_sale.sql
+- Migrasi pembaruan untuk menyamakan data properti yang sudah ada ke copy penjualan dan harga jual yang konsisten.
+
 
 ## ./backend/src/controllers/
 
 
 ## ./backend/src/routes/
 
+
+## ./backend/src/scripts/
+
+### migrate.js
+- Runner migrasi utama kini diekspor sebagai fungsi agar bisa dipakai ulang oleh script fresh.
+
+### migrateFresh.js
+- Script fresh reset menghapus database target, membuat ulang database, lalu menjalankan pipeline migrasi yang sama.
 
 ## ./backend/src/services/
 
@@ -22,6 +36,9 @@
 
 
 ## ./lib/screens/home/
+
+### home_page.dart
+- Subtitle kategori Kos diubah dari nuansa sewa harian-bulanan menjadi aset investasi agar konsisten dengan model jual properti.
 
 
 ## ./lib/screens/auth/
@@ -50,10 +67,22 @@
 
 ## ./lib/services/
 
+### property_service.dart
+- Format harga properti kini memakai currency Rupiah penuh dari `intl` supaya nominal jual tampil konsisten di seluruh aplikasi.
+
 ### liked_properties_store.dart
 - Holds global in-memory liked/favorite property state and listeners for cross-screen sync.
 - Used by property detail and home likes tab to keep UI updated immediately.
 - ~120 tokens
+
+
+## ./lib/screens/property/
+
+### property_detail_page.dart
+- Label harga detail diubah dari `/Night` menjadi konteks harga jual.
+
+### property_preferences_page.dart
+- Section harga preferensi diseragamkan menjadi `Rentang Harga Properti`.
 
 
 ## ./lib/widgets/

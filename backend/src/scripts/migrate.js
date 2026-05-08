@@ -37,7 +37,13 @@ async function migrate() {
   }
 }
 
-migrate().catch((error) => {
-  console.error('Migration failed:', error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  migrate().catch((error) => {
+    console.error('Migration failed:', error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  migrate,
+};

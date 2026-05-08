@@ -240,7 +240,7 @@ class _HomePageState extends State<HomePage> {
     HomeCategoryData(
       icon: Icons.apartment_rounded,
       label: 'Kos',
-      subtitle: 'Sewa harian-bulanan',
+      subtitle: 'Aset investasi',
       accent: Color(0xFFB56A23),
     ),
     HomeCategoryData(

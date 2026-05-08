@@ -8,6 +8,7 @@
 
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 - Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
+- Untuk properti jual, copy dan harga harus bernuansa penjualan properti; hindari label sewa, staycation, atau harga nightly.
 - Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
 - Untuk auth UI, primary CTA mengikuti krem onboarding (`#FDD096`) dan tombol sosial harus memakai asset lokal jika ikon gambar tersedia.
 - Border input auth juga harus mengikuti krem CTA yang sama, bukan abu-abu default tema.
@@ -29,6 +30,7 @@
 - Backend CORS untuk Flutter web dev sebaiknya mengizinkan origin loopback lokal (`localhost`/`127.0.0.1`) lintas port, karena port web dev Flutter berubah-ubah dan preflight auth akan gagal bila allowlist hanya exact-match port tertentu.
 - Asset properti memakai path `/uploads/properties/...` dari backend; selain membentuk URL absolut di controller, Express juga harus men-serve folder statis `backend/uploads/properties` atau browser akan mendapat `Cannot GET` meski file fisiknya ada.
 - Hero banner home menggunakan `DecorationImage` pada container utama; pakai `BoxFit.cover` bila user ingin gambar memenuhi seluruh kartu, karena `BoxFit.contain` + alignment kanan hanya menampilkan gambar kecil di sisi kanan.
+- Harga properti sekarang lebih cocok ditampilkan sebagai nominal Rupiah penuh via `intl` dibanding format nightly atau sewa singkat.
 
 ## User Preferences
 

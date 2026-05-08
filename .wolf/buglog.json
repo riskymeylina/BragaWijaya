@@ -660,6 +660,24 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-04-29T12:04:46.6278671+07:00"
+    },
+    {
+      "id": "bug-041",
+      "timestamp": "2026-05-08T00:00:00.000Z",
+      "error_message": "Property listings still used rent/staycation wording and nightly pricing labels",
+      "file": "backend/migrations/0003_create_properties.sql, backend/migrations/0009_update_properties_for_sale.sql, lib/services/property_service.dart, lib/screens/home/home_page.dart, lib/screens/property/property_detail_page.dart, lib/screens/property/property_preferences_page.dart",
+      "root_cause": "The property seed data and Flutter copy still framed listings as rentals, while the detail page used a nightly label and abbreviated price formatting that did not match a sales-oriented property catalog.",
+      "fix": "Updated the seed data and migration to sale-oriented copy and sale-sized prices, switched price formatting to full Rupiah currency, and replaced the nightly/rent labels in the relevant Flutter screens.",
+      "tags": [
+        "content",
+        "pricing",
+        "backend",
+        "flutter",
+        "ui"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-08T00:00:00.000Z"
     }
   ]
 }
