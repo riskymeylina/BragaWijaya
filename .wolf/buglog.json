@@ -1117,6 +1117,201 @@
       "related_bugs": [],
       "occurrences": 2,
       "last_seen": "2026-05-09T16:31:37.188Z"
+    },
+    {
+      "id": "bug-068",
+      "timestamp": "2026-05-09T17:01:27.985Z",
+      "error_message": "Missing import: ./routes/consultationRoutes",
+      "file": "backend/src/app.js",
+      "root_cause": "Module(s) not imported: ./routes/consultationRoutes",
+      "fix": "Added import(s) for ./routes/consultationRoutes",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:01:27.985Z"
+    },
+    {
+      "id": "bug-069",
+      "timestamp": "2026-05-09T17:05:21.856Z",
+      "error_message": "Missing import: screens/consultation/buyer_consultation_requests_page.dart, screens/consultation/manage_consultations_page.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/consultation/buyer_consultation_requests_page.dart, screens/consultation/manage_consultations_page.dart",
+      "fix": "Added import(s) for screens/consultation/buyer_consultation_requests_page.dart, screens/consultation/manage_consultations_page.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:05:21.856Z"
+    },
+    {
+      "id": "bug-070",
+      "timestamp": "2026-05-09T17:05:33.084Z",
+      "error_message": "Wrong condition in logic",
+      "file": "lib/main.dart",
+      "root_cause": "Condition was: if (settings.name == '/purchase-form')",
+      "fix": "Changed to: if (settings.name == '/consultation')",
+      "tags": [
+        "auto-detected",
+        "logic-fix",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:05:33.084Z"
+    },
+    {
+      "id": "bug-071",
+      "timestamp": "2026-05-09T17:05:49.020Z",
+      "error_message": "Incorrect value in code",
+      "file": "lib/main.dart",
+      "root_cause": "Had '/consultation'",
+      "fix": "Changed to '/promo-properti'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:05:49.020Z"
+    },
+    {
+      "id": "bug-072",
+      "timestamp": "2026-05-09T17:06:23.510Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 29→57 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:06:23.510Z"
+    },
+    {
+      "id": "bug-064",
+      "timestamp": "2026-05-10T00:14:00.000Z",
+      "error_message": "flutter analyze crashed with Internal error: Bad state: No definition of type String",
+      "file": "Flutter analyzer server",
+      "root_cause": "The Dart analysis server crashed internally before returning diagnostics for the changed consultation files.",
+      "fix": "Replaced new status badge record syntax with a small data class and verified compilation with flutter build web --debug; analyzer crash persisted as a tooling issue.",
+      "tags": [
+        "verification",
+        "flutter",
+        "dart-analyzer",
+        "tooling"
+      ],
+      "related_bugs": [
+        "bug-049"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T00:14:00.000Z"
+    },
+    {
+      "id": "bug-074",
+      "timestamp": "2026-05-09T17:27:46.156Z",
+      "error_message": "Missing import: ../../widgets/bottom_nav_section.dart",
+      "file": "lib/screens/consultation/consultation_page.dart",
+      "root_cause": "Module(s) not imported: ../../widgets/bottom_nav_section.dart",
+      "fix": "Added import(s) for ../../widgets/bottom_nav_section.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:27:46.156Z"
+    },
+    {
+      "id": "bug-075",
+      "timestamp": "2026-05-09T17:27:54.973Z",
+      "error_message": "Missing guard clause",
+      "file": "lib/screens/consultation/consultation_page.dart",
+      "root_cause": "No early return/throw for edge case: index == 3",
+      "fix": "Added guard clause: if (index == 3)",
+      "tags": [
+        "auto-detected",
+        "guard-clause",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:27:54.973Z"
+    },
+    {
+      "id": "bug-076",
+      "timestamp": "2026-05-09T17:28:09.294Z",
+      "error_message": "Missing import: ../../widgets/bottom_nav_section.dart",
+      "file": "lib/screens/consultation/buyer_consultation_requests_page.dart",
+      "root_cause": "Module(s) not imported: ../../widgets/bottom_nav_section.dart",
+      "fix": "Added import(s) for ../../widgets/bottom_nav_section.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:28:09.294Z"
+    },
+    {
+      "id": "bug-077",
+      "timestamp": "2026-05-09T17:28:55.772Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/main.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:28:55.772Z"
+    },
+    {
+      "id": "bug-078",
+      "timestamp": "2026-05-09T17:55:16.033Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/purchases/widgets/requirements_checker.dart",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 6→28 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T17:55:16.033Z"
+    },
+    {
+      "id": "bug-079",
+      "timestamp": "2026-05-09T18:00:03.902Z",
+      "error_message": "Missing import: package:intl/intl.dart",
+      "file": "lib/screens/purchases/upload_payment_page.dart",
+      "root_cause": "Module(s) not imported: package:intl/intl.dart",
+      "fix": "Added import(s) for package:intl/intl.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:00:03.902Z"
     }
   ]
 }

@@ -42,7 +42,7 @@ class _UploadAreaState extends State<UploadArea>
     _floatingAnimation =
         Tween<Offset>(
           begin: const Offset(0, 0),
-          end: const Offset(0, -8),
+          end: const Offset(0, -0.5),
         ).animate(
           CurvedAnimation(
             parent: _animationController,
@@ -149,6 +149,7 @@ class _UploadAreaState extends State<UploadArea>
                   ]
                 : [],
           ),
+          clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: PurchaseTheme.spacing24,

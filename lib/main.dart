@@ -10,6 +10,8 @@ import 'screens/auth/verify_code_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'screens/home/home_page.dart';
 import 'screens/consultation/consultation_page.dart';
+import 'screens/consultation/buyer_consultation_requests_page.dart';
+import 'screens/consultation/manage_consultations_page.dart';
 import 'screens/home/promo_properti_page.dart';
 import 'screens/notifications/notifications_page.dart';
 import 'screens/property/property_detail_page.dart';
@@ -153,6 +155,17 @@ class MyApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/consultation') {
+          final args = settings.arguments as Map<String, dynamic>?;
+          return _buildGuardedRoute(
+            settings: settings,
+            builder: (_) => ConsultationPage(
+              propertyId: args?['propertyId'] as int?,
+              propertyTitle: args?['propertyTitle'] as String?,
+            ),
+          );
+        }
+
         if (settings.name == '/purchase-form') {
           final args = settings.arguments as Map<String, dynamic>?;
           if (args == null) {
@@ -197,8 +210,10 @@ class MyApp extends StatelessWidget {
           '/forgot': (context) => const ForgotPasswordScreen(),
           '/verify': (context) => const VerifyCodeScreen(),
           '/reset-password': (context) => const ResetPasswordScreen(),
-          '/home': (context) => const HomePage(),
-          '/consultation': (context) => const ConsultationPage(),
+          '/home': (context) {
+            final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+            return HomePage(initialIndex: args?['selectedIndex'] as int? ?? 0);
+          },
           '/promo-properti': (context) => const PromoPropertiPage(),
           '/notifications': (context) => const NotificationsPage(),
           '/property-preferences': (context) => const PropertyPreferencesPage(),
@@ -206,6 +221,8 @@ class MyApp extends StatelessWidget {
           '/buyer-contact': (context) => const BuyerContactPage(),
           '/buyer-survey-requests': (context) => const BuyerSurveyRequestsPage(),
           '/marketing-survey-requests': (context) => const MarketingSurveyRequestsPage(),
+          '/buyer-consultation-requests': (context) => const BuyerConsultationRequestsPage(),
+          '/manage-consultations': (context) => const ManageConsultationsPage(),
           '/purchase-status': (context) => const PurchaseStatusPage(),
           '/manage-purchases': (context) => const ManagePurchasesPage(),
         };

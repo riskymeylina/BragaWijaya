@@ -419,7 +419,36 @@ class _PropertyDetailContent extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      if (property == null) return;
+                      Navigator.pushNamed(
+                        context,
+                        '/consultation',
+                        arguments: {
+                          'propertyId': property.id,
+                          'propertyTitle': property.title,
+                        },
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFFDD096),
+                      foregroundColor: const Color(0xFF5E3210),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    ),
+                    child: const Text(
+                      'Konsultasi',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: SizedBox(
                   height: 56,
@@ -443,7 +472,7 @@ class _PropertyDetailContent extends StatelessWidget {
                     ),
                     child: const Text(
                       'Book Now',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ),

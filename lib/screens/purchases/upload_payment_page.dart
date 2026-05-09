@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
@@ -24,6 +25,15 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
 
   XFile? _selectedImage;
   bool _isUploading = false;
+
+  String _formatPrice(double price) {
+    final formatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
+    return formatter.format(price);
+  }
 
   Future<void> _upload() async {
     if (_selectedImage == null) {
@@ -189,6 +199,21 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
                           ),
                           const SizedBox(height: PurchaseTheme.spacing12),
                           _buildOrderField(
+                            'Harga yang perlu dibayar',
+                            _formatPrice(widget.order.propertyPrice),
+                          ),
+                          const SizedBox(height: PurchaseTheme.spacing12),
+                          _buildOrderField(
+                            'Bank Tujuan',
+                            'BCA',
+                          ),
+                          const SizedBox(height: PurchaseTheme.spacing12),
+                          _buildOrderField(
+                            'Nomor Rekening Tujuan',
+                            '1234567890',
+                          ),
+                          const SizedBox(height: PurchaseTheme.spacing12),
+                          _buildOrderField(
                             'Atas Nama',
                             widget.order.buyerNameSnapshot,
                           ),
@@ -203,7 +228,7 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
             const SizedBox(height: PurchaseTheme.spacing24),
 
             // 2. Payment Proof Requirements
-            RequirementsChecker(),
+            RequirementsChecker(showOnOpen: true),
 
             const SizedBox(height: PurchaseTheme.spacing24),
 

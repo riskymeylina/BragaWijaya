@@ -21,7 +21,9 @@ import '../../widgets/home/home_menu_widgets.dart';
 import '../../widgets/home/home_models.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final int initialIndex;
+
+  const HomePage({super.key, this.initialIndex = 0});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -40,7 +42,7 @@ class _HomePageState extends State<HomePage> {
   Timer? _promoTimer;
   bool _isPromoUserInteracting = false;
 
-  int _selectedNavIndex = 0;
+  late int _selectedNavIndex = widget.initialIndex;
   int _activePromoIndex = 0;
   int _activeCategoryIndex = 0;
   String _userName = 'Pengguna';
@@ -1709,6 +1711,7 @@ class _HomePageState extends State<HomePage> {
             HomeProfileMenuItem(
               label: 'Permintaan Konsultasi',
               icon: Icons.forum_rounded,
+              route: '/manage-consultations',
             ),
             HomeProfileMenuItem(
               label: 'Permintaan Jadwal Survei',
@@ -1769,6 +1772,11 @@ class _HomePageState extends State<HomePage> {
         title: 'Aktivitas Pembelian',
         icon: Icons.shopping_bag_rounded,
         items: [
+          HomeProfileMenuItem(
+            label: 'Permintaan Konsultasi',
+            icon: Icons.forum_rounded,
+            route: '/buyer-consultation-requests',
+          ),
           HomeProfileMenuItem(
             label: 'Jadwal Survei',
             icon: Icons.event_note_rounded,

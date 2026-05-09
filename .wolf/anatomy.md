@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T16:32:01.874Z
-> Files: 38 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T18:00:38.862Z
+> Files: 50 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -712,15 +712,21 @@
 ## C:/Users/acer/.claude/plans/
 
 - `buat-dan-lakukan-proses-lexical-brooks.md` — Fitur Pembelian Properti — End-to-End Plan (~2681 tok)
+- `buat-fitur-permintaan-konsultasi-misty-crayon.md` — Rencana Implementasi: Permintaan Konsultasi Properti (~1998 tok)
 - `gentle-baking-quilt.md` — Purchase Form & Payment Upload Aesthetic Redesign (~4388 tok)
 - `ubah-form-pemesanan-properti-playful-avalanche.md` — Migrasi Role Menjadi Enum: staf, admin, pembeli (~1644 tok)
+
+## C:/Users/acer/.claude/projects/d--pui-mobile/memory/
+
+- `feedback_use_rtk_commands.md` (~135 tok)
+- `MEMORY.md` (~31 tok)
 
 ## C:/Users/charl/.claude/plans/
 
 
 ## backend/
 
-- `schema.sql` — Database schema (~1829 tok)
+- `schema.sql` — Database schema (~2229 tok)
 
 ## backend/migrations/
 
@@ -729,16 +735,18 @@
 - `0007_create_user_property_preferences.sql` — SQL: tables: user_property_preferences (~443 tok)
 - `0010_create_property_purchases.sql` — SQL: tables: property_purchases (~446 tok)
 - `0011_update_user_roles_to_enum.sql` (~64 tok)
+- `0012_create_property_consultation_requests.sql` — SQL: tables: property_consultation_requests (~989 tok)
 
 ## backend/src/
 
-- `app.js` — API routes: GET (1 endpoints) (~840 tok)
+- `app.js` — API routes: GET (1 endpoints) (~874 tok)
 
 ## backend/src/config/
 
 
 ## backend/src/controllers/
 
+- `consultationController.js` — consultationService: createError, normalizeStatus, validateConsultationId + 11 more (~1907 tok)
 - `purchaseController.js` — API routes: GET (1 endpoints) (~2450 tok)
 
 ## backend/src/middleware/
@@ -748,6 +756,7 @@
 ## backend/src/routes/
 
 - `authRoutes.js` — API routes: POST, GET, PATCH (13 endpoints) (~486 tok)
+- `consultationRoutes.js` — API routes: POST, GET, PATCH (5 endpoints) (~230 tok)
 - `purchaseRoutes.js` — API routes: POST, GET, PATCH (6 endpoints) (~264 tok)
 - `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~190 tok)
 
@@ -757,6 +766,7 @@
 ## backend/src/services/
 
 - `authService.js` — pool: createError, findUserByEmail, findUserById + 22 more (~3450 tok)
+- `consultationService.js` — pool: findConsultationById, findConsultationsByBuyerId, findAllConsultations + 3 more (~858 tok)
 - `purchaseService.js` — pool: findPurchaseById, findPurchasesByBuyerId, findAllPurchases + 5 more (~1181 tok)
 
 ## backend/src/utils/
@@ -764,10 +774,11 @@
 
 ## lib/
 
-- `main.dart` — Stateless widget: _VerificationRequiredScreen (~2051 tok)
+- `main.dart` — Stateless widget: _VerificationRequiredScreen (~2268 tok)
 
 ## lib/models/
 
+- `consultation_request_model.dart` — Class: ConsultationRequestModel (~786 tok)
 - `purchase_order_model.dart` — Class: PurchaseOrderModel (~1069 tok)
 
 ## lib/screens/auth/
@@ -779,23 +790,29 @@
 ## lib/screens/auth/widgets/
 
 
+## lib/screens/consultation/
+
+- `buyer_consultation_requests_page.dart` — Stateful widget: BuyerConsultationRequestsPage (~2575 tok)
+- `consultation_page.dart` — Stateful widget: ConsultationPage (~3533 tok)
+- `manage_consultations_page.dart` — Stateful widget: ManageConsultationsPage (~3619 tok)
+
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~22012 tok)
+- `home_page.dart` — Stateful widget: HomePage (~23413 tok)
 
 ## lib/screens/profile/
 
 
 ## lib/screens/property/
 
-- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~7240 tok)
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~7560 tok)
 
 ## lib/screens/purchases/
 
 - `manage_purchases_page.dart` — Stateful widget: ManagePurchasesPage (~5222 tok)
 - `purchase_form_page.dart` — Stateful widget: PurchaseFormPage (~4084 tok)
 - `purchase_status_page.dart` — Stateful widget: PurchaseStatusPage (~5839 tok)
-- `upload_payment_page.dart` — Stateful widget: UploadPaymentPage (~3336 tok)
+- `upload_payment_page.dart` — Stateful widget: UploadPaymentPage (~3551 tok)
 
 ## lib/screens/purchases/widgets/
 
@@ -805,9 +822,9 @@
 - `payment_proof_preview.dart` — Stateful widget: PaymentProofPreview (~2839 tok)
 - `price_breakdown.dart` — Stateful widget: PriceBreakdown (~1003 tok)
 - `purchase_theme.dart` — Class: PurchaseTheme (~1652 tok)
-- `requirements_checker.dart` — Stateless widget: RequirementsChecker (~1720 tok)
+- `requirements_checker.dart` — Stateful widget: RequirementsChecker (~2674 tok)
 - `review_summary_card.dart` — Stateful widget: ReviewSummaryCard (~2725 tok)
-- `upload_area.dart` — Stateful widget: UploadArea (~3205 tok)
+- `upload_area.dart` — Stateful widget: UploadArea (~3164 tok)
 
 ## lib/screens/surveys/
 
@@ -815,6 +832,7 @@
 ## lib/services/
 
 - `auth_service.dart` — Class: UserRoles (~4117 tok)
+- `consultation_service.dart` — Class: ConsultationService (~1543 tok)
 - `purchase_service.dart` — Class: PurchaseService (~1924 tok)
 
 ## lib/widgets/

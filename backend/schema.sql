@@ -107,6 +107,32 @@ CREATE TABLE IF NOT EXISTS survey_requests (
     FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS property_consultation_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  buyer_user_id BIGINT UNSIGNED NOT NULL,
+  property_id BIGINT UNSIGNED NULL,
+  topic VARCHAR(100) NOT NULL,
+  preferred_contact_method VARCHAR(40) NOT NULL DEFAULT 'WhatsApp',
+  message TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  staff_notes TEXT NULL,
+  processed_by_user_id BIGINT UNSIGNED NULL,
+  processed_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY property_consultation_requests_status_index (status),
+  KEY property_consultation_requests_buyer_user_id_index (buyer_user_id),
+  KEY property_consultation_requests_property_id_index (property_id),
+  KEY property_consultation_requests_processed_by_user_id_index (processed_by_user_id),
+  CONSTRAINT property_consultation_requests_buyer_user_id_foreign
+    FOREIGN KEY (buyer_user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT property_consultation_requests_property_id_foreign
+    FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE SET NULL,
+  CONSTRAINT property_consultation_requests_processed_by_user_id_foreign
+    FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
+);
+
 CREATE TABLE IF NOT EXISTS user_property_preferences (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
@@ -151,5 +177,6 @@ CREATE TABLE IF NOT EXISTS user_buyer_profiles (
 -- Seed data awal untuk properties diterapkan melalui migration 0003_create_properties.sql.
 -- Seed data awal untuk property gallery diterapkan melalui migration 0005_create_property_gallery_images.sql.
 -- Seed data awal untuk survey requests diterapkan melalui migration 0006_create_survey_requests.sql.
+-- Seed data awal untuk consultation requests diterapkan melalui migration 0012_create_property_consultation_requests.sql.
 -- Seed data awal untuk property preferences diterapkan melalui migration 0007_create_user_property_preferences.sql.
 -- Tabel profile buyer diterapkan melalui migration 0008_create_user_buyer_profiles.sql.
