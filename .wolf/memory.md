@@ -281,6 +281,8 @@
 | 2026-04-29 00:50 | Removed the remaining home-side consultation card flow so tapping Konsultasi now jumps straight into the main consultation page | lib/screens/home/home_page.dart, lib/screens/consultation/consultation_page.dart | success | ~240 |
 | 2026-04-29 01:00 | Reworked consultation topics for buyer-only use and made the survey topic jump to the existing buyer survey requests page | lib/screens/consultation/consultation_page.dart | success | ~850 |
 | 2026-04-29 01:10 | Fixed the consultation page URL launcher call so the page compiles again | lib/screens/consultation/consultation_page.dart | success | ~40 |
+| 14:40 | Redesigned purchase checkout form and status cards to match compact payment reference; formatted files and verified with web debug build | lib/screens/purchases/purchase_form_page.dart, lib/screens/purchases/widgets/payment_method_selector.dart, lib/screens/purchases/widgets/purchase_theme.dart, lib/screens/purchases/purchase_status_page.dart | build passed; analyzer crashed internally | ~3200 |
+| 14:55 | Split purchase status page away from upload-proof UI with a dedicated success hero, status summary, order history, and upload CTA route handoff | lib/screens/purchases/purchase_status_page.dart | build passed | ~1800 |
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
@@ -639,3 +641,69 @@
 |------|--------|---------|---------|--------|
 | 10:56 | Edited lib/screens/property/property_detail_page.dart | modified SizedBox() | ~158 |
 | 10:59 | Fixed property_detail_page: removed invalid _property reference (bug-043); verified backend APIs running | lib/screens/property/property_detail_page.dart | success | ~300 |
+| 11:19 | Created C:/Users/acer/.claude/plans/gentle-baking-quilt.md | — | ~4681 |
+| 11:22 | Created lib/screens/purchases/widgets/purchase_theme.dart | — | ~1511 |
+| 11:22 | Created lib/screens/purchases/widgets/form_section.dart | — | ~1260 |
+| 11:23 | Created lib/screens/purchases/widgets/form_field.dart | — | ~2035 |
+| 11:23 | Created lib/screens/purchases/widgets/payment_method_selector.dart | — | ~1309 |
+| 11:23 | Created lib/screens/purchases/widgets/price_breakdown.dart | — | ~1003 |
+| 11:23 | Created lib/screens/purchases/widgets/review_summary_card.dart | — | ~2725 |
+| 11:24 | Edited lib/screens/purchases/purchase_form_page.dart | added 6 import(s) | ~121 |
+| 11:24 | Edited lib/screens/purchases/purchase_form_page.dart | 12→13 lines | ~157 |
+| 11:24 | Edited lib/screens/purchases/purchase_form_page.dart | added optional chaining | ~268 |
+| 11:24 | Edited lib/screens/purchases/purchase_form_page.dart | modified build() | ~2101 |
+
+## Session: 2026-05-09 11:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:26 | Created lib/screens/purchases/widgets/requirements_checker.dart | — | ~1720 |
+| 11:26 | Created lib/screens/purchases/widgets/upload_area.dart | — | ~3102 |
+| 11:26 | Created lib/screens/purchases/widgets/payment_proof_preview.dart | — | ~2739 |
+| 11:27 | Edited lib/screens/purchases/upload_payment_page.dart | modified if() | ~3215 |
+| 11:27 | Edited lib/screens/purchases/widgets/purchase_theme.dart | 10→11 lines | ~106 |
+
+## Session: 2026-05-09 11:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:28 | Completed payment upload UI enhancement: Created requirements_checker (visual checklist), upload_area (drag-drop), payment_proof_preview (quality analysis), refactored upload_payment_page | lib/screens/purchases/widgets/requirements_checker.dart, lib/screens/purchases/widgets/upload_area.dart, lib/screens/purchases/widgets/payment_proof_preview.dart, lib/screens/purchases/upload_payment_page.dart, lib/screens/purchases/widgets/purchase_theme.dart | success | ~12800 |
+| 11:28 | Edited pubspec.yaml | 10→11 lines | ~70 |
+| 11:28 | Session end: 6 writes across 6 files (requirements_checker.dart, upload_area.dart, payment_proof_preview.dart, upload_payment_page.dart, purchase_theme.dart) | 6 reads | ~16095 tok |
+| 11:31 | Edited lib/screens/purchases/purchase_form_page.dart | 12→12 lines | ~129 |
+| 11:31 | Edited lib/screens/purchases/purchase_form_page.dart | removed 139 lines | ~104 |
+| 11:31 | Edited lib/screens/purchases/purchase_form_page.dart | 55→55 lines | ~647 |
+| 11:32 | Edited lib/screens/purchases/widgets/requirements_checker.dart | 6→6 lines | ~59 |
+| 11:34 | Created lib/screens/purchases/purchase_form_page.dart | — | ~3450 |
+| 11:38 | Session end: 11 writes across 7 files (requirements_checker.dart, upload_area.dart, payment_proof_preview.dart, upload_payment_page.dart, purchase_theme.dart) | 7 reads | ~23540 tok |
+
+## Session: 2026-05-09 21:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:28 | Created C:/Users/acer/.claude/plans/ubah-form-pemesanan-properti-playful-avalanche.md | — | ~1375 |
+| 21:30 | Edited lib/screens/purchases/widgets/purchase_theme.dart | 9→13 lines | ~164 |
+| 21:32 | Edited lib/screens/purchases/widgets/purchase_theme.dart | expanded (+7 lines) | ~88 |
+| 21:32 | Edited lib/screens/purchases/widgets/purchase_theme.dart | 3→5 lines | ~41 |
+| 21:32 | Created lib/screens/purchases/widgets/payment_method_selector.dart | — | ~1114 |
+| 21:33 | Created lib/screens/purchases/purchase_form_page.dart | — | ~4084 |
+| 21:34 | Edited lib/screens/purchases/purchase_status_page.dart | added 1 import(s) | ~36 |
+| 21:34 | Edited lib/screens/purchases/purchase_status_page.dart | 9→11 lines | ~100 |
+| 21:34 | Edited lib/screens/purchases/purchase_status_page.dart | expanded (+28 lines) | ~863 |
+| 21:35 | Edited lib/screens/purchases/purchase_status_page.dart | expanded (+9 lines) | ~251 |
+| 21:35 | Edited lib/screens/purchases/purchase_status_page.dart | expanded (+16 lines) | ~165 |
+| 21:59 | Created lib/screens/purchases/purchase_status_page.dart | — | ~5839 |
+| 22:19 | Edited lib/services/purchase_service.dart | added 1 import(s) | ~29 |
+| 22:19 | Edited lib/services/purchase_service.dart | expanded (+9 lines) | ~194 |
+| 22:20 | Edited lib/screens/purchases/widgets/upload_area.dart | added 1 import(s) | ~27 |
+| 22:20 | Edited lib/screens/purchases/widgets/upload_area.dart | modified length() | ~182 |
+| 22:20 | Edited lib/screens/purchases/widgets/upload_area.dart | modified if() | ~22 |
+| 22:21 | Edited lib/screens/purchases/widgets/upload_area.dart | modified network() | ~129 |
+| 22:21 | Edited lib/screens/purchases/widgets/payment_proof_preview.dart | added 1 import(s) | ~27 |
+| 22:21 | Edited lib/screens/purchases/widgets/payment_proof_preview.dart | removed 23 lines | ~6 |
+| 22:21 | Edited lib/screens/purchases/widgets/payment_proof_preview.dart | added error handling | ~167 |
+| 22:22 | Edited lib/screens/purchases/widgets/payment_proof_preview.dart | modified network() | ~128 |
+| 22:22 | Edited lib/screens/purchases/upload_payment_page.dart | 3→5 lines | ~27 |
+| 22:22 | Edited lib/screens/purchases/upload_payment_page.dart | added error handling | ~125 |
+| 22:22 | Edited lib/screens/purchases/upload_payment_page.dart | 21→21 lines | ~274 |
+| 22:25 | Fixed payment-proof image upload for Flutter Web by sending multipart bytes, avoiding File APIs in preview/validation, and rebuilding web successfully | lib/services/purchase_service.dart, lib/screens/purchases/widgets/upload_area.dart, lib/screens/purchases/widgets/payment_proof_preview.dart, lib/screens/purchases/upload_payment_page.dart | build passed | ~2200 |

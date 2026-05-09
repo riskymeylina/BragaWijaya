@@ -678,6 +678,285 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-08T00:00:00.000Z"
+    },
+    {
+      "id": "bug-041",
+      "timestamp": "2026-05-08T16:32:26.269Z",
+      "error_message": "Missing import: ./routes/purchaseRoutes",
+      "file": "backend/src/app.js",
+      "root_cause": "Module(s) not imported: ./routes/purchaseRoutes",
+      "fix": "Added import(s) for ./routes/purchaseRoutes",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-08T16:32:26.269Z"
+    },
+    {
+      "id": "bug-042",
+      "timestamp": "2026-05-08T16:49:32.048Z",
+      "error_message": "Missing import: screens/purchases/purchase_form_page.dart, screens/purchases/purchase_status_page.dart, screens/purchases/upload_payment_page.dart, screens/purchases/manage_purchases_page.dart, models/purchase_order_model.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/purchases/purchase_form_page.dart, screens/purchases/purchase_status_page.dart, screens/purchases/upload_payment_page.dart, screens/purchases/manage_purchases_page.dart, models/purchase_order_model.dart",
+      "fix": "Added import(s) for screens/purchases/purchase_form_page.dart, screens/purchases/purchase_status_page.dart, screens/purchases/upload_payment_page.dart, screens/purchases/manage_purchases_page.dart, models/purchase_order_model.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-08T16:49:32.048Z"
+    },
+    {
+      "id": "bug-043",
+      "timestamp": "2026-05-08T16:54:42.516Z",
+      "error_message": "Missing guard clause",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "No early return/throw for edge case: property == null",
+      "fix": "Added guard clause: if (property == null)",
+      "tags": [
+        "auto-detected",
+        "guard-clause",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-08T16:54:42.516Z"
+    },
+    {
+      "id": "bug-044",
+      "timestamp": "2026-05-09T04:24:10.054Z",
+      "error_message": "Missing import: widgets/purchase_theme.dart, widgets/form_section.dart, widgets/form_field.dart, widgets/payment_method_selector.dart, widgets/price_breakdown.dart, widgets/review_summary_card.dart",
+      "file": "lib/screens/purchases/purchase_form_page.dart",
+      "root_cause": "Module(s) not imported: widgets/purchase_theme.dart, widgets/form_section.dart, widgets/form_field.dart, widgets/payment_method_selector.dart, widgets/price_breakdown.dart, widgets/review_summary_card.dart",
+      "fix": "Added import(s) for widgets/purchase_theme.dart, widgets/form_section.dart, widgets/form_field.dart, widgets/payment_method_selector.dart, widgets/price_breakdown.dart, widgets/review_summary_card.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T04:24:10.054Z"
+    },
+    {
+      "id": "bug-045",
+      "timestamp": "2026-05-09T04:24:29.505Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/screens/purchases/purchase_form_page.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T04:24:29.505Z"
+    },
+    {
+      "id": "bug-046",
+      "timestamp": "2026-05-09T04:31:47.913Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/purchases/purchase_form_page.dart",
+      "root_cause": "87 lines replaced/restructured",
+      "fix": "Rewrote 139→16 lines (87 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T04:31:47.913Z"
+    },
+    {
+      "id": "bug-047",
+      "timestamp": "2026-05-09T14:34:15.982Z",
+      "error_message": "Missing import: widgets/purchase_theme.dart",
+      "file": "lib/screens/purchases/purchase_status_page.dart",
+      "root_cause": "Module(s) not imported: widgets/purchase_theme.dart",
+      "fix": "Added import(s) for widgets/purchase_theme.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T14:34:15.982Z"
+    },
+    {
+      "id": "bug-048",
+      "timestamp": "2026-05-09T14:34:29.209Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/purchases/purchase_status_page.dart",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 9→11 lines (3 removed) | Also: padding: const EdgeInsets.all(16),; color: Colors.white, | Also: child: Column(; Text( | Also: const Icon(Icons.receipt_long_rounded, size: 46, c; const SizedBox(height: 12),",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 4,
+      "last_seen": "2026-05-09T14:35:15.917Z"
+    },
+    {
+      "id": "bug-049",
+      "timestamp": "2026-05-09T14:45:00.000Z",
+      "error_message": "flutter analyze and dart analyze crashed with Internal error: Bad state: No definition of type String",
+      "file": "Flutter analyzer server",
+      "root_cause": "The Dart analysis server crashed internally while resolving String types, so it did not return normal diagnostics for the changed files.",
+      "fix": "Formatted changed Dart files and used flutter build web --debug as an alternate compile verification, which completed successfully; analyzer crash remains an environment/tooling issue.",
+      "tags": [
+        "verification",
+        "flutter",
+        "dart-analyzer",
+        "tooling"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T14:45:00.000Z"
+    },
+    {
+      "id": "bug-050",
+      "timestamp": "2026-05-09T15:19:28.733Z",
+      "error_message": "Missing import: package:flutter/foundation.dart",
+      "file": "lib/services/purchase_service.dart",
+      "root_cause": "Module(s) not imported: package:flutter/foundation.dart",
+      "fix": "Added import(s) for package:flutter/foundation.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:19:28.733Z"
+    },
+    {
+      "id": "bug-051",
+      "timestamp": "2026-05-09T15:19:56.619Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/services/purchase_service.dart",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 11→20 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:19:56.619Z"
+    },
+    {
+      "id": "bug-052",
+      "timestamp": "2026-05-09T15:20:13.447Z",
+      "error_message": "Missing import: package:flutter/foundation.dart",
+      "file": "lib/screens/purchases/widgets/upload_area.dart",
+      "root_cause": "Module(s) not imported: package:flutter/foundation.dart",
+      "fix": "Added import(s) for package:flutter/foundation.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:20:13.447Z"
+    },
+    {
+      "id": "bug-053",
+      "timestamp": "2026-05-09T15:20:42.283Z",
+      "error_message": "Missing await",
+      "file": "lib/screens/purchases/widgets/upload_area.dart",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call | Also: await _validateAndSelectImage(image);",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-09T15:20:54.559Z"
+    },
+    {
+      "id": "bug-054",
+      "timestamp": "2026-05-09T15:21:16.704Z",
+      "error_message": "Missing import: package:flutter/foundation.dart",
+      "file": "lib/screens/purchases/widgets/payment_proof_preview.dart",
+      "root_cause": "Module(s) not imported: package:flutter/foundation.dart",
+      "fix": "Added import(s) for package:flutter/foundation.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:21:16.704Z"
+    },
+    {
+      "id": "bug-055",
+      "timestamp": "2026-05-09T15:21:47.640Z",
+      "error_message": "Missing error handling in unknown",
+      "file": "lib/screens/purchases/widgets/payment_proof_preview.dart",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:21:47.640Z"
+    },
+    {
+      "id": "bug-056",
+      "timestamp": "2026-05-09T15:22:22.589Z",
+      "error_message": "Missing error handling in unknown",
+      "file": "lib/screens/purchases/upload_payment_page.dart",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:22:22.589Z"
+    },
+    {
+      "id": "bug-057",
+      "timestamp": "2026-05-09T15:25:00.000Z",
+      "error_message": "Upload bukti pembayaran gagal mengunggah gambar",
+      "file": "lib/services/purchase_service.dart, lib/screens/purchases/widgets/upload_area.dart, lib/screens/purchases/widgets/payment_proof_preview.dart, lib/screens/purchases/upload_payment_page.dart",
+      "root_cause": "Flutter Web image_picker returns browser blob-backed XFile values, but upload and preview logic used File/path APIs that only work on mobile/desktop file systems.",
+      "fix": "Changed multipart upload to use XFile.readAsBytes on Web, changed validation and preview to avoid dart:io File on Web, and wired the replace-image action to reopen the image picker.",
+      "tags": [
+        "upload",
+        "flutter-web",
+        "image-picker",
+        "multipart",
+        "payment-proof"
+      ],
+      "related_bugs": [
+        "bug-050",
+        "bug-052",
+        "bug-054"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T15:25:00.000Z"
     }
   ]
 }

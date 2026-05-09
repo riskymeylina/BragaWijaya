@@ -1,18 +1,13 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-04-29T01:10:00.000Z
-> Files: 2 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T15:22:34.402Z
+> Files: 29 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
+- `pubspec.yaml` — Dart/Flutter package manifest (~388 tok)
 
 ## ./backend/migrations/
-
-### 0003_create_properties.sql
-- Seed properti kini diposisikan sebagai listing jual, bukan staycation/sewa, dengan promo, deskripsi, dan harga yang disesuaikan.
-
-### 0009_update_properties_for_sale.sql
-- Migrasi pembaruan untuk menyamakan data properti yang sudah ada ke copy penjualan dan harga jual yang konsisten.
 
 
 ## ./backend/src/controllers/
@@ -23,22 +18,11 @@
 
 ## ./backend/src/scripts/
 
-### migrate.js
-- Runner migrasi utama kini diekspor sebagai fungsi agar bisa dipakai ulang oleh script fresh.
-
-### migrateFresh.js
-- Script fresh reset menghapus database target, membuat ulang database, lalu menjalankan pipeline migrasi yang sama.
 
 ## ./backend/src/services/
 
 
 ## ./lib/models/
-
-
-## ./lib/screens/home/
-
-### home_page.dart
-- Subtitle kategori Kos diubah dari nuansa sewa harian-bulanan menjadi aset investasi agar konsisten dengan model jual properti.
 
 
 ## ./lib/screens/auth/
@@ -53,36 +37,19 @@
 ## ./lib/screens/consultation/
 
 
+## ./lib/screens/home/
+
+
 ## ./lib/screens/like/
 
-### liked_properties_section.dart
-- UI section Halaman Suka dipisah dari Home untuk modularisasi fitur likes tanpa mengubah tampilan.
-- Menampilkan layout recent-like plus history list ala referensi, dengan data dari LikedPropertiesStore dan tanpa CTA jelajah di halaman.
-- Runtime-safe after removing the Container.color/decoration conflict in the recent liked card.
-- ~320 tokens
+
+## ./lib/screens/property/
 
 
 ## ./lib/screens/surveys/
 
 
 ## ./lib/services/
-
-### property_service.dart
-- Format harga properti kini memakai currency Rupiah penuh dari `intl` supaya nominal jual tampil konsisten di seluruh aplikasi.
-
-### liked_properties_store.dart
-- Holds global in-memory liked/favorite property state and listeners for cross-screen sync.
-- Used by property detail and home likes tab to keep UI updated immediately.
-- ~120 tokens
-
-
-## ./lib/screens/property/
-
-### property_detail_page.dart
-- Label harga detail diubah dari `/Night` menjadi konteks harga jual.
-
-### property_preferences_page.dart
-- Section harga preferensi diseragamkan menjadi `Rentang Harga Properti`.
 
 
 ## ./lib/widgets/
@@ -742,6 +709,12 @@
 ## .dart_tool/chrome-device/Default/parcel_tracking_db/
 
 
+## C:/Users/acer/.claude/plans/
+
+- `buat-dan-lakukan-proses-lexical-brooks.md` — Fitur Pembelian Properti — End-to-End Plan (~2681 tok)
+- `gentle-baking-quilt.md` — Purchase Form & Payment Upload Aesthetic Redesign (~4388 tok)
+- `ubah-form-pemesanan-properti-playful-avalanche.md` — Ubah Form Pemesanan Properti Menjadi Checkout Modern (~1289 tok)
+
 ## C:/Users/charl/.claude/plans/
 
 
@@ -750,36 +723,44 @@
 
 ## backend/migrations/
 
+- `0010_create_property_purchases.sql` — SQL: tables: property_purchases (~446 tok)
 
 ## backend/src/
 
+- `app.js` — API routes: GET (1 endpoints) (~840 tok)
 
 ## backend/src/config/
 
 
 ## backend/src/controllers/
 
+- `purchaseController.js` — API routes: GET (1 endpoints) (~2449 tok)
 
 ## backend/src/middleware/
 
+- `paymentProofUploadMiddleware.js` — fs: ensureUploadDirectory, fileFilter (~361 tok)
 
 ## backend/src/routes/
 
+- `purchaseRoutes.js` — API routes: POST, GET, PATCH (6 endpoints) (~266 tok)
 
 ## backend/src/scripts/
 
 
 ## backend/src/services/
 
+- `purchaseService.js` — pool: findPurchaseById, findPurchasesByBuyerId, findAllPurchases + 5 more (~1181 tok)
 
 ## backend/src/utils/
 
 
 ## lib/
 
+- `main.dart` — Stateless widget: _VerificationRequiredScreen (~2051 tok)
 
 ## lib/models/
 
+- `purchase_order_model.dart` — Class: PurchaseOrderModel (~1069 tok)
 
 ## lib/screens/auth/
 
@@ -792,19 +773,40 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~20284 tok)
+- `home_page.dart` — Stateful widget: HomePage (~22013 tok)
 
 ## lib/screens/profile/
 
 
 ## lib/screens/property/
 
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~7240 tok)
+
+## lib/screens/purchases/
+
+- `manage_purchases_page.dart` — Stateful widget: ManagePurchasesPage (~5222 tok)
+- `purchase_form_page.dart` — Stateful widget: PurchaseFormPage (~4084 tok)
+- `purchase_status_page.dart` — Stateful widget: PurchaseStatusPage (~5839 tok)
+- `upload_payment_page.dart` — Stateful widget: UploadPaymentPage (~3336 tok)
+
+## lib/screens/purchases/widgets/
+
+- `form_field.dart` — Stateful widget: FormField (~2035 tok)
+- `form_section.dart` — Stateful widget: FormSection (~1260 tok)
+- `payment_method_selector.dart` — Stateful widget: PaymentMethodSelector (~1114 tok)
+- `payment_proof_preview.dart` — Stateful widget: PaymentProofPreview (~2839 tok)
+- `price_breakdown.dart` — Stateful widget: PriceBreakdown (~1003 tok)
+- `purchase_theme.dart` — Class: PurchaseTheme (~1652 tok)
+- `requirements_checker.dart` — Stateless widget: RequirementsChecker (~1720 tok)
+- `review_summary_card.dart` — Stateful widget: ReviewSummaryCard (~2725 tok)
+- `upload_area.dart` — Stateful widget: UploadArea (~3205 tok)
 
 ## lib/screens/surveys/
 
 
 ## lib/services/
 
+- `purchase_service.dart` — Class: PurchaseService (~1924 tok)
 
 ## lib/widgets/
 

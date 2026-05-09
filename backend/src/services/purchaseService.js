@@ -1,0 +1,178 @@
+const pool = require('../config/db');
+
+const SELECT_COLUMNS = `
+  pp.id,
+  pp.buyer_user_id,
+  pp.property_id,
+  pp.payment_method,
+  pp.buyer_name_snapshot,
+  pp.buyer_phone_snapshot,
+  pp.buyer_address_snapshot,
+  pp.notes,
+  pp.status,
+  pp.payment_proof_path,
+  pp.payment_proof_uploaded_at,
+  pp.processed_by_user_id,
+  pp.processed_by_name,
+  pp.rejection_reason,
+  pp.processed_at,
+  pp.created_at,
+  pp.updated_at,
+  p.title    AS property_title,
+  p.location AS property_location,
+  p.price    AS property_price
+`;
+
+const BASE_JOIN = `
+  FROM property_purchases pp
+  INNER JOIN properties p ON p.id = pp.property_id
+`;
+
+async function findPurchaseById(id) {
+  const [rows] = await pool.execute(
+    `SELECT ${SELECT_COLUMNS} ${BASE_JOIN} WHERE pp.id = ? LIMIT 1`,
+    [id],
+  );
+  return rows[0] || null;
+}
+
+async function findPurchasesByBuyerId(buyerUserId) {
+  const [rows] = await pool.execute(
+    `SELECT ${SELECT_COLUMNS} ${BASE_JOIN}
+     WHERE pp.buyer_user_id = ?
+     ORDER BY FIELD(pp.status,
+       'pending_payment',
+       'payment_uploaded',
+       'payment_review',
+       'confirmed',
+       'rejected'
+     ), pp.created_at DESC`,
+    [buyerUserId],
+  );
+  return rows;
+}
+
+async function findAllPurchases({ status } = {}) {
+  const params = [];
+  const conditions = [];
+
+  if (status) {
+    conditions.push('pp.status = ?');
+    params.push(status);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const [rows] = await pool.execute(
+    `SELECT ${SELECT_COLUMNS} ${BASE_JOIN}
+     ${whereClause}
+     ORDER BY FIELD(pp.status,
+       'pending_payment',
+       'payment_uploaded',
+       'payment_review',
+       'confirmed',
+       'rejected'
+     ), pp.created_at DESC`,
+    params,
+  );
+  return rows;
+}
+
+async function createPurchase({
+  buyerUserId,
+  propertyId,
+  paymentMethod,
+  buyerNameSnapshot,
+  buyerPhoneSnapshot,
+  buyerAddressSnapshot,
+  notes,
+}) {
+  const [result] = await pool.execute(
+    `INSERT INTO property_purchases (
+       buyer_user_id, property_id, payment_method,
+       buyer_name_snapshot, buyer_phone_snapshot, buyer_address_snapshot,
+       notes, status
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_payment')`,
+    [
+      buyerUserId,
+      propertyId,
+      paymentMethod,
+      buyerNameSnapshot,
+      buyerPhoneSnapshot || null,
+      buyerAddressSnapshot || null,
+      notes || null,
+    ],
+  );
+
+  return findPurchaseById(result.insertId);
+}
+
+async function setPaymentProof({ id, paymentProofPath }) {
+  await pool.execute(
+    `UPDATE property_purchases
+     SET status = 'payment_uploaded',
+         payment_proof_path = ?,
+         payment_proof_uploaded_at = NOW()
+     WHERE id = ? AND status = 'pending_payment'`,
+    [paymentProofPath, id],
+  );
+  return findPurchaseById(id);
+}
+
+async function updatePurchaseStatus({
+  id,
+  status,
+  rejectionReason,
+  processedByUserId,
+  processedByName,
+}) {
+  await pool.execute(
+    `UPDATE property_purchases
+     SET status = ?,
+         rejection_reason = ?,
+         processed_by_user_id = ?,
+         processed_by_name = ?,
+         processed_at = NOW()
+     WHERE id = ?`,
+    [status, rejectionReason || null, processedByUserId, processedByName, id],
+  );
+  return findPurchaseById(id);
+}
+
+async function findPropertyForPurchase(propertyId) {
+  const [rows] = await pool.execute(
+    `SELECT id, title, location, status FROM properties WHERE id = ? LIMIT 1`,
+    [propertyId],
+  );
+  return rows[0] || null;
+}
+
+async function findBuyerProfile(userId) {
+  const [rows] = await pool.execute(
+    `SELECT u.name,
+            ubp.whatsapp,
+            ubp.recipient_name,
+            ubp.address_line,
+            ubp.district,
+            ubp.city,
+            ubp.province,
+            ubp.postal_code
+     FROM users u
+     LEFT JOIN user_buyer_profiles ubp ON ubp.user_id = u.id
+     WHERE u.id = ?
+     LIMIT 1`,
+    [userId],
+  );
+  return rows[0] || null;
+}
+
+module.exports = {
+  findPurchaseById,
+  findPurchasesByBuyerId,
+  findAllPurchases,
+  createPurchase,
+  setPaymentProof,
+  updatePurchaseStatus,
+  findPropertyForPurchase,
+  findBuyerProfile,
+};

@@ -5,6 +5,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const propertyRoutes = require('./routes/propertyRoutes');
 const surveyRoutes = require('./routes/surveyRoutes');
+const purchaseRoutes = require('./routes/purchaseRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { getAllowedCorsOrigins } = require('./config/security');
 
@@ -88,6 +89,16 @@ app.use(
     },
   }),
 );
+app.use(
+  '/uploads/payment-proofs',
+  express.static(path.join(__dirname, '..', 'uploads', 'payment-proofs'), {
+    index: false,
+    redirect: false,
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  }),
+);
 
 app.get('/api/health', (req, res) => {
   res.json({ message: 'Backend berjalan' });
@@ -96,6 +107,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/surveys', surveyRoutes);
+app.use('/api/purchases', purchaseRoutes);
 app.use(errorHandler);
 
 module.exports = app;

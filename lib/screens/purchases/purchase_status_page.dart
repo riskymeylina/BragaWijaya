@@ -1,0 +1,743 @@
+import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+
+import '../../models/purchase_order_model.dart';
+import '../../services/purchase_service.dart';
+import 'widgets/purchase_theme.dart';
+
+class PurchaseStatusPage extends StatefulWidget {
+  const PurchaseStatusPage({super.key});
+
+  @override
+  State<PurchaseStatusPage> createState() => _PurchaseStatusPageState();
+}
+
+class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
+  final PurchaseService _purchaseService = PurchaseService();
+
+  bool _isLoading = true;
+  bool _isLocaleReady = false;
+  String? _errorMessage;
+  List<PurchaseOrderModel> _orders = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _preparePage();
+  }
+
+  Future<void> _preparePage() async {
+    await initializeDateFormatting('id_ID');
+    if (!mounted) return;
+
+    setState(() => _isLocaleReady = true);
+    await _loadOrders();
+  }
+
+  Future<void> _loadOrders() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final response = await _purchaseService.getMyOrders();
+    if (!mounted) return;
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      setState(() {
+        _orders = _purchaseService.parseOrders(response.body);
+        _isLoading = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _errorMessage = _purchaseService.parseMessage(response.body);
+      _isLoading = false;
+    });
+  }
+
+  String _formatDate(String? value) {
+    final raw = value?.trim();
+    if (raw == null || raw.isEmpty) return '-';
+
+    try {
+      return DateFormat('d MMM y, HH:mm', 'id_ID').format(DateTime.parse(raw));
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  String _formatPrice(double price) {
+    final formatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
+    return formatter.format(price);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: PurchaseTheme.checkoutBackground,
+      appBar: AppBar(
+        title: const Text(
+          'Status Pemesanan',
+          style: PurchaseTheme.checkoutTitle,
+        ),
+        centerTitle: true,
+        backgroundColor: PurchaseTheme.cardBackground,
+        foregroundColor: const Color(0xFF171717),
+        elevation: 0,
+      ),
+      body: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
+    );
+  }
+
+  Widget _buildBody() {
+    if (!_isLocaleReady || _isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        children: [
+          _MessageCard(
+            title: 'Gagal memuat status pemesanan',
+            message: _errorMessage!,
+            actionLabel: 'Coba lagi',
+            onPressed: _loadOrders,
+          ),
+        ],
+      );
+    }
+
+    if (_orders.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(24),
+        children: const [_EmptyStatusCard()],
+      );
+    }
+
+    final latestOrder = _orders.first;
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      children: [
+        _StatusHeroCard(
+          order: latestOrder,
+          formatPrice: _formatPrice,
+          formatDate: _formatDate,
+          onUploadProof: latestOrder.canUploadProof
+              ? () => Navigator.pushNamed(
+                  context,
+                  '/upload-payment',
+                  arguments: latestOrder,
+                ).then((_) => _loadOrders())
+              : null,
+        ),
+        const SizedBox(height: 22),
+        const Text(
+          'Riwayat Pemesanan',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF171717),
+            fontFamily: 'TomatoGrotesk',
+          ),
+        ),
+        const SizedBox(height: 12),
+        ..._orders.map(
+          (order) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _PurchaseStatusTile(
+              order: order,
+              formatDate: _formatDate,
+              formatPrice: _formatPrice,
+              onUploadProof: order.canUploadProof
+                  ? () => Navigator.pushNamed(
+                      context,
+                      '/upload-payment',
+                      arguments: order,
+                    ).then((_) => _loadOrders())
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusHeroCard extends StatelessWidget {
+  const _StatusHeroCard({
+    required this.order,
+    required this.formatPrice,
+    required this.formatDate,
+    this.onUploadProof,
+  });
+
+  final PurchaseOrderModel order;
+  final String Function(double) formatPrice;
+  final String Function(String?) formatDate;
+  final VoidCallback? onUploadProof;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = _statusBadge(order.status);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 24, 18, 18),
+      decoration: BoxDecoration(
+        color: PurchaseTheme.cardBackground,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: PurchaseTheme.dividerColor),
+        boxShadow: PurchaseTheme.shadowsSmall,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 74,
+            height: 74,
+            decoration: const BoxDecoration(
+              color: Color(0xFFEAF8EF),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.check_circle_outline_rounded,
+              color: PurchaseTheme.success,
+              size: 44,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Pemesanan Berhasil',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF171717),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _statusDescription(order.status),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF777777),
+              height: 1.45,
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(height: 1, color: PurchaseTheme.dividerColor),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              _PropertyThumb(size: 58),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      order.propertyTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF171717),
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      order.propertyLocation,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF777777),
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Text(
+                'x1',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF303030),
+                  fontFamily: 'TomatoGrotesk',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _DetailRow(label: 'Harga', value: formatPrice(order.propertyPrice)),
+          _DetailRow(label: 'Metode Pembayaran', value: order.paymentMethod),
+          _DetailRow(
+            label: 'Tanggal Pesan',
+            value: formatDate(order.createdAt),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: badge.background,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              badge.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: badge.foreground,
+                fontFamily: 'TomatoGrotesk',
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: onUploadProof,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: onUploadProof == null
+                    ? const Color(0xFFE8E8E8)
+                    : PurchaseTheme.navy,
+                foregroundColor: onUploadProof == null
+                    ? const Color(0xFF888888)
+                    : Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: Text(
+                onUploadProof == null
+                    ? 'Bukti Sedang Diproses'
+                    : 'Upload Bukti Pembayaran',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'TomatoGrotesk',
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+              onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/home',
+                (route) => false,
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: PurchaseTheme.navy,
+                side: const BorderSide(color: Color(0xFFD4D7EA)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: const Text(
+                'Kembali ke Beranda',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'TomatoGrotesk',
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PurchaseStatusTile extends StatelessWidget {
+  const _PurchaseStatusTile({
+    required this.order,
+    required this.formatDate,
+    required this.formatPrice,
+    this.onUploadProof,
+  });
+
+  final PurchaseOrderModel order;
+  final String Function(String?) formatDate;
+  final String Function(double) formatPrice;
+  final VoidCallback? onUploadProof;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = _statusBadge(order.status);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: PurchaseTheme.cardBackground,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PurchaseTheme.dividerColor),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _PropertyThumb(size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      order.propertyTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF171717),
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      formatDate(order.createdAt),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF777777),
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: badge.background,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  badge.label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: badge.foreground,
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  formatPrice(order.propertyPrice),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF171717),
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+              ),
+              if (onUploadProof != null)
+                TextButton(
+                  onPressed: onUploadProof,
+                  child: const Text('Upload Bukti'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PropertyThumb extends StatelessWidget {
+  const _PropertyThumb({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFDD096), Color(0xFF8E4E16)],
+        ),
+      ),
+      child: Icon(
+        Icons.home_work_rounded,
+        color: Colors.white,
+        size: size * 0.48,
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF777777),
+                fontFamily: 'TomatoGrotesk',
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF303030),
+                height: 1.35,
+                fontFamily: 'TomatoGrotesk',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageCard extends StatelessWidget {
+  const _MessageCard({
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: PurchaseTheme.cardBackground,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: PurchaseTheme.dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF171717),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF6D5540),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: onPressed, child: Text(actionLabel)),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyStatusCard extends StatelessWidget {
+  const _EmptyStatusCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: PurchaseTheme.cardBackground,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: PurchaseTheme.dividerColor),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 74,
+            height: 74,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFF3D9),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.receipt_long_rounded,
+              size: 38,
+              color: Color(0xFF9A6700),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Belum Ada Pemesanan',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF171717),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Status pemesanan properti Anda akan tampil di halaman ini setelah melakukan checkout.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF777777),
+              height: 1.45,
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/home',
+                (route) => false,
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: PurchaseTheme.navy,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: const Text('Cari Properti'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBadgeStyle {
+  const _StatusBadgeStyle({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+}
+
+_StatusBadgeStyle _statusBadge(String status) {
+  switch (status) {
+    case 'confirmed':
+      return const _StatusBadgeStyle(
+        label: 'Dikonfirmasi',
+        background: Color(0xFFE6F6EC),
+        foreground: Color(0xFF1F7A45),
+      );
+    case 'rejected':
+      return const _StatusBadgeStyle(
+        label: 'Ditolak',
+        background: Color(0xFFFCE8E6),
+        foreground: Color(0xFFC0392B),
+      );
+    case 'payment_uploaded':
+      return const _StatusBadgeStyle(
+        label: 'Bukti Diunggah',
+        background: Color(0xFFE3EFFD),
+        foreground: Color(0xFF1E5FAF),
+      );
+    case 'payment_review':
+      return const _StatusBadgeStyle(
+        label: 'Sedang Ditinjau',
+        background: Color(0xFFEDE7F6),
+        foreground: Color(0xFF5E35B1),
+      );
+    default:
+      return const _StatusBadgeStyle(
+        label: 'Menunggu Pembayaran',
+        background: Color(0xFFFFF3D9),
+        foreground: Color(0xFF9A6700),
+      );
+  }
+}
+
+String _statusDescription(String status) {
+  switch (status) {
+    case 'confirmed':
+      return 'Pesanan Anda sudah dikonfirmasi oleh tim marketing.';
+    case 'rejected':
+      return 'Pesanan Anda belum dapat diproses. Silakan cek detail riwayat pemesanan.';
+    case 'payment_uploaded':
+    case 'payment_review':
+      return 'Bukti pembayaran sudah diterima dan sedang ditinjau oleh tim kami.';
+    default:
+      return 'Pesanan sudah dibuat. Silakan unggah bukti pembayaran agar tim kami dapat memprosesnya.';
+  }
+}

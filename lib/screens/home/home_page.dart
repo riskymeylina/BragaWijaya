@@ -1548,7 +1548,11 @@ class _HomePageState extends State<HomePage> {
           icon: Icons.analytics_rounded,
           items: [
             HomeProfileMenuItem(label: 'Laporan Penjualan Properti', icon: Icons.bar_chart_rounded),
-            HomeProfileMenuItem(label: 'Laporan Pemesanan', icon: Icons.assignment_rounded),
+            HomeProfileMenuItem(
+              label: 'Laporan Pemesanan',
+              icon: Icons.assignment_rounded,
+              route: '/manage-purchases',
+            ),
             HomeProfileMenuItem(label: 'Laporan Ketersediaan Properti', icon: Icons.domain_rounded),
             HomeProfileMenuItem(label: 'Cetak Invoice / Data Transaksi', icon: Icons.receipt_long_rounded),
           ],
@@ -1575,7 +1579,11 @@ class _HomePageState extends State<HomePage> {
           title: 'Verifikasi & Konfirmasi',
           icon: Icons.fact_check_rounded,
           items: [
-            HomeProfileMenuItem(label: 'Verifikasi Bukti Transaksi', icon: Icons.verified_user_rounded),
+            HomeProfileMenuItem(
+              label: 'Verifikasi Bukti Transaksi',
+              icon: Icons.verified_user_rounded,
+              route: '/manage-purchases',
+            ),
             HomeProfileMenuItem(label: 'Konfirmasi Ketersediaan Properti', icon: Icons.home_work_rounded),
             HomeProfileMenuItem(label: 'Rekap Data Transaksi Saya', icon: Icons.summarize_rounded),
           ],
@@ -1607,8 +1615,16 @@ class _HomePageState extends State<HomePage> {
             icon: Icons.event_note_rounded,
             route: '/buyer-survey-requests',
           ),
-          HomeProfileMenuItem(label: 'Status Pemesanan & Konfirmasi', icon: Icons.assignment_turned_in_rounded),
-          HomeProfileMenuItem(label: 'Upload Bukti Transaksi Uang Muka', icon: Icons.upload_file_rounded),
+          HomeProfileMenuItem(
+            label: 'Status Pemesanan & Konfirmasi',
+            icon: Icons.assignment_turned_in_rounded,
+            route: '/purchase-status',
+          ),
+          HomeProfileMenuItem(
+            label: 'Upload Bukti Transaksi Uang Muka',
+            icon: Icons.upload_file_rounded,
+            route: '/purchase-status',
+          ),
         ],
       ),
     ];

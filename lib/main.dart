@@ -18,6 +18,11 @@ import 'screens/profile/buyer_address_page.dart';
 import 'screens/profile/buyer_contact_page.dart';
 import 'screens/surveys/buyer_survey_requests_page.dart';
 import 'screens/surveys/marketing_survey_requests_page.dart';
+import 'screens/purchases/purchase_form_page.dart';
+import 'screens/purchases/purchase_status_page.dart';
+import 'screens/purchases/upload_payment_page.dart';
+import 'screens/purchases/manage_purchases_page.dart';
+import 'models/purchase_order_model.dart';
 
 const Set<String> _publicRoutes = {
   '/splash',
@@ -37,6 +42,10 @@ const Set<String> _verifiedOnlyRoutes = {
   '/buyer-survey-requests',
   '/marketing-survey-requests',
   '/notifications',
+  '/purchase-form',
+  '/purchase-status',
+  '/upload-payment',
+  '/manage-purchases',
 };
 
 Route<dynamic> _buildGuardedRoute({
@@ -144,6 +153,42 @@ class MyApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/purchase-form') {
+          final args = settings.arguments as Map<String, dynamic>?;
+          if (args == null) {
+            return MaterialPageRoute(
+              builder: (_) => const Scaffold(
+                body: Center(child: Text('Data properti tidak ditemukan')),
+              ),
+            );
+          }
+
+          return _buildGuardedRoute(
+            settings: settings,
+            builder: (_) => PurchaseFormPage(
+              propertyId: args['propertyId'] as int,
+              propertyTitle: args['propertyTitle'] as String,
+              propertyPrice: args['propertyPrice'] as int,
+            ),
+          );
+        }
+
+        if (settings.name == '/upload-payment') {
+          final order = settings.arguments as PurchaseOrderModel?;
+          if (order == null) {
+            return MaterialPageRoute(
+              builder: (_) => const Scaffold(
+                body: Center(child: Text('Data pemesanan tidak ditemukan')),
+              ),
+            );
+          }
+
+          return _buildGuardedRoute(
+            settings: settings,
+            builder: (_) => UploadPaymentPage(order: order),
+          );
+        }
+
         final builders = <String, WidgetBuilder>{
           '/splash': (context) => const SplashScreen(),
           '/onboarding': (context) => const OnboardingScreen(),
@@ -161,6 +206,8 @@ class MyApp extends StatelessWidget {
           '/buyer-contact': (context) => const BuyerContactPage(),
           '/buyer-survey-requests': (context) => const BuyerSurveyRequestsPage(),
           '/marketing-survey-requests': (context) => const MarketingSurveyRequestsPage(),
+          '/purchase-status': (context) => const PurchaseStatusPage(),
+          '/manage-purchases': (context) => const ManagePurchasesPage(),
         };
 
         final builder = builders[settings.name];
