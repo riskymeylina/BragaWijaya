@@ -568,3 +568,74 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+## Session: 2026-05-08 22:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:17 | Created C:/Users/acer/.claude/plans/buat-dan-lakukan-proses-lexical-brooks.md | — | ~2860 |
+| 23:27 | Created backend/migrations/0010_create_property_purchases.sql | — | ~446 |
+| 23:28 | Created backend/src/middleware/paymentProofUploadMiddleware.js | — | ~361 |
+| 23:29 | Created backend/src/services/purchaseService.js | — | ~1181 |
+| 23:31 | Created backend/src/controllers/purchaseController.js | — | ~2449 |
+| 23:32 | Created backend/src/routes/purchaseRoutes.js | — | ~266 |
+| 23:32 | Edited backend/src/app.js | 1→2 lines | ~33 |
+| 23:33 | Edited backend/src/app.js | modified setHeaders() | ~140 |
+| 23:33 | Edited backend/src/app.js | 1→2 lines | ~24 |
+| 23:34 | Created lib/models/purchase_order_model.dart | — | ~1069 |
+| 23:35 | Created lib/services/purchase_service.dart | — | ~1826 |
+| 23:42 | Created lib/screens/purchases/purchase_form_page.dart | — | ~3550 |
+| 23:44 | Created lib/screens/purchases/purchase_status_page.dart | — | ~3138 |
+| 23:44 | Created lib/screens/purchases/upload_payment_page.dart | — | ~2853 |
+| 23:47 | Created lib/screens/purchases/manage_purchases_page.dart | — | ~5222 |
+| 23:49 | Edited lib/main.dart | added 5 import(s) | ~101 |
+| 23:49 | Edited lib/main.dart | 8→12 lines | ~74 |
+| 23:50 | Edited lib/main.dart | added 4 condition(s) | ~453 |
+| 23:52 | Edited lib/main.dart | 1→3 lines | ~63 |
+| 23:54 | Edited lib/screens/property/property_detail_page.dart | added 1 condition(s) | ~155 |
+| 00:07 | Edited lib/screens/home/home_page.dart | expanded (+8 lines) | ~99 |
+| 00:11 | Edited lib/screens/home/home_page.dart | 16→20 lines | ~251 |
+| 00:12 | Edited lib/screens/home/home_page.dart | 1→5 lines | ~48 |
+| 00:13 | Edited lib/screens/purchases/purchase_form_page.dart | 4→2 lines | ~20 |
+
+## Session: 2026-05-09 10:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 10:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:56 | Edited lib/screens/property/property_detail_page.dart | modified SizedBox() | ~158 |
+| 10:59 | Fixed property_detail_page: removed invalid _property reference (bug-043); verified backend APIs running | lib/screens/property/property_detail_page.dart | success | ~300 |

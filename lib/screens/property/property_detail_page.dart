@@ -425,8 +425,15 @@ class _PropertyDetailContent extends StatelessWidget {
                   height: 56,
                   child: ElevatedButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Fitur booking akan ditambahkan berikutnya.')),
+                      if (property == null) return;
+                      Navigator.pushNamed(
+                        context,
+                        '/purchase-form',
+                        arguments: {
+                          'propertyId': property.id,
+                          'propertyTitle': property.title,
+                          'propertyPrice': property.price,
+                        },
                       );
                     },
                     style: ElevatedButton.styleFrom(
