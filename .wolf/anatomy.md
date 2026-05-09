@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T15:22:34.402Z
-> Files: 29 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T16:32:01.874Z
+> Files: 38 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -713,17 +713,22 @@
 
 - `buat-dan-lakukan-proses-lexical-brooks.md` — Fitur Pembelian Properti — End-to-End Plan (~2681 tok)
 - `gentle-baking-quilt.md` — Purchase Form & Payment Upload Aesthetic Redesign (~4388 tok)
-- `ubah-form-pemesanan-properti-playful-avalanche.md` — Ubah Form Pemesanan Properti Menjadi Checkout Modern (~1289 tok)
+- `ubah-form-pemesanan-properti-playful-avalanche.md` — Migrasi Role Menjadi Enum: staf, admin, pembeli (~1644 tok)
 
 ## C:/Users/charl/.claude/plans/
 
 
 ## backend/
 
+- `schema.sql` — Database schema (~1829 tok)
 
 ## backend/migrations/
 
+- `0001_init_users.sql` — SQL: tables: users (~145 tok)
+- `0006_create_survey_requests.sql` — SQL: tables: survey_requests (~1466 tok)
+- `0007_create_user_property_preferences.sql` — SQL: tables: user_property_preferences (~443 tok)
 - `0010_create_property_purchases.sql` — SQL: tables: property_purchases (~446 tok)
+- `0011_update_user_roles_to_enum.sql` (~64 tok)
 
 ## backend/src/
 
@@ -734,7 +739,7 @@
 
 ## backend/src/controllers/
 
-- `purchaseController.js` — API routes: GET (1 endpoints) (~2449 tok)
+- `purchaseController.js` — API routes: GET (1 endpoints) (~2450 tok)
 
 ## backend/src/middleware/
 
@@ -742,13 +747,16 @@
 
 ## backend/src/routes/
 
-- `purchaseRoutes.js` — API routes: POST, GET, PATCH (6 endpoints) (~266 tok)
+- `authRoutes.js` — API routes: POST, GET, PATCH (13 endpoints) (~486 tok)
+- `purchaseRoutes.js` — API routes: POST, GET, PATCH (6 endpoints) (~264 tok)
+- `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~190 tok)
 
 ## backend/src/scripts/
 
 
 ## backend/src/services/
 
+- `authService.js` — pool: createError, findUserByEmail, findUserById + 22 more (~3450 tok)
 - `purchaseService.js` — pool: findPurchaseById, findPurchasesByBuyerId, findAllPurchases + 5 more (~1181 tok)
 
 ## backend/src/utils/
@@ -773,7 +781,7 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~22013 tok)
+- `home_page.dart` — Stateful widget: HomePage (~22012 tok)
 
 ## lib/screens/profile/
 
@@ -806,6 +814,7 @@
 
 ## lib/services/
 
+- `auth_service.dart` — Class: UserRoles (~4117 tok)
 - `purchase_service.dart` — Class: PurchaseService (~1924 tok)
 
 ## lib/widgets/

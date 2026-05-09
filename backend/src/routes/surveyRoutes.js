@@ -6,9 +6,9 @@ const router = express.Router();
 
 router.use(requireAuth);
 
-router.post('/', requireRole('buyer'), surveyController.createSurveyRequest);
-router.get('/my-requests', requireRole('buyer'), surveyController.listMySurveyRequests);
-router.get('/requests', requireRole('marketing', 'admin'), surveyController.listSurveyRequestsForMarketing);
-router.patch('/:id/status', requireRole('marketing', 'admin'), surveyController.updateSurveyRequestStatus);
+router.post('/', requireRole('pembeli'), surveyController.createSurveyRequest);
+router.get('/my-requests', requireRole('pembeli'), surveyController.listMySurveyRequests);
+router.get('/requests', requireRole('staf', 'admin'), surveyController.listSurveyRequestsForMarketing);
+router.patch('/:id/status', requireRole('staf', 'admin'), surveyController.updateSurveyRequestStatus);
 
 module.exports = router;

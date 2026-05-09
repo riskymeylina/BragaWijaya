@@ -42,11 +42,11 @@ SELECT
   90 AS min_land_area,
   'Mencari properti siap huni dengan akses jalan utama yang mudah.' AS notes
 FROM users buyer
-WHERE buyer.role = 'buyer'
+WHERE buyer.role = 'pembeli'
   AND buyer.id = (
     SELECT MIN(id)
     FROM users
-    WHERE role = 'buyer'
+    WHERE role = 'pembeli'
   )
   AND NOT EXISTS (
     SELECT 1

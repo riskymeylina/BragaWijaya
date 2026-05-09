@@ -7,11 +7,11 @@ const router = express.Router();
 
 router.use(requireAuth);
 
-router.post('/', requireRole('buyer'), purchaseController.createPurchase);
-router.get('/my-orders', requireRole('buyer'), purchaseController.listMyOrders);
-router.post('/:id/payment-proof', requireRole('buyer'), uploadPaymentProof, purchaseController.uploadPaymentProof);
-router.get('/orders', requireRole('marketing', 'admin'), purchaseController.listAllOrders);
-router.patch('/:id/status', requireRole('marketing', 'admin'), purchaseController.updatePurchaseStatus);
-router.get('/:id', requireRole('buyer', 'marketing', 'admin'), purchaseController.getPurchaseDetail);
+router.post('/', requireRole('pembeli'), purchaseController.createPurchase);
+router.get('/my-orders', requireRole('pembeli'), purchaseController.listMyOrders);
+router.post('/:id/payment-proof', requireRole('pembeli'), uploadPaymentProof, purchaseController.uploadPaymentProof);
+router.get('/orders', requireRole('staf', 'admin'), purchaseController.listAllOrders);
+router.patch('/:id/status', requireRole('staf', 'admin'), purchaseController.updatePurchaseStatus);
+router.get('/:id', requireRole('pembeli', 'staf', 'admin'), purchaseController.getPurchaseDetail);
 
 module.exports = router;

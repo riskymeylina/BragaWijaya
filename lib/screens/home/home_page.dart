@@ -30,9 +30,12 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final AuthService _authService = AuthService();
   final PropertyService _propertyService = PropertyService();
-  final LikedPropertiesStore _likedPropertiesStore = LikedPropertiesStore.instance;
+  final LikedPropertiesStore _likedPropertiesStore =
+      LikedPropertiesStore.instance;
   final ImagePicker _imagePicker = ImagePicker();
-  final PageController _promoController = PageController(viewportFraction: 0.87);
+  final PageController _promoController = PageController(
+    viewportFraction: 0.87,
+  );
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   Timer? _promoTimer;
   bool _isPromoUserInteracting = false;
@@ -41,7 +44,7 @@ class _HomePageState extends State<HomePage> {
   int _activePromoIndex = 0;
   int _activeCategoryIndex = 0;
   String _userName = 'Pengguna';
-  String _userRole = UserRoles.buyer;
+  String _userRole = UserRoles.pembeli;
   String _userLocation = 'Mendeteksi lokasi...';
   String? _profilePhotoPath;
   Uint8List? _profilePhotoBytes;
@@ -55,12 +58,16 @@ class _HomePageState extends State<HomePage> {
   final List<String> _brands = ['Astana', 'Griya', 'Prime', 'Urban', 'Vista'];
   final List<String> _sizes = ['Kecil', 'Sedang', 'Besar', 'XL', '2XL'];
 
-  List<PropertyModel> get _quickRecommendationProperties => _properties.take(4).toList();
+  List<PropertyModel> get _quickRecommendationProperties =>
+      _properties.take(4).toList();
 
   List<PropertyModel> get _selectedCategoryProperties {
-    final selectedCategory = _categories[_activeCategoryIndex].label.toLowerCase();
+    final selectedCategory = _categories[_activeCategoryIndex].label
+        .toLowerCase();
     final filtered = _quickRecommendationProperties
-        .where((property) => property.category.toLowerCase() == selectedCategory)
+        .where(
+          (property) => property.category.toLowerCase() == selectedCategory,
+        )
         .toList();
     return filtered.isNotEmpty ? filtered : _quickRecommendationProperties;
   }
@@ -87,10 +94,13 @@ class _HomePageState extends State<HomePage> {
     final featuredResponse = responses[0];
     final listResponse = responses[1];
 
-    if (featuredResponse.statusCode < 200 || featuredResponse.statusCode >= 300) {
+    if (featuredResponse.statusCode < 200 ||
+        featuredResponse.statusCode >= 300) {
       if (!mounted) return;
       setState(() {
-        _propertyErrorMessage = _propertyService.parseMessage(featuredResponse.body);
+        _propertyErrorMessage = _propertyService.parseMessage(
+          featuredResponse.body,
+        );
         _isLoadingProperties = false;
       });
       return;
@@ -99,13 +109,17 @@ class _HomePageState extends State<HomePage> {
     if (listResponse.statusCode < 200 || listResponse.statusCode >= 300) {
       if (!mounted) return;
       setState(() {
-        _propertyErrorMessage = _propertyService.parseMessage(listResponse.body);
+        _propertyErrorMessage = _propertyService.parseMessage(
+          listResponse.body,
+        );
         _isLoadingProperties = false;
       });
       return;
     }
 
-    final featuredProperties = _propertyService.parseProperties(featuredResponse.body);
+    final featuredProperties = _propertyService.parseProperties(
+      featuredResponse.body,
+    );
     final properties = _propertyService.parseProperties(listResponse.body);
 
     if (!mounted) return;
@@ -163,12 +177,15 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) {
       return;
     }
-    final safeIndex = _featuredProperties.isEmpty ? 0 : index % _featuredProperties.length;
+    final safeIndex = _featuredProperties.isEmpty
+        ? 0
+        : index % _featuredProperties.length;
     setState(() => _activePromoIndex = safeIndex);
   }
 
   bool _handlePromoScrollNotification(ScrollNotification notification) {
-    if (notification is ScrollStartNotification && notification.dragDetails != null) {
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
       _setPromoUserInteracting(true);
     } else if (notification is ScrollEndNotification) {
       _setPromoUserInteracting(false);
@@ -177,7 +194,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _advancePromoPage() {
-    if (!mounted || !_promoController.hasClients || _featuredProperties.length < 2) {
+    if (!mounted ||
+        !_promoController.hasClients ||
+        _featuredProperties.length < 2) {
       return;
     }
 
@@ -201,7 +220,6 @@ class _HomePageState extends State<HomePage> {
       _advancePromoPage();
     });
   }
-
 
   static const List<HomeOfficeBranch> _branches = [
     HomeOfficeBranch(
@@ -324,7 +342,8 @@ class _HomePageState extends State<HomePage> {
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
         final area = (place.subLocality ?? place.locality ?? '').trim();
-        final city = (place.locality ?? place.subAdministrativeArea ?? '').trim();
+        final city = (place.locality ?? place.subAdministrativeArea ?? '')
+            .trim();
         final province = (place.administrativeArea ?? '').trim();
 
         final parts = <String>[];
@@ -366,9 +385,7 @@ class _HomePageState extends State<HomePage> {
 
       final response = await http.get(
         uri,
-        headers: {
-          'Accept': 'application/json',
-        },
+        headers: {'Accept': 'application/json'},
       );
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -386,14 +403,15 @@ class _HomePageState extends State<HomePage> {
       }
 
       final normalizedAddress = Map<String, dynamic>.from(address);
-      final city = (
-        normalizedAddress['city'] ??
-        normalizedAddress['town'] ??
-        normalizedAddress['municipality'] ??
-        normalizedAddress['county'] ??
-        normalizedAddress['state_district'] ??
-        ''
-      ).toString().trim();
+      final city =
+          (normalizedAddress['city'] ??
+                  normalizedAddress['town'] ??
+                  normalizedAddress['municipality'] ??
+                  normalizedAddress['county'] ??
+                  normalizedAddress['state_district'] ??
+                  '')
+              .toString()
+              .trim();
       final province = (normalizedAddress['state'] ?? '').toString().trim();
 
       final parts = <String>[];
@@ -423,13 +441,16 @@ class _HomePageState extends State<HomePage> {
     final launched = await launchUrl(settingsUri);
     if (!launched && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Izinkan akses lokasi pada browser lalu coba lagi.')),
+        const SnackBar(
+          content: Text('Izinkan akses lokasi pada browser lalu coba lagi.'),
+        ),
       );
     }
   }
 
   void _handleLocationTap() {
-    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+    if (_userLocation == 'Izin lokasi ditolak' ||
+        _userLocation == 'Izin lokasi ditolak permanen') {
       _openBrowserLocationSettings();
       return;
     }
@@ -438,7 +459,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   String get _locationHintText {
-    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+    if (_userLocation == 'Izin lokasi ditolak' ||
+        _userLocation == 'Izin lokasi ditolak permanen') {
       return kIsWeb
           ? '$_userLocation • Tap untuk cek izin browser'
           : '$_userLocation • Tap untuk coba lagi';
@@ -448,7 +470,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Color get _locationHintColor {
-    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+    if (_userLocation == 'Izin lokasi ditolak' ||
+        _userLocation == 'Izin lokasi ditolak permanen') {
       return const Color(0xFF9C3F1C);
     }
 
@@ -456,7 +479,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   FontWeight get _locationHintWeight {
-    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+    if (_userLocation == 'Izin lokasi ditolak' ||
+        _userLocation == 'Izin lokasi ditolak permanen') {
       return FontWeight.w700;
     }
 
@@ -464,7 +488,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   TextDecoration get _locationHintDecoration {
-    if (_userLocation == 'Izin lokasi ditolak' || _userLocation == 'Izin lokasi ditolak permanen') {
+    if (_userLocation == 'Izin lokasi ditolak' ||
+        _userLocation == 'Izin lokasi ditolak permanen') {
       return TextDecoration.underline;
     }
 
@@ -496,7 +521,8 @@ class _HomePageState extends State<HomePage> {
       _userName = (session['name'] ?? 'Pengguna').toString();
       _userRole = UserRoles.normalize(session['role']?.toString());
       _profilePhotoPath = session['profilePhotoPath']?.toString();
-      _isSessionVerified = (session['sessionState'] ?? '').toString() == SessionState.verified;
+      _isSessionVerified =
+          (session['sessionState'] ?? '').toString() == SessionState.verified;
     });
   }
 
@@ -514,7 +540,11 @@ class _HomePageState extends State<HomePage> {
         if (!mounted) return;
         setState(() => _profilePhotoBytes = previousBytes);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text((body['message'] ?? 'Upload foto profil gagal').toString())),
+          SnackBar(
+            content: Text(
+              (body['message'] ?? 'Upload foto profil gagal').toString(),
+            ),
+          ),
         );
         return;
       }
@@ -532,7 +562,9 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       setState(() => _profilePhotoBytes = previousBytes);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal mengunggah foto profil. Coba lagi.')),
+        const SnackBar(
+          content: Text('Gagal mengunggah foto profil. Coba lagi.'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -542,7 +574,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildProfileAvatar() {
-    final profilePhotoUrl = _authService.resolveProfilePhotoUrl(_profilePhotoPath);
+    final profilePhotoUrl = _authService.resolveProfilePhotoUrl(
+      _profilePhotoPath,
+    );
 
     if (_profilePhotoBytes != null) {
       return Image.memory(_profilePhotoBytes!, fit: BoxFit.cover);
@@ -555,11 +589,8 @@ class _HomePageState extends State<HomePage> {
         errorBuilder: (_, __, ___) => Image.asset(
           'assets/images/logo.jpg',
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const Icon(
-            Icons.person_rounded,
-            size: 42,
-            color: Colors.white,
-          ),
+          errorBuilder: (_, __, ___) =>
+              const Icon(Icons.person_rounded, size: 42, color: Colors.white),
         ),
       );
     }
@@ -567,17 +598,15 @@ class _HomePageState extends State<HomePage> {
     return Image.asset(
       'assets/images/logo.jpg',
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => const Icon(
-        Icons.person_rounded,
-        size: 42,
-        color: Colors.white,
-      ),
+      errorBuilder: (_, __, ___) =>
+          const Icon(Icons.person_rounded, size: 42, color: Colors.white),
     );
   }
 
-  bool get _canChangeProfilePhoto => !_isUploadingProfilePhoto && _isSessionVerified;
+  bool get _canChangeProfilePhoto =>
+      !_isUploadingProfilePhoto && _isSessionVerified;
 
-  bool get _isMarketing => _userRole == UserRoles.marketing;
+  bool get _isMarketing => _userRole == UserRoles.staf;
   bool get _isAdmin => _userRole == UserRoles.admin;
 
   void _goToRoute(String route) {
@@ -622,7 +651,9 @@ class _HomePageState extends State<HomePage> {
         return;
       case 'pengaturan':
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Menu Pengaturan akan segera tersedia.')),
+          const SnackBar(
+            content: Text('Menu Pengaturan akan segera tersedia.'),
+          ),
         );
         return;
       case 'help':
@@ -640,7 +671,9 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _openBranchMap(HomeOfficeBranch branch) async {
     final encoded = Uri.encodeComponent(branch.mapQuery);
-    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$encoded');
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$encoded',
+    );
 
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && mounted) {
@@ -753,7 +786,10 @@ class _HomePageState extends State<HomePage> {
                       ),
                       TextButton(
                         onPressed: () {},
-                        child: const Text('See All', style: TextStyle(color: Colors.redAccent)),
+                        child: const Text(
+                          'See All',
+                          style: TextStyle(color: Colors.redAccent),
+                        ),
                       ),
                     ],
                   ),
@@ -772,17 +808,30 @@ class _HomePageState extends State<HomePage> {
                         },
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 9,
+                          ),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFFF9A825) : const Color(0xFFF2F2F2),
+                            color: isSelected
+                                ? const Color(0xFFF9A825)
+                                : const Color(0xFFF2F2F2),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: isSelected ? Colors.transparent : Colors.black26),
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.transparent
+                                  : Colors.black26,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (isSelected) ...[
-                                const Icon(Icons.check, size: 14, color: Colors.black),
+                                const Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: Colors.black,
+                                ),
                                 const SizedBox(width: 6),
                               ],
                               Text(
@@ -790,7 +839,9 @@ class _HomePageState extends State<HomePage> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  color: isSelected ? Colors.white : Colors.black87,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.black87,
                                 ),
                               ),
                             ],
@@ -805,7 +856,12 @@ class _HomePageState extends State<HomePage> {
             }
 
             return Container(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).padding.bottom + 10),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                MediaQuery.of(context).padding.bottom + 10,
+              ),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -817,7 +873,13 @@ class _HomePageState extends State<HomePage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Filters', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
+                        const Text(
+                          'Filters',
+                          style: TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         IconButton(
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.close, size: 28),
@@ -825,20 +887,35 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    buildChipGroup(title: 'Brands', items: _brands, selected: selectedBrands),
-                    buildChipGroup(title: 'Size', items: _sizes, selected: selectedSizes),
-                    const Text('Price:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    buildChipGroup(
+                      title: 'Brands',
+                      items: _brands,
+                      selected: selectedBrands,
+                    ),
+                    buildChipGroup(
+                      title: 'Size',
+                      items: _sizes,
+                      selected: selectedSizes,
+                    ),
+                    const Text(
+                      'Price:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         thumbColor: Colors.red,
                         activeTrackColor: Colors.red,
-                        inactiveTrackColor: Colors.red.withValues(alpha:0.2),
+                        inactiveTrackColor: Colors.red.withValues(alpha: 0.2),
                       ),
                       child: Slider(
                         value: selectedPrice,
                         min: 0,
                         max: 100,
-                        onChanged: (value) => setModalState(() => selectedPrice = value),
+                        onChanged: (value) =>
+                            setModalState(() => selectedPrice = value),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -858,7 +935,13 @@ class _HomePageState extends State<HomePage> {
                               shape: const StadiumBorder(),
                               side: const BorderSide(color: Colors.black12),
                             ),
-                            child: const Text('Reset', style: TextStyle(color: Colors.black87, fontSize: 18)),
+                            child: const Text(
+                              'Reset',
+                              style: TextStyle(
+                                color: Colors.black87,
+                                fontSize: 18,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -867,7 +950,9 @@ class _HomePageState extends State<HomePage> {
                             onPressed: () {
                               Navigator.pop(context);
                               ScaffoldMessenger.of(this.context).showSnackBar(
-                                const SnackBar(content: Text('Filter diterapkan')),
+                                const SnackBar(
+                                  content: Text('Filter diterapkan'),
+                                ),
                               );
                             },
                             style: ElevatedButton.styleFrom(
@@ -876,7 +961,13 @@ class _HomePageState extends State<HomePage> {
                               backgroundColor: const Color(0xFFF9A825),
                               foregroundColor: Colors.black,
                             ),
-                            child: const Text('Apply', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                            child: const Text(
+                              'Apply',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -905,7 +996,10 @@ class _HomePageState extends State<HomePage> {
               if (!_isSessionVerified)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   color: const Color(0xFFFFE7C2),
                   child: const Text(
                     'Anda sedang memakai sesi cache. Sambungkan ke server untuk membuka fitur sensitif.',
@@ -1038,7 +1132,9 @@ class _HomePageState extends State<HomePage> {
                   height: 8,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    color: selected ? const Color(0xFFB6651E) : const Color(0xFFD9C3A8),
+                    color: selected
+                        ? const Color(0xFFB6651E)
+                        : const Color(0xFFD9C3A8),
                   ),
                 );
               }),
@@ -1047,7 +1143,8 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 14),
           const HomeSectionHeader(
             title: 'Cabang Kantor',
-            subtitle: 'Pilih kantor terdekat untuk lihat alamat lengkap dan buka di maps.',
+            subtitle:
+                'Pilih kantor terdekat untuk lihat alamat lengkap dan buka di maps.',
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -1107,12 +1204,15 @@ class _HomePageState extends State<HomePage> {
     if (_isAdmin) {
       return HomeSimpleTabView(
         title: 'Laporan Global',
-        subtitle: 'Buat laporan penjualan, pemesanan, ketersediaan, serta invoice.',
+        subtitle:
+            'Buat laporan penjualan, pemesanan, ketersediaan, serta invoice.',
         icon: Icons.analytics_rounded,
         buttonLabel: 'Buat Laporan',
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Generator laporan akan dibuat berikutnya.')),
+            const SnackBar(
+              content: Text('Generator laporan akan dibuat berikutnya.'),
+            ),
           );
         },
       );
@@ -1121,7 +1221,8 @@ class _HomePageState extends State<HomePage> {
     if (_isMarketing) {
       return HomeSimpleTabView(
         title: 'Konfirmasi Survei',
-        subtitle: 'Setujui jadwal survei dan tindak lanjut konsultasi pelanggan.',
+        subtitle:
+            'Setujui jadwal survei dan tindak lanjut konsultasi pelanggan.',
         icon: Icons.event_available_rounded,
         buttonLabel: 'Atur Jadwal',
         onPressed: () {
@@ -1189,7 +1290,11 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 2),
               Row(
                 children: [
-                  const Icon(Icons.place_rounded, size: 14, color: Color(0xFF6D5540)),
+                  const Icon(
+                    Icons.place_rounded,
+                    size: 14,
+                    color: Color(0xFF6D5540),
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: MouseRegion(
@@ -1216,7 +1321,10 @@ class _HomePageState extends State<HomePage> {
         ),
         IconButton(
           onPressed: () => _goToRoute('/notifications'),
-          icon: const Icon(Icons.notifications_none_outlined, color: Color(0xFF3A2B1F)),
+          icon: const Icon(
+            Icons.notifications_none_outlined,
+            color: Color(0xFF3A2B1F),
+          ),
         ),
       ],
     );
@@ -1236,11 +1344,7 @@ class _HomePageState extends State<HomePage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFA5622A),
-              Color(0xFF8F4E1E),
-              Color(0xFF6F3913),
-            ],
+            colors: [Color(0xFFA5622A), Color(0xFF8F4E1E), Color(0xFF6F3913)],
           ),
         ),
         child: SafeArea(
@@ -1301,7 +1405,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 10),
                 Container(
                   height: 1,
-                  color: Colors.white.withValues(alpha:0.22),
+                  color: Colors.white.withValues(alpha: 0.22),
                 ),
                 const SizedBox(height: 10),
                 HomeMenuDrawerItem(
@@ -1352,7 +1456,11 @@ class _HomePageState extends State<HomePage> {
             borderRadius: BorderRadius.circular(20),
             child: const Padding(
               padding: EdgeInsets.all(4),
-              child: Icon(Icons.tune_rounded, size: 20, color: Color(0xFF6D5540)),
+              child: Icon(
+                Icons.tune_rounded,
+                size: 20,
+                color: Color(0xFF6D5540),
+              ),
             ),
           ),
         ],
@@ -1380,7 +1488,11 @@ class _HomePageState extends State<HomePage> {
             alignment: Alignment.center,
           ),
           boxShadow: const [
-            BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 8)),
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 16,
+              offset: Offset(0, 8),
+            ),
           ],
         ),
         child: Stack(
@@ -1406,7 +1518,7 @@ class _HomePageState extends State<HomePage> {
                 width: 130,
                 height: 130,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha:0.16),
+                  color: Colors.white.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -1418,7 +1530,7 @@ class _HomePageState extends State<HomePage> {
                 width: 180,
                 height: 180,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha:0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -1453,7 +1565,9 @@ class _HomePageState extends State<HomePage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: const Color(0xFF8D4E18),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
                         ),
                         icon: const Icon(Icons.local_offer_rounded, size: 18),
                         label: const Text('Promo Properti Saat Ini'),
@@ -1494,7 +1608,9 @@ class _HomePageState extends State<HomePage> {
               tileColor: Color(0xFFFFF1D8),
               leading: Icon(Icons.cloud_off, color: Color(0xFF8F4E1E)),
               title: Text('Mode offline aktif'),
-              subtitle: Text('Ubah foto profil dan fitur sensitif lainnya akan tersedia kembali setelah sesi terverifikasi.'),
+              subtitle: Text(
+                'Ubah foto profil dan fitur sensitif lainnya akan tersedia kembali setelah sesi terverifikasi.',
+              ),
             ),
           ],
           const SizedBox(height: 14),
@@ -1517,7 +1633,9 @@ class _HomePageState extends State<HomePage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF8C4E1F),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
               icon: const Icon(Icons.logout_rounded),
               label: const Text(
@@ -1538,23 +1656,41 @@ class _HomePageState extends State<HomePage> {
           title: 'Administrasi Sistem',
           icon: Icons.admin_panel_settings_rounded,
           items: [
-            HomeProfileMenuItem(label: 'Kelola Data Properti', icon: Icons.apartment_rounded),
-            HomeProfileMenuItem(label: 'Kelola Data Calon Pembeli', icon: Icons.person_add_alt_rounded),
-            HomeProfileMenuItem(label: 'Kelola Data Staf Pemasaran', icon: Icons.group_add_rounded),
+            HomeProfileMenuItem(
+              label: 'Kelola Data Properti',
+              icon: Icons.apartment_rounded,
+            ),
+            HomeProfileMenuItem(
+              label: 'Kelola Data Calon Pembeli',
+              icon: Icons.person_add_alt_rounded,
+            ),
+            HomeProfileMenuItem(
+              label: 'Kelola Data Staf Pemasaran',
+              icon: Icons.group_add_rounded,
+            ),
           ],
         ),
         HomeProfileSectionData(
           title: 'Operasional Global',
           icon: Icons.analytics_rounded,
           items: [
-            HomeProfileMenuItem(label: 'Laporan Penjualan Properti', icon: Icons.bar_chart_rounded),
+            HomeProfileMenuItem(
+              label: 'Laporan Penjualan Properti',
+              icon: Icons.bar_chart_rounded,
+            ),
             HomeProfileMenuItem(
               label: 'Laporan Pemesanan',
               icon: Icons.assignment_rounded,
               route: '/manage-purchases',
             ),
-            HomeProfileMenuItem(label: 'Laporan Ketersediaan Properti', icon: Icons.domain_rounded),
-            HomeProfileMenuItem(label: 'Cetak Invoice / Data Transaksi', icon: Icons.receipt_long_rounded),
+            HomeProfileMenuItem(
+              label: 'Laporan Ketersediaan Properti',
+              icon: Icons.domain_rounded,
+            ),
+            HomeProfileMenuItem(
+              label: 'Cetak Invoice / Data Transaksi',
+              icon: Icons.receipt_long_rounded,
+            ),
           ],
         ),
       ];
@@ -1566,8 +1702,14 @@ class _HomePageState extends State<HomePage> {
           title: 'Manajemen Pemasaran',
           icon: Icons.campaign_rounded,
           items: [
-            HomeProfileMenuItem(label: 'Data Pemesanan Saya', icon: Icons.bookmark_rounded),
-            HomeProfileMenuItem(label: 'Permintaan Konsultasi', icon: Icons.forum_rounded),
+            HomeProfileMenuItem(
+              label: 'Data Pemesanan Saya',
+              icon: Icons.bookmark_rounded,
+            ),
+            HomeProfileMenuItem(
+              label: 'Permintaan Konsultasi',
+              icon: Icons.forum_rounded,
+            ),
             HomeProfileMenuItem(
               label: 'Permintaan Jadwal Survei',
               icon: Icons.event_available_rounded,
@@ -1584,8 +1726,14 @@ class _HomePageState extends State<HomePage> {
               icon: Icons.verified_user_rounded,
               route: '/manage-purchases',
             ),
-            HomeProfileMenuItem(label: 'Konfirmasi Ketersediaan Properti', icon: Icons.home_work_rounded),
-            HomeProfileMenuItem(label: 'Rekap Data Transaksi Saya', icon: Icons.summarize_rounded),
+            HomeProfileMenuItem(
+              label: 'Konfirmasi Ketersediaan Properti',
+              icon: Icons.home_work_rounded,
+            ),
+            HomeProfileMenuItem(
+              label: 'Rekap Data Transaksi Saya',
+              icon: Icons.summarize_rounded,
+            ),
           ],
         ),
       ];
@@ -1596,9 +1744,20 @@ class _HomePageState extends State<HomePage> {
         title: 'Akun & Data Diri',
         icon: Icons.person_rounded,
         items: [
-          HomeProfileMenuItem(label: 'Data Administrasi Diri', icon: Icons.badge_rounded),
-          HomeProfileMenuItem(label: 'Alamat', icon: Icons.place_rounded, route: '/buyer-address'),
-          HomeProfileMenuItem(label: 'Kontak', icon: Icons.contact_phone_rounded, route: '/buyer-contact'),
+          HomeProfileMenuItem(
+            label: 'Data Administrasi Diri',
+            icon: Icons.badge_rounded,
+          ),
+          HomeProfileMenuItem(
+            label: 'Alamat',
+            icon: Icons.place_rounded,
+            route: '/buyer-address',
+          ),
+          HomeProfileMenuItem(
+            label: 'Kontak',
+            icon: Icons.contact_phone_rounded,
+            route: '/buyer-contact',
+          ),
           HomeProfileMenuItem(
             label: 'Preferensi Properti (Rumah/Kos/Villa)',
             icon: Icons.house_rounded,
@@ -1632,7 +1791,9 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildExploreTab() {
     final featured = _featuredProperties;
-    final exploreItems = _properties.isNotEmpty ? _properties : _featuredProperties;
+    final exploreItems = _properties.isNotEmpty
+        ? _properties
+        : _featuredProperties;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
@@ -1675,16 +1836,28 @@ class _HomePageState extends State<HomePage> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x12000000), blurRadius: 8, offset: Offset(0, 4)),
+                    BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
                   ],
                 ),
                 child: IconButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Pencarian Jelajah akan dibuat berikutnya.')),
+                      const SnackBar(
+                        content: Text(
+                          'Pencarian Jelajah akan dibuat berikutnya.',
+                        ),
+                      ),
                     );
                   },
-                  icon: const Icon(Icons.search_rounded, size: 20, color: Color(0xFF2F2318)),
+                  icon: const Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: Color(0xFF2F2318),
+                  ),
                   padding: EdgeInsets.zero,
                 ),
               ),
@@ -1716,7 +1889,9 @@ class _HomePageState extends State<HomePage> {
             actionLabel: 'See all',
             onActionTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Lihat semua properti akan dibuat berikutnya.')),
+                const SnackBar(
+                  content: Text('Lihat semua properti akan dibuat berikutnya.'),
+                ),
               );
             },
           ),
@@ -1750,7 +1925,9 @@ class _HomePageState extends State<HomePage> {
             actionLabel: 'Lihat',
             onActionTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Filter harga akan dibuat berikutnya.')),
+                const SnackBar(
+                  content: Text('Filter harga akan dibuat berikutnya.'),
+                ),
               );
             },
           ),
@@ -1815,7 +1992,11 @@ class _LikedRecentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE7D9C8)),
         boxShadow: const [
-          BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(
+            color: Color(0x12000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       child: Row(
@@ -1886,8 +2067,13 @@ class _LikedRecentCard extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onUnlike,
-                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                child: const Text('Hapus', style: TextStyle(color: Color(0xFF8C4E1F))),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: const Text(
+                  'Hapus',
+                  style: TextStyle(color: Color(0xFF8C4E1F)),
+                ),
               ),
             ],
           ),
@@ -1967,9 +2153,16 @@ class _LikedHistoryTile extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF4B33A)),
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 15,
+                        color: Color(0xFFF4B33A),
+                      ),
                       const SizedBox(width: 2),
-                      const Text('4.9', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const Text(
+                        '4.9',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1998,7 +2191,9 @@ class _LikedHistoryTile extends StatelessWidget {
                   backgroundColor: const Color(0xFF121212),
                   foregroundColor: Colors.white,
                   padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
                 ),
                 child: const Icon(Icons.favorite_rounded, size: 18),
               ),
@@ -2075,19 +2270,21 @@ class _ExploreCategoryChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? accent : Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? Colors.transparent : const Color(0xFFE3C9A7)),
+          border: Border.all(
+            color: selected ? Colors.transparent : const Color(0xFFE3C9A7),
+          ),
           boxShadow: const [
-            BoxShadow(color: Color(0x10000000), blurRadius: 10, offset: Offset(0, 4)),
+            BoxShadow(
+              color: Color(0x10000000),
+              blurRadius: 10,
+              offset: Offset(0, 4),
+            ),
           ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              color: selected ? Colors.white : accent,
-              size: 22,
-            ),
+            Icon(icon, color: selected ? Colors.white : accent, size: 22),
             const SizedBox(height: 7),
             Text(
               label,
@@ -2118,7 +2315,8 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
   final VoidCallback onTap;
 
   String get _imageUrl {
-    if (property.gallery.isNotEmpty && property.gallery.first.imageUrl.isNotEmpty) {
+    if (property.gallery.isNotEmpty &&
+        property.gallery.first.imageUrl.isNotEmpty) {
       return property.gallery.first.imageUrl;
     }
     return property.thumbnailUrl;
@@ -2135,7 +2333,11 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             boxShadow: const [
-              BoxShadow(color: Color(0x22000000), blurRadius: 16, offset: Offset(0, 8)),
+              BoxShadow(
+                color: Color(0x22000000),
+                blurRadius: 16,
+                offset: Offset(0, 8),
+              ),
             ],
           ),
           child: ClipRRect(
@@ -2146,7 +2348,8 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
                 Image.network(
                   _imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF0E0CF)),
+                  errorBuilder: (_, __, ___) =>
+                      Container(color: const Color(0xFFF0E0CF)),
                 ),
                 Container(
                   decoration: BoxDecoration(
@@ -2165,7 +2368,10 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
                   top: 12,
                   left: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.90),
                       borderRadius: BorderRadius.circular(999),
@@ -2184,7 +2390,10 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
                   top: 12,
                   right: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.30),
                       borderRadius: BorderRadius.circular(999),
@@ -2192,11 +2401,19 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.star_rounded, color: Color(0xFFF8C15A), size: 14),
+                        const Icon(
+                          Icons.star_rounded,
+                          color: Color(0xFFF8C15A),
+                          size: 14,
+                        ),
                         const SizedBox(width: 3),
                         Text(
                           property.isFeatured ? 'Featured' : 'New',
-                          style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ],
                     ),
@@ -2223,7 +2440,11 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          const Icon(Icons.place_rounded, size: 14, color: Colors.white),
+                          const Icon(
+                            Icons.place_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
@@ -2251,7 +2472,11 @@ class _ExploreFeaturedPropertyCard extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                         ],
                       ),
                     ],
@@ -2278,7 +2503,8 @@ class _ExploreCompactPropertyCard extends StatelessWidget {
   final VoidCallback onTap;
 
   String get _imageUrl {
-    if (property.gallery.isNotEmpty && property.gallery.first.imageUrl.isNotEmpty) {
+    if (property.gallery.isNotEmpty &&
+        property.gallery.first.imageUrl.isNotEmpty) {
       return property.gallery.first.imageUrl;
     }
     return property.thumbnailUrl;
@@ -2298,7 +2524,11 @@ class _ExploreCompactPropertyCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: const Color(0xFFE6D4BC)),
             boxShadow: const [
-              BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
+              BoxShadow(
+                color: Color(0x0D000000),
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
             ],
           ),
           child: Row(
@@ -2313,7 +2543,10 @@ class _ExploreCompactPropertyCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: const Color(0xFFF0E0CF),
-                      child: const Icon(Icons.image_not_supported_rounded, color: Color(0xFF8E4E16)),
+                      child: const Icon(
+                        Icons.image_not_supported_rounded,
+                        color: Color(0xFF8E4E16),
+                      ),
                     ),
                   ),
                 ),
@@ -2357,7 +2590,9 @@ class _ExploreCompactPropertyCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          property.promoBadge?.isNotEmpty == true ? property.promoBadge! : property.category,
+                          property.promoBadge?.isNotEmpty == true
+                              ? property.promoBadge!
+                              : property.category,
                           style: const TextStyle(
                             color: Color(0xFF8E4E16),
                             fontSize: 11.2,
@@ -2370,7 +2605,11 @@ class _ExploreCompactPropertyCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFFB28B62), size: 24),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFFB28B62),
+                size: 24,
+              ),
             ],
           ),
         ),
@@ -2378,4 +2617,3 @@ class _ExploreCompactPropertyCard extends StatelessWidget {
     );
   }
 }
-

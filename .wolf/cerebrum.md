@@ -33,6 +33,7 @@
 - Hero banner home menggunakan `DecorationImage` pada container utama; pakai `BoxFit.cover` bila user ingin gambar memenuhi seluruh kartu, karena `BoxFit.contain` + alignment kanan hanya menampilkan gambar kecil di sisi kanan.
 - Harga properti sekarang lebih cocok ditampilkan sebagai nominal Rupiah penuh via `intl` dibanding format nightly atau sewa singkat.
 - Purchase flow structure: migration table `property_purchases` dengan snapshot buyer data + payment proof tracking; controller menangani CRUD roles (buyer create/upload, marketing review); Flutter form collect buyer data pre-fill dari profile, lalu navigate ke status page untuk tracking.
+- Role aplikasi sekarang distandarkan ke tiga nilai enum: `pembeli`, `staf`, dan `admin`; istilah buyer/marketing lama hanya boleh tersisa sebagai nama domain/route historis, bukan nilai otorisasi.
 
 ## User Preferences
 

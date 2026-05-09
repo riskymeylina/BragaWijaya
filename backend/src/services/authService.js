@@ -146,7 +146,7 @@ async function createUser({ name, email, phone, password }) {
 
   const [result] = await pool.execute(
     `INSERT INTO users (name, email, phone, password_hash, role, profile_photo_path)
-     VALUES (?, ?, ?, ?, 'buyer', NULL)`,
+     VALUES (?, ?, ?, ?, 'pembeli', NULL)`,
     [name, email, phone, passwordHash],
   );
 
@@ -155,7 +155,7 @@ async function createUser({ name, email, phone, password }) {
     name,
     email,
     phone,
-    role: 'buyer',
+    role: 'pembeli',
     profile_photo_path: null,
   };
 }

@@ -59,11 +59,11 @@ JOIN (
   ORDER BY id ASC
   LIMIT 1
 ) pending_property ON 1 = 1
-WHERE buyer.role = 'buyer'
+WHERE buyer.role = 'pembeli'
   AND buyer.id = (
     SELECT MIN(id)
     FROM users
-    WHERE role = 'buyer'
+    WHERE role = 'pembeli'
   )
   AND NOT EXISTS (
     SELECT 1
@@ -104,7 +104,7 @@ FROM users buyer
 JOIN (
   SELECT id
   FROM users
-  WHERE role IN ('marketing', 'admin')
+  WHERE role IN ('staf', 'admin')
   ORDER BY id ASC
   LIMIT 1
 ) marketing ON 1 = 1
@@ -115,11 +115,11 @@ JOIN (
   ORDER BY id ASC
   LIMIT 1
 ) approved_property ON 1 = 1
-WHERE buyer.role = 'buyer'
+WHERE buyer.role = 'pembeli'
   AND buyer.id = (
     SELECT MIN(id)
     FROM users
-    WHERE role = 'buyer'
+    WHERE role = 'pembeli'
   )
   AND NOT EXISTS (
     SELECT 1
@@ -160,7 +160,7 @@ FROM users buyer
 JOIN (
   SELECT id
   FROM users
-  WHERE role IN ('marketing', 'admin')
+  WHERE role IN ('staf', 'admin')
   ORDER BY id ASC
   LIMIT 1
 ) marketing ON 1 = 1
@@ -171,11 +171,11 @@ JOIN (
   ORDER BY id ASC
   LIMIT 1
 ) rejected_property ON 1 = 1
-WHERE buyer.role = 'buyer'
+WHERE buyer.role = 'pembeli'
   AND buyer.id = (
     SELECT MIN(id)
     FROM users
-    WHERE role = 'buyer'
+    WHERE role = 'pembeli'
   )
   AND NOT EXISTS (
     SELECT 1

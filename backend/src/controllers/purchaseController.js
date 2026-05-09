@@ -186,7 +186,7 @@ async function getPurchaseDetail(req, res, next) {
     }
 
     const userRole = String(req.user?.role || '').toLowerCase();
-    if (userRole === 'buyer' && purchase.buyer_user_id !== req.user.sub) {
+    if (userRole === 'pembeli' && purchase.buyer_user_id !== req.user.sub) {
       throw createError('Anda tidak memiliki akses ke pemesanan ini', 403);
     }
 

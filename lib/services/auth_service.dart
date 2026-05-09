@@ -8,34 +8,43 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_config.dart';
 
-class UserRoles {
-  static const String buyer = 'buyer';
-  static const String marketing = 'marketing';
-  static const String admin = 'admin';
+enum UserRole { staf, admin, pembeli }
 
-  static String normalize(String? rawRole) {
-    switch ((rawRole ?? '').toLowerCase().trim()) {
-      case marketing:
-        return marketing;
-      case admin:
-        return admin;
-      case buyer:
-      default:
-        return buyer;
-    }
-  }
+extension UserRoleValue on UserRole {
+  String get value => name;
 
-  static String label(String role) {
-    switch (normalize(role)) {
-      case marketing:
+  String get label {
+    switch (this) {
+      case UserRole.staf:
         return 'Staf Pemasaran';
-      case admin:
+      case UserRole.admin:
         return 'Administrasi';
-      case buyer:
-      default:
+      case UserRole.pembeli:
         return 'Calon Pembeli';
     }
   }
+}
+
+class UserRoles {
+  static const String staf = 'staf';
+  static const String admin = 'admin';
+  static const String pembeli = 'pembeli';
+
+  static UserRole parse(String? rawRole) {
+    switch ((rawRole ?? '').toLowerCase().trim()) {
+      case staf:
+        return UserRole.staf;
+      case admin:
+        return UserRole.admin;
+      case pembeli:
+      default:
+        return UserRole.pembeli;
+    }
+  }
+
+  static String normalize(String? rawRole) => parse(rawRole).value;
+
+  static String label(String role) => parse(role).label;
 }
 
 class SessionState {
@@ -74,10 +83,7 @@ class AuthService {
       final response = await http.post(
         Uri.parse('$_apiBaseUrl/login'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email.trim(),
-          'password': password,
-        }),
+        body: jsonEncode({'email': email.trim(), 'password': password}),
       );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -100,7 +106,10 @@ class AuthService {
     String phone,
     String password,
   ) async {
-    if (name.trim().isEmpty || email.trim().isEmpty || phone.trim().isEmpty || password.isEmpty) {
+    if (name.trim().isEmpty ||
+        email.trim().isEmpty ||
+        phone.trim().isEmpty ||
+        password.isEmpty) {
       return ApiResponse(
         statusCode: 400,
         body: jsonEncode({'message': 'Semua field wajib diisi'}),
@@ -169,10 +178,7 @@ class AuthService {
       final response = await http.post(
         Uri.parse('$_apiBaseUrl/verify-reset-code'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email.trim(),
-          'code': code.trim(),
-        }),
+        body: jsonEncode({'email': email.trim(), 'code': code.trim()}),
       );
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
@@ -184,8 +190,14 @@ class AuthService {
     }
   }
 
-  Future<ApiResponse> resetPassword(String email, String resetToken, String newPassword) async {
-    if (email.trim().isEmpty || resetToken.trim().isEmpty || newPassword.isEmpty) {
+  Future<ApiResponse> resetPassword(
+    String email,
+    String resetToken,
+    String newPassword,
+  ) async {
+    if (email.trim().isEmpty ||
+        resetToken.trim().isEmpty ||
+        newPassword.isEmpty) {
       return ApiResponse(
         statusCode: 400,
         body: jsonEncode({'message': 'Data reset password belum lengkap'}),
@@ -226,23 +238,27 @@ class AuthService {
       final bytes = await photo.readAsBytes();
       final filename = _resolveUploadFilename(photo);
 
-      final request = http.MultipartRequest('POST', Uri.parse('$_apiBaseUrl/profile-photo'))
-        ..headers['Authorization'] = 'Bearer $token'
-        ..files.add(
-          http.MultipartFile.fromBytes(
-            'photo',
-            bytes,
-            filename: filename,
-            contentType: _resolveContentType(filename),
-          ),
-        );
+      final request =
+          http.MultipartRequest('POST', Uri.parse('$_apiBaseUrl/profile-photo'))
+            ..headers['Authorization'] = 'Bearer $token'
+            ..files.add(
+              http.MultipartFile.fromBytes(
+                'photo',
+                bytes,
+                filename: filename,
+                contentType: _resolveContentType(filename),
+              ),
+            );
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
-        await updateSessionUser(data['user'], sessionState: SessionState.verified);
+        await updateSessionUser(
+          data['user'],
+          sessionState: SessionState.verified,
+        );
       }
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
@@ -267,7 +283,9 @@ class AuthService {
     }
 
     try {
-      final decoded = raw == null || raw.isEmpty ? <String, dynamic>{} : jsonDecode(raw);
+      final decoded = raw == null || raw.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) {
         await clearSession();
         return null;
@@ -276,7 +294,9 @@ class AuthService {
       _session = {
         ...Map<String, dynamic>.from(decoded),
         'token': token,
-        'sessionState': token.isEmpty ? SessionState.invalid : SessionState.cachedUnverified,
+        'sessionState': token.isEmpty
+            ? SessionState.invalid
+            : SessionState.cachedUnverified,
       };
 
       if (token.isEmpty) {
@@ -301,7 +321,9 @@ class AuthService {
     _session = {
       ...?_session,
       'token': token,
-      'sessionState': (_session?['sessionState'] ?? SessionState.cachedUnverified).toString(),
+      'sessionState':
+          (_session?['sessionState'] ?? SessionState.cachedUnverified)
+              .toString(),
     };
 
     try {
@@ -326,7 +348,10 @@ class AuthService {
       }
 
       final data = _decodeJsonObject(response.body);
-      await updateSessionUser(data['user'], sessionState: SessionState.verified);
+      await updateSessionUser(
+        data['user'],
+        sessionState: SessionState.verified,
+      );
       return getSession();
     } catch (_) {
       _session = {
@@ -356,7 +381,9 @@ class AuthService {
       'email': (user['email'] ?? fallbackEmail ?? '').toString(),
       'phone': (user['phone'] ?? '').toString(),
       'role': resolvedRole,
-      'profilePhotoPath': _normalizeProfilePhotoPath(user['profilePhotoPath']?.toString()),
+      'profilePhotoPath': _normalizeProfilePhotoPath(
+        user['profilePhotoPath']?.toString(),
+      ),
       'sessionState': sessionState,
     };
 
@@ -379,30 +406,40 @@ class AuthService {
       'name': (user['name'] ?? _session?['name'] ?? 'Pengguna').toString(),
       'email': (user['email'] ?? _session?['email'] ?? '').toString(),
       'phone': (user['phone'] ?? _session?['phone'] ?? '').toString(),
-      'role': UserRoles.normalize(user['role']?.toString() ?? _session?['role']?.toString()),
-      'profilePhotoPath': _normalizeProfilePhotoPath(
-        user['profilePhotoPath']?.toString() ?? _session?['profilePhotoPath']?.toString(),
+      'role': UserRoles.normalize(
+        user['role']?.toString() ?? _session?['role']?.toString(),
       ),
-      'sessionState': sessionState ?? _session?['sessionState'] ?? SessionState.cachedUnverified,
+      'profilePhotoPath': _normalizeProfilePhotoPath(
+        user['profilePhotoPath']?.toString() ??
+            _session?['profilePhotoPath']?.toString(),
+      ),
+      'sessionState':
+          sessionState ??
+          _session?['sessionState'] ??
+          SessionState.cachedUnverified,
     };
 
     await _persistSession();
   }
 
-  Map<String, dynamic>? getSession() => _session == null ? null : Map<String, dynamic>.from(_session!);
+  Map<String, dynamic>? getSession() =>
+      _session == null ? null : Map<String, dynamic>.from(_session!);
 
   bool get hasSession {
     final token = (_session?['token'] ?? '').toString();
     return token.isNotEmpty;
   }
 
-  bool get hasVerifiedSession => (_session?['sessionState'] ?? '').toString() == SessionState.verified;
+  bool get hasVerifiedSession =>
+      (_session?['sessionState'] ?? '').toString() == SessionState.verified;
 
   bool get hasCachedUnverifiedSession =>
-      (_session?['sessionState'] ?? '').toString() == SessionState.cachedUnverified;
+      (_session?['sessionState'] ?? '').toString() ==
+      SessionState.cachedUnverified;
 
   ApiResponse verificationRequiredResponse([
-    String message = 'Perlu tersambung ke server untuk memverifikasi sesi Anda.',
+    String message =
+        'Perlu tersambung ke server untuk memverifikasi sesi Anda.',
   ]) => ApiResponse(statusCode: 403, body: jsonEncode({'message': message}));
 
   String? resolveProfilePhotoUrl(String? profilePhotoPath) {

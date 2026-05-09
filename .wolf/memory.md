@@ -3,6 +3,12 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-05-09 23:32
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:32 | Migrated role values toward enum implementation | backend role files, Flutter auth role helper, .wolf/cerebrum.md | old authorization role literals swept; verification pending | ~4000 |
+
 ## Session: 2026-05-08 00:10
 
 | Time | Action | File(s) | Outcome | ~Tokens |
@@ -707,3 +713,42 @@
 | 22:22 | Edited lib/screens/purchases/upload_payment_page.dart | added error handling | ~125 |
 | 22:22 | Edited lib/screens/purchases/upload_payment_page.dart | 21→21 lines | ~274 |
 | 22:25 | Fixed payment-proof image upload for Flutter Web by sending multipart bytes, avoiding File APIs in preview/validation, and rebuilding web successfully | lib/services/purchase_service.dart, lib/screens/purchases/widgets/upload_area.dart, lib/screens/purchases/widgets/payment_proof_preview.dart, lib/screens/purchases/upload_payment_page.dart | build passed | ~2200 |
+
+## Session: 2026-05-09 23:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:26 | Created C:/Users/acer/.claude/plans/ubah-form-pemesanan-properti-playful-avalanche.md | — | ~1753 |
+| 23:30 | Edited backend/migrations/0001_init_users.sql | "buyer" → "staf" | ~18 |
+| 23:30 | Edited backend/schema.sql | "buyer" → "staf" | ~18 |
+| 23:30 | Edited backend/src/services/authService.js | 13→13 lines | ~86 |
+| 23:30 | Edited backend/src/controllers/purchaseController.js | modified if() | ~41 |
+| 23:30 | Edited backend/src/routes/authRoutes.js | "buyer" → "pembeli" | ~7 |
+| 23:30 | Edited backend/src/routes/purchaseRoutes.js | "buyer" → "pembeli" | ~7 |
+| 23:30 | Edited backend/src/routes/purchaseRoutes.js | "marketing" → "staf" | ~8 |
+| 23:30 | Edited backend/src/routes/surveyRoutes.js | "buyer" → "pembeli" | ~7 |
+| 23:30 | Edited backend/src/routes/surveyRoutes.js | "marketing" → "staf" | ~8 |
+| 23:30 | Edited backend/migrations/0006_create_survey_requests.sql | "buyer" → "pembeli" | ~5 |
+| 23:30 | Edited backend/migrations/0006_create_survey_requests.sql | "marketing" → "staf" | ~7 |
+| 23:30 | Edited backend/migrations/0007_create_user_property_preferences.sql | "buyer" → "pembeli" | ~5 |
+| 23:31 | Created backend/migrations/0011_update_user_roles_to_enum.sql | — | ~64 |
+| 23:31 | Edited lib/services/auth_service.dart | modified switch() | ~234 |
+| 23:31 | Edited lib/screens/home/home_page.dart | inline fix | ~11 |
+| 23:31 | Edited lib/screens/home/home_page.dart | inline fix | ~15 |
+| 23:32 | Edited backend/src/routes/purchaseRoutes.js | inline fix | ~28 |
+| 23:37 | Session end: 18 writes across 13 files (ubah-form-pemesanan-properti-playful-avalanche.md, 0001_init_users.sql, schema.sql, authService.js, purchaseController.js) | 16 reads | ~30543 tok |
+
+## Session: 2026-05-09 23:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 23:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 23:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

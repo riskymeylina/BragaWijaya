@@ -957,6 +957,166 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-05-09T15:25:00.000Z"
+    },
+    {
+      "id": "bug-058",
+      "timestamp": "2026-05-09T16:30:19.696Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/migrations/0001_init_users.sql",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'staf'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "sql"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T16:30:19.696Z"
+    },
+    {
+      "id": "bug-059",
+      "timestamp": "2026-05-09T16:30:21.086Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/schema.sql",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'staf'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "sql"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T16:30:21.086Z"
+    },
+    {
+      "id": "bug-060",
+      "timestamp": "2026-05-09T16:30:24.444Z",
+      "error_message": "Wrong reference: buyer should be pembeli",
+      "file": "backend/src/controllers/purchaseController.js",
+      "root_cause": "Used \"buyer\" instead of \"pembeli\"",
+      "fix": "Changed buyer → pembeli",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T16:30:24.444Z"
+    },
+    {
+      "id": "bug-061",
+      "timestamp": "2026-05-09T16:30:41.860Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/src/routes/authRoutes.js",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'pembeli'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T16:30:41.860Z"
+    },
+    {
+      "id": "bug-062",
+      "timestamp": "2026-05-09T16:30:43.251Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/src/routes/purchaseRoutes.js",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'pembeli'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 3,
+      "last_seen": "2026-05-09T16:32:01.910Z"
+    },
+    {
+      "id": "bug-063",
+      "timestamp": "2026-05-09T16:30:45.935Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/src/routes/surveyRoutes.js",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'pembeli'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-09T16:30:47.164Z"
+    },
+    {
+      "id": "bug-064",
+      "timestamp": "2026-05-09T16:30:57.186Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/migrations/0006_create_survey_requests.sql",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'pembeli'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "sql"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-09T16:30:58.351Z"
+    },
+    {
+      "id": "bug-065",
+      "timestamp": "2026-05-09T16:30:59.670Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/migrations/0007_create_user_property_preferences.sql",
+      "root_cause": "Had 'buyer'",
+      "fix": "Changed to 'pembeli'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "sql"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T16:30:59.670Z"
+    },
+    {
+      "id": "bug-066",
+      "timestamp": "2026-05-09T16:31:26.070Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/services/auth_service.dart",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 30→39 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T16:31:26.070Z"
+    },
+    {
+      "id": "bug-067",
+      "timestamp": "2026-05-09T16:31:35.749Z",
+      "error_message": "Wrong reference: buyer should be pembeli",
+      "file": "lib/screens/home/home_page.dart",
+      "root_cause": "Used \"buyer\" instead of \"pembeli\"",
+      "fix": "Changed buyer → pembeli",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-09T16:31:37.188Z"
     }
   ]
 }

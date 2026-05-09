@@ -18,10 +18,10 @@ router.post('/forgot-password', forgotPasswordRateLimiter, authController.forgot
 router.post('/verify-reset-code', verifyResetCodeRateLimiter, authController.verifyResetCode);
 router.post('/reset-password', resetPasswordRateLimiter, authController.resetPassword);
 router.get('/me', requireAuth, authController.me);
-router.get('/buyer-profile', requireAuth, requireRole('buyer'), authController.getBuyerProfile);
-router.patch('/buyer-profile', requireAuth, requireRole('buyer'), authController.updateBuyerProfile);
-router.patch('/buyer-profile/contact', requireAuth, requireRole('buyer'), authController.updateBuyerContact);
-router.patch('/buyer-profile/address', requireAuth, requireRole('buyer'), authController.updateBuyerAddress);
+router.get('/buyer-profile', requireAuth, requireRole('pembeli'), authController.getBuyerProfile);
+router.patch('/buyer-profile', requireAuth, requireRole('pembeli'), authController.updateBuyerProfile);
+router.patch('/buyer-profile/contact', requireAuth, requireRole('pembeli'), authController.updateBuyerContact);
+router.patch('/buyer-profile/address', requireAuth, requireRole('pembeli'), authController.updateBuyerAddress);
 router.get('/property-preferences', requireAuth, authController.getPropertyPreferences);
 router.patch('/property-preferences', requireAuth, authController.updatePropertyPreferences);
 router.post('/profile-photo', requireAuth, uploadProfilePhoto, authController.uploadProfilePhoto);
