@@ -18,6 +18,7 @@
 - Alur konsultasi buyer sekarang harus langsung membuka route konsultasi utama; jangan tampilkan halaman perantara atau kartu konsultasi di Home.
 - Topik konsultasi buyer harus fokus ke kebutuhan calon pembeli; topik survei wajib mengarah ke halaman jadwal survei buyer yang sudah ada.
 - Untuk setiap shell command, cek dulu apakah `rtk` mendukung command tersebut; jika bisa, selalu pakai prefix `rtk` untuk hemat token dan konsistensi workflow.
+- Purchase flow harus integrasi end-to-end dari property detail "Book Now" hingga payment upload: form penawaran → status tracking → upload bukti.
 
 ## Key Learnings
 
@@ -31,6 +32,7 @@
 - Asset properti memakai path `/uploads/properties/...` dari backend; selain membentuk URL absolut di controller, Express juga harus men-serve folder statis `backend/uploads/properties` atau browser akan mendapat `Cannot GET` meski file fisiknya ada.
 - Hero banner home menggunakan `DecorationImage` pada container utama; pakai `BoxFit.cover` bila user ingin gambar memenuhi seluruh kartu, karena `BoxFit.contain` + alignment kanan hanya menampilkan gambar kecil di sisi kanan.
 - Harga properti sekarang lebih cocok ditampilkan sebagai nominal Rupiah penuh via `intl` dibanding format nightly atau sewa singkat.
+- Purchase flow structure: migration table `property_purchases` dengan snapshot buyer data + payment proof tracking; controller menangani CRUD roles (buyer create/upload, marketing review); Flutter form collect buyer data pre-fill dari profile, lalu navigate ke status page untuk tracking.
 
 ## User Preferences
 
