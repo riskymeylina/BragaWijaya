@@ -41,7 +41,8 @@ class _ConsultationPageState extends State<ConsultationPage> {
   void initState() {
     super.initState();
     if (widget.propertyTitle != null) {
-      _messageController.text = 'Saya ingin konsultasi tentang ${widget.propertyTitle}.';
+      _messageController.text =
+          'Saya ingin konsultasi tentang ${widget.propertyTitle}.';
     }
   }
 
@@ -89,7 +90,19 @@ class _ConsultationPageState extends State<ConsultationPage> {
     }
   }
 
-  void _openBuyerSurveyRequests() {
+  void _openSurveyEntry() {
+    if (widget.propertyId != null) {
+      Navigator.pushNamed(
+        context,
+        '/survey-form',
+        arguments: {
+          'propertyId': widget.propertyId!,
+          'propertyTitle': widget.propertyTitle ?? 'Properti pilihan',
+        },
+      );
+      return;
+    }
+
     Navigator.pushNamed(context, '/buyer-survey-requests');
   }
 
@@ -132,7 +145,8 @@ class _ConsultationPageState extends State<ConsultationPage> {
                   const SizedBox(height: 14),
                   _SectionCard(
                     title: 'Topik untuk Calon Pembeli',
-                    subtitle: 'Pilih topik utama agar tim pemasaran bisa menyiapkan tindak lanjut yang tepat.',
+                    subtitle:
+                        'Pilih topik utama agar tim pemasaran bisa menyiapkan tindak lanjut yang tepat.',
                     child: Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -146,7 +160,7 @@ class _ConsultationPageState extends State<ConsultationPage> {
                         _ChoicePill(
                           label: 'Survey lokasi',
                           selected: false,
-                          onTap: _openBuyerSurveyRequests,
+                          onTap: _openSurveyEntry,
                         ),
                       ],
                     ),
@@ -154,7 +168,8 @@ class _ConsultationPageState extends State<ConsultationPage> {
                   const SizedBox(height: 14),
                   _SectionCard(
                     title: 'Metode Kontak',
-                    subtitle: 'Pilih kanal yang paling mudah untuk dihubungi staf.',
+                    subtitle:
+                        'Pilih kanal yang paling mudah untuk dihubungi staf.',
                     child: Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -163,7 +178,8 @@ class _ConsultationPageState extends State<ConsultationPage> {
                           _ChoicePill(
                             label: method,
                             selected: _selectedContactMethod == method,
-                            onTap: () => setState(() => _selectedContactMethod = method),
+                            onTap: () =>
+                                setState(() => _selectedContactMethod = method),
                           ),
                       ],
                     ),
@@ -184,7 +200,9 @@ class _ConsultationPageState extends State<ConsultationPage> {
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFF3DF),
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: const Color(0xFFEAC790)),
+                              border: Border.all(
+                                color: const Color(0xFFEAC790),
+                              ),
                             ),
                             child: Text(
                               widget.propertyTitle!,
@@ -201,16 +219,22 @@ class _ConsultationPageState extends State<ConsultationPage> {
                           minLines: 5,
                           maxLines: 8,
                           decoration: InputDecoration(
-                            hintText: 'Contoh: Saya ingin rumah 3 kamar dekat sekolah dengan skema KPR.',
+                            hintText:
+                                'Contoh: Saya ingin rumah 3 kamar dekat sekolah dengan skema KPR.',
                             filled: true,
                             fillColor: Colors.white,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(18),
-                              borderSide: const BorderSide(color: Color(0xFFE9D7BF)),
+                              borderSide: const BorderSide(
+                                color: Color(0xFFE9D7BF),
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(18),
-                              borderSide: const BorderSide(color: _consultationCream, width: 2),
+                              borderSide: const BorderSide(
+                                color: _consultationCream,
+                                width: 2,
+                              ),
                             ),
                           ),
                         ),
@@ -236,13 +260,19 @@ class _ConsultationPageState extends State<ConsultationPage> {
                             )
                           : const Text(
                               'Ajukan Konsultasi',
-                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
                             ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextButton(
-                    onPressed: () => Navigator.pushNamed(context, '/buyer-consultation-requests'),
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      '/buyer-consultation-requests',
+                    ),
                     child: const Text('Lihat permintaan konsultasi saya'),
                   ),
                 ],
@@ -290,7 +320,13 @@ class _HeroCard extends StatelessWidget {
           colors: [Color(0xFF8B4F1F), Color(0xFF5E3210)],
         ),
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const [BoxShadow(color: Color(0x228B4F1F), blurRadius: 22, offset: Offset(0, 12))],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x228B4F1F),
+            blurRadius: 22,
+            offset: Offset(0, 12),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,15 +334,24 @@ class _HeroCard extends StatelessWidget {
           const Icon(Icons.forum_rounded, color: _consultationCream, size: 34),
           const SizedBox(height: 18),
           Text(
-            propertyTitle == null ? 'Tim konsultasi siap bantu' : 'Konsultasi properti pilihan',
-            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
+            propertyTitle == null
+                ? 'Tim konsultasi siap bantu'
+                : 'Konsultasi properti pilihan',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             propertyTitle == null
                 ? 'Ajukan kebutuhan pembelian, legalitas, lokasi, atau simulasi KPR dalam satu alur yang rapi.'
                 : 'Ajukan pertanyaan khusus untuk $propertyTitle dan tim akan menindaklanjuti dari dashboard.',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.78), height: 1.45),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.78),
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -319,7 +364,11 @@ class _SectionCard extends StatelessWidget {
   final String subtitle;
   final Widget child;
 
-  const _SectionCard({required this.title, required this.subtitle, required this.child});
+  const _SectionCard({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -333,9 +382,19 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: _consultationInk)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              color: _consultationInk,
+            ),
+          ),
           const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(color: Color(0xFF7A6552), height: 1.4)),
+          Text(
+            subtitle,
+            style: const TextStyle(color: Color(0xFF7A6552), height: 1.4),
+          ),
           const SizedBox(height: 14),
           child,
         ],
@@ -349,7 +408,11 @@ class _ChoicePill extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _ChoicePill({required this.label, required this.selected, required this.onTap});
+  const _ChoicePill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +424,9 @@ class _ChoicePill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? _consultationBrown : const Color(0xFFFFF7EC),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? _consultationBrown : const Color(0xFFE9D7BF)),
+          border: Border.all(
+            color: selected ? _consultationBrown : const Color(0xFFE9D7BF),
+          ),
         ),
         child: Text(
           label,

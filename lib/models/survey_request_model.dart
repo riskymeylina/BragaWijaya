@@ -72,6 +72,7 @@ class SurveyRequestModel {
 
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
+  bool get isCompleted => status == 'completed';
   bool get isRejected => status == 'rejected';
 
   static int? _toInt(dynamic value) {

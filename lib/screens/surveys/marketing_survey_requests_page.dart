@@ -9,10 +9,12 @@ class MarketingSurveyRequestsPage extends StatefulWidget {
   const MarketingSurveyRequestsPage({super.key});
 
   @override
-  State<MarketingSurveyRequestsPage> createState() => _MarketingSurveyRequestsPageState();
+  State<MarketingSurveyRequestsPage> createState() =>
+      _MarketingSurveyRequestsPageState();
 }
 
-class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPage> {
+class _MarketingSurveyRequestsPageState
+    extends State<MarketingSurveyRequestsPage> {
   final SurveyService _surveyService = SurveyService();
 
   bool _isLoading = true;
@@ -90,37 +92,80 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
     final normalized = raw.length == 5 ? '$raw:00' : raw;
 
     try {
-      return DateFormat('HH:mm').format(DateFormat('HH:mm:ss').parseStrict(normalized));
+      return DateFormat(
+        'HH:mm',
+      ).format(DateFormat('HH:mm:ss').parseStrict(normalized));
     } catch (_) {
       return raw;
     }
   }
 
   Future<void> _approveSurvey(SurveyRequestModel survey) async {
-    final dateController = TextEditingController(text: survey.requestedDate);
-    final timeController = TextEditingController(text: survey.requestedTime ?? '10:00:00');
+    DateTime selectedDate =
+        _parseSurveyDate(survey.requestedDate) ?? DateTime.now();
+    TimeOfDay selectedTime =
+        _parseSurveyTime(survey.requestedTime) ??
+        const TimeOfDay(hour: 10, minute: 0);
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Setujui survei'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: dateController,
-              decoration: const InputDecoration(labelText: 'Tanggal final (YYYY-MM-DD)'),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Setujui survei'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _SchedulePickerTile(
+                icon: Icons.calendar_month_rounded,
+                label: 'Tanggal final',
+                value: DateFormat(
+                  'EEEE, d MMMM y',
+                  'id_ID',
+                ).format(selectedDate),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: dialogContext,
+                    initialDate: selectedDate,
+                    firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                    lastDate: DateTime.now().add(const Duration(days: 180)),
+                    helpText: 'Pilih tanggal final',
+                    cancelText: 'Batal',
+                    confirmText: 'Pilih',
+                  );
+                  if (picked == null) return;
+                  setDialogState(() => selectedDate = picked);
+                },
+              ),
+              const SizedBox(height: 12),
+              _SchedulePickerTile(
+                icon: Icons.access_time_rounded,
+                label: 'Jam final',
+                value: selectedTime.format(context),
+                onTap: () async {
+                  final picked = await showTimePicker(
+                    context: dialogContext,
+                    initialTime: selectedTime,
+                    helpText: 'Pilih jam final',
+                    cancelText: 'Batal',
+                    confirmText: 'Pilih',
+                  );
+                  if (picked == null) return;
+                  setDialogState(() => selectedTime = picked);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: timeController,
-              decoration: const InputDecoration(labelText: 'Jam final (HH:MM atau HH:MM:SS)'),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Simpan'),
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Simpan')),
-        ],
       ),
     );
 
@@ -131,9 +176,47 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
     await _submitStatusUpdate(
       surveyId: survey.id,
       status: 'approved',
-      approvedScheduleDate: dateController.text.trim(),
-      approvedScheduleTime: timeController.text.trim(),
+      approvedScheduleDate: DateFormat('yyyy-MM-dd').format(selectedDate),
+      approvedScheduleTime: _formatTimeForApi(selectedTime),
     );
+  }
+
+  DateTime? _parseSurveyDate(String? value) {
+    final raw = value?.trim();
+    if (raw == null || raw.isEmpty) return null;
+
+    try {
+      return DateTime.parse(raw).toLocal();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  TimeOfDay? _parseSurveyTime(String? value) {
+    final raw = value?.trim();
+    if (raw == null || raw.isEmpty) return null;
+
+    final parts = raw.split(':');
+    if (parts.length < 2) return null;
+
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null ||
+        minute == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59) {
+      return null;
+    }
+
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  String _formatTimeForApi(TimeOfDay value) {
+    final hour = value.hour.toString().padLeft(2, '0');
+    final minute = value.minute.toString().padLeft(2, '0');
+    return '$hour:$minute:00';
   }
 
   Future<void> _rejectSurvey(SurveyRequestModel survey) async {
@@ -148,8 +231,14 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
           decoration: const InputDecoration(labelText: 'Alasan penolakan'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Simpan')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Simpan'),
+          ),
         ],
       ),
     );
@@ -212,17 +301,21 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
       ),
       body: Column(
         children: [
-          Padding(
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Row(
               children: [
-                Expanded(child: _buildFilterChip('all', 'Semua')),
+                _buildFilterChip('all', 'Semua'),
                 const SizedBox(width: 8),
-                Expanded(child: _buildFilterChip('pending', 'Pending')),
+                _buildFilterChip('pending', 'Pending'),
                 const SizedBox(width: 8),
-                Expanded(child: _buildFilterChip('approved', 'Disetujui')),
+                _buildFilterChip('approved', 'Disetujui'),
                 const SizedBox(width: 8),
-                Expanded(child: _buildFilterChip('rejected', 'Ditolak')),
+                _buildFilterChip('completed', 'Selesai'),
+                const SizedBox(width: 8),
+                _buildFilterChip('rejected', 'Ditolak'),
               ],
             ),
           ),
@@ -240,21 +333,26 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
 
   Widget _buildFilterChip(String value, String label) {
     final isActive = _selectedStatus == value;
-    return FilledButton.tonal(
-      onPressed: () {
-        if (_selectedStatus == value) {
-          return;
-        }
-        setState(() {
-          _selectedStatus = value;
-        });
-        _loadSurveys();
-      },
-      style: FilledButton.styleFrom(
-        backgroundColor: isActive ? const Color(0xFF8F4E1E) : Colors.white,
-        foregroundColor: isActive ? Colors.white : const Color(0xFF6C4A2F),
+    return SizedBox(
+      height: 40,
+      child: FilledButton.tonal(
+        onPressed: () {
+          if (_selectedStatus == value) {
+            return;
+          }
+          setState(() {
+            _selectedStatus = value;
+          });
+          _loadSurveys();
+        },
+        style: FilledButton.styleFrom(
+          backgroundColor: isActive ? const Color(0xFF8F4E1E) : Colors.white,
+          foregroundColor: isActive ? Colors.white : const Color(0xFF6C4A2F),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          minimumSize: const Size(92, 40),
+        ),
+        child: Text(label),
       ),
-      child: Text(label, overflow: TextOverflow.ellipsis),
     );
   }
 
@@ -288,7 +386,8 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
             padding: EdgeInsets.all(24),
             child: _MarketingEmptyCard(
               title: 'Belum ada request survei',
-              message: 'Pengajuan buyer yang masuk dari backend akan tampil di halaman ini.',
+              message:
+                  'Pengajuan buyer yang masuk dari backend akan tampil di halaman ini.',
             ),
           ),
         ],
@@ -322,50 +421,104 @@ class _MarketingSurveyRequestsPageState extends State<MarketingSurveyRequestsPag
                       children: [
                         Text(
                           survey.propertyTitle,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF3A2B1F)),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF3A2B1F),
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           survey.propertyLocation,
-                          style: const TextStyle(fontSize: 13, color: Color(0xFF7A6552)),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF7A6552),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(color: badge.background, borderRadius: BorderRadius.circular(999)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badge.background,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                     child: Text(
                       badge.label,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: badge.foreground),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: badge.foreground,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               _InfoRow(label: 'Buyer', value: survey.buyerName),
-              _InfoRow(label: 'Tanggal diajukan', value: _formatDate(survey.requestedDate)),
-              _InfoRow(label: 'Jam diajukan', value: _formatTime(survey.requestedTime)),
-              if ((survey.notes ?? '').isNotEmpty) _InfoRow(label: 'Catatan', value: survey.notes!),
-              if (survey.isApproved) ...[
-                _InfoRow(label: 'Jadwal final', value: _formatDate(survey.approvedScheduleDate)),
-                _InfoRow(label: 'Jam final', value: _formatTime(survey.approvedScheduleTime)),
+              _InfoRow(
+                label: 'Tanggal diajukan',
+                value: _formatDate(survey.requestedDate),
+              ),
+              _InfoRow(
+                label: 'Jam diajukan',
+                value: _formatTime(survey.requestedTime),
+              ),
+              if ((survey.notes ?? '').isNotEmpty)
+                _InfoRow(label: 'Catatan', value: survey.notes!),
+              if (survey.isApproved || survey.isCompleted) ...[
+                _InfoRow(
+                  label: 'Jadwal final',
+                  value: _formatDate(survey.approvedScheduleDate),
+                ),
+                _InfoRow(
+                  label: 'Jam final',
+                  value: _formatTime(survey.approvedScheduleTime),
+                ),
               ],
-              if (survey.isRejected) _InfoRow(label: 'Alasan ditolak', value: survey.rejectionReason ?? '-'),
+              if (survey.isRejected)
+                _InfoRow(
+                  label: 'Alasan ditolak',
+                  value: survey.rejectionReason ?? '-',
+                ),
+              if (survey.isApproved) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => _submitStatusUpdate(
+                            surveyId: survey.id,
+                            status: 'completed',
+                          ),
+                    icon: const Icon(Icons.check_circle_rounded, size: 18),
+                    label: const Text('Tandai Selesai'),
+                  ),
+                ),
+              ],
               if (survey.isPending) ...[
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _isSubmitting ? null : () => _rejectSurvey(survey),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => _rejectSurvey(survey),
                         child: const Text('Tolak'),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: FilledButton(
-                        onPressed: _isSubmitting ? null : () => _approveSurvey(survey),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => _approveSurvey(survey),
                         child: const Text('Setujui'),
                       ),
                     ),
@@ -405,9 +558,15 @@ class _MarketingMessageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
-          Text(message, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+          Text(
+            message,
+            style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540)),
+          ),
           const SizedBox(height: 16),
           FilledButton(onPressed: onPressed, child: Text(actionLabel)),
         ],
@@ -433,12 +592,87 @@ class _MarketingEmptyCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.event_available_rounded, size: 46, color: Color(0xFF8F4E1E)),
+          const Icon(
+            Icons.event_available_rounded,
+            size: 46,
+            color: Color(0xFF8F4E1E),
+          ),
           const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540)),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _SchedulePickerTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  const _SchedulePickerTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFFF8EF),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE9D7BF)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: const Color(0xFF8F4E1E)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF8A6A48),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF3A2B1F),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A6A48)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -457,9 +691,23 @@ class _InfoRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF8A6A48))),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF8A6A48),
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(value, style: const TextStyle(fontSize: 14, color: Color(0xFF4E3B2C), height: 1.35)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF4E3B2C),
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
@@ -471,7 +719,11 @@ class _BadgeStyle {
   final Color background;
   final Color foreground;
 
-  const _BadgeStyle({required this.label, required this.background, required this.foreground});
+  const _BadgeStyle({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
 }
 
 _BadgeStyle _badgeStyle(String status) {
@@ -481,6 +733,12 @@ _BadgeStyle _badgeStyle(String status) {
         label: 'Disetujui',
         background: Color(0xFFE6F6EC),
         foreground: Color(0xFF1F7A45),
+      );
+    case 'completed':
+      return const _BadgeStyle(
+        label: 'Selesai',
+        background: Color(0xFFE7F7ED),
+        foreground: Color(0xFF1F7A3D),
       );
     case 'rejected':
       return const _BadgeStyle(

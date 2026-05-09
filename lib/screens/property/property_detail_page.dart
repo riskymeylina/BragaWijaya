@@ -15,7 +15,8 @@ class PropertyDetailPage extends StatefulWidget {
 
 class _PropertyDetailPageState extends State<PropertyDetailPage> {
   final PropertyService _propertyService = PropertyService();
-  final LikedPropertiesStore _likedPropertiesStore = LikedPropertiesStore.instance;
+  final LikedPropertiesStore _likedPropertiesStore =
+      LikedPropertiesStore.instance;
 
   PropertyModel? _property;
   String? _errorMessage;
@@ -35,7 +36,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     });
 
     try {
-      final response = await _propertyService.getPropertyDetail(widget.propertyId);
+      final response = await _propertyService.getPropertyDetail(
+        widget.propertyId,
+      );
       if (response.statusCode < 200 || response.statusCode >= 300) {
         setState(() {
           _errorMessage = _propertyService.parseMessage(response.body);
@@ -89,23 +92,23 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _errorMessage != null
-                ? _PropertyStateMessage(
-                    message: _errorMessage!,
-                    buttonLabel: 'Coba Lagi',
-                    onPressed: _loadPropertyDetail,
-                  )
-                : _property == null
-                    ? _PropertyStateMessage(
-                        message: 'Properti tidak ditemukan',
-                        buttonLabel: 'Kembali',
-                        onPressed: () => Navigator.pop(context),
-                      )
-                    : _PropertyDetailContent(
-                        property: _property!,
-                        propertyService: _propertyService,
-                        isLiked: _isLiked,
-                        onLikePressed: _toggleLike,
-                      ),
+            ? _PropertyStateMessage(
+                message: _errorMessage!,
+                buttonLabel: 'Coba Lagi',
+                onPressed: _loadPropertyDetail,
+              )
+            : _property == null
+            ? _PropertyStateMessage(
+                message: 'Properti tidak ditemukan',
+                buttonLabel: 'Kembali',
+                onPressed: () => Navigator.pop(context),
+              )
+            : _PropertyDetailContent(
+                property: _property!,
+                propertyService: _propertyService,
+                isLiked: _isLiked,
+                onLikePressed: _toggleLike,
+              ),
       ),
     );
   }
@@ -131,8 +134,12 @@ class _PropertyDetailContent extends StatelessWidget {
           (item) => _GalleryItem(
             source: item.imageUrl,
             title: item.title.isNotEmpty ? item.title : 'Gallery Properti',
-            subtitle: item.subtitle.isNotEmpty ? item.subtitle : 'Detail visual properti',
-            details: item.details.isNotEmpty ? item.details : const ['Detail belum tersedia'],
+            subtitle: item.subtitle.isNotEmpty
+                ? item.subtitle
+                : 'Detail visual properti',
+            details: item.details.isNotEmpty
+                ? item.details
+                : const ['Detail belum tersedia'],
           ),
         )
         .toList();
@@ -193,7 +200,10 @@ class _PropertyDetailContent extends StatelessWidget {
                         width: double.infinity,
                         height: 340,
                         color: const Color(0xFFEADCCB),
-                        child: const Icon(Icons.image_not_supported_rounded, size: 48),
+                        child: const Icon(
+                          Icons.image_not_supported_rounded,
+                          size: 48,
+                        ),
                       ),
                     ),
                   ),
@@ -216,7 +226,11 @@ class _PropertyDetailContent extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(26),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x1F000000), blurRadius: 14, offset: Offset(0, 4)),
+                      BoxShadow(
+                        color: Color(0x1F000000),
+                        blurRadius: 14,
+                        offset: Offset(0, 4),
+                      ),
                     ],
                   ),
                   child: Column(
@@ -231,7 +245,10 @@ class _PropertyDetailContent extends StatelessWidget {
                               children: [
                                 if ((property.promoBadge ?? '').isNotEmpty) ...[
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFFFE9C8),
                                       borderRadius: BorderRadius.circular(20),
@@ -258,7 +275,11 @@ class _PropertyDetailContent extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    const Icon(Icons.place_rounded, size: 16, color: Color(0xFF6D5540)),
+                                    const Icon(
+                                      Icons.place_rounded,
+                                      size: 16,
+                                      color: Color(0xFF6D5540),
+                                    ),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
@@ -277,7 +298,10 @@ class _PropertyDetailContent extends StatelessWidget {
                           ),
                           const SizedBox(width: 16),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF1E2B5B),
                               borderRadius: BorderRadius.circular(18),
@@ -337,10 +361,22 @@ class _PropertyDetailContent extends StatelessWidget {
                         spacing: 14,
                         runSpacing: 14,
                         children: [
-                          _AmenityItem(icon: Icons.king_bed_rounded, label: '${property.bedrooms ?? 0} Kamar'),
-                          _AmenityItem(icon: Icons.bathtub_rounded, label: '${property.bathrooms ?? 0} K. Mandi'),
-                          _AmenityItem(icon: Icons.square_foot_rounded, label: '${property.buildingArea ?? 0} m² Bangunan'),
-                          _AmenityItem(icon: Icons.crop_square_rounded, label: '${property.landArea ?? 0} m² Tanah'),
+                          _AmenityItem(
+                            icon: Icons.king_bed_rounded,
+                            label: '${property.bedrooms ?? 0} Kamar',
+                          ),
+                          _AmenityItem(
+                            icon: Icons.bathtub_rounded,
+                            label: '${property.bathrooms ?? 0} K. Mandi',
+                          ),
+                          _AmenityItem(
+                            icon: Icons.square_foot_rounded,
+                            label: '${property.buildingArea ?? 0} m² Bangunan',
+                          ),
+                          _AmenityItem(
+                            icon: Icons.crop_square_rounded,
+                            label: '${property.landArea ?? 0} m² Tanah',
+                          ),
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -377,13 +413,15 @@ class _PropertyDetailContent extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                           physics: const BouncingScrollPhysics(),
                           itemCount: _galleryItems.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 12),
                           itemBuilder: (context, index) {
                             final galleryItem = _galleryItems[index];
 
                             return _GalleryThumbnail(
                               item: galleryItem,
-                              onTap: () => _showGalleryPreview(context, galleryItem),
+                              onTap: () =>
+                                  _showGalleryPreview(context, galleryItem),
                             );
                           },
                         ),
@@ -408,13 +446,19 @@ class _PropertyDetailContent extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 3)),
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 3),
+                    ),
                   ],
                 ),
                 child: IconButton(
                   onPressed: onLikePressed,
                   icon: Icon(
-                    isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    isLiked
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                     color: const Color(0xFF1E2B5B),
                   ),
                 ),
@@ -439,11 +483,16 @@ class _PropertyDetailContent extends StatelessWidget {
                       backgroundColor: const Color(0xFFFDD096),
                       foregroundColor: const Color(0xFF5E3210),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                     ),
                     child: const Text(
                       'Konsultasi',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -468,11 +517,16 @@ class _PropertyDetailContent extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1E2B5B),
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                     ),
                     child: const Text(
                       'Book Now',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -498,7 +552,11 @@ class _PropertyDetailContent extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x22000000), blurRadius: 24, offset: Offset(0, 12)),
+                  BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 12),
+                  ),
                 ],
               ),
               child: ClipRRect(
@@ -516,9 +574,8 @@ class _PropertyDetailContent extends StatelessWidget {
                             child: Image.network(
                               item.source,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => _GalleryImageFallback(
-                                title: item.title,
-                              ),
+                              errorBuilder: (_, __, ___) =>
+                                  _GalleryImageFallback(title: item.title),
                             ),
                           ),
                           Positioned(
@@ -565,10 +622,15 @@ class _PropertyDetailContent extends StatelessWidget {
                               children: item.details
                                   .map(
                                     (detail) => Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFFFF3D9),
-                                        borderRadius: BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                       ),
                                       child: Text(
                                         detail,
@@ -633,10 +695,8 @@ class _GalleryThumbnail extends StatelessWidget {
             child: Image.network(
               item.source,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.image_rounded,
-                color: Color(0xFF8B8277),
-              ),
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.image_rounded, color: Color(0xFF8B8277)),
             ),
           ),
         ),
@@ -658,7 +718,11 @@ class _GalleryImageFallback extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.image_not_supported_rounded, color: Color(0xFF8B8277), size: 42),
+          const Icon(
+            Icons.image_not_supported_rounded,
+            color: Color(0xFF8B8277),
+            size: 42,
+          ),
           const SizedBox(height: 8),
           Text(
             title,
@@ -750,7 +814,11 @@ class _PropertyStateMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.home_work_rounded, size: 48, color: Color(0xFF8E4E16)),
+            const Icon(
+              Icons.home_work_rounded,
+              size: 48,
+              color: Color(0xFF8E4E16),
+            ),
             const SizedBox(height: 14),
             Text(
               message,

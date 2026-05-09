@@ -9,7 +9,8 @@ class BuyerSurveyRequestsPage extends StatefulWidget {
   const BuyerSurveyRequestsPage({super.key});
 
   @override
-  State<BuyerSurveyRequestsPage> createState() => _BuyerSurveyRequestsPageState();
+  State<BuyerSurveyRequestsPage> createState() =>
+      _BuyerSurveyRequestsPageState();
 }
 
 class _BuyerSurveyRequestsPageState extends State<BuyerSurveyRequestsPage> {
@@ -86,7 +87,9 @@ class _BuyerSurveyRequestsPageState extends State<BuyerSurveyRequestsPage> {
     final normalized = raw.length == 5 ? '$raw:00' : raw;
 
     try {
-      return DateFormat('HH:mm').format(DateFormat('HH:mm:ss').parseStrict(normalized));
+      return DateFormat(
+        'HH:mm',
+      ).format(DateFormat('HH:mm:ss').parseStrict(normalized));
     } catch (_) {
       return raw;
     }
@@ -101,10 +104,7 @@ class _BuyerSurveyRequestsPageState extends State<BuyerSurveyRequestsPage> {
         backgroundColor: const Color(0xFFF8F3EC),
         elevation: 0,
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadSurveys,
-        child: _buildBody(),
-      ),
+      body: RefreshIndicator(onRefresh: _loadSurveys, child: _buildBody()),
     );
   }
 
@@ -138,7 +138,8 @@ class _BuyerSurveyRequestsPageState extends State<BuyerSurveyRequestsPage> {
             padding: EdgeInsets.all(24),
             child: _EmptyStateCard(
               title: 'Belum ada pengajuan survei',
-              message: 'Pengajuan survei Anda akan tampil di sini setelah dibuat dari backend.',
+              message:
+                  'Belum ada pengajuan survei. Buka detail properti lalu tekan tombol Survei untuk mengajukan jadwal.',
             ),
           ),
         ],
@@ -202,34 +203,60 @@ class _SurveyCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       survey.propertyLocation,
-                      style: const TextStyle(fontSize: 13, color: Color(0xFF7A6552)),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF7A6552),
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: badge.background,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   badge.label,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: badge.foreground),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: badge.foreground,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          _DetailRow(label: 'Tanggal diajukan', value: formatDate(survey.requestedDate)),
-          _DetailRow(label: 'Jam diajukan', value: formatTime(survey.requestedTime)),
-          if ((survey.notes ?? '').isNotEmpty) _DetailRow(label: 'Catatan', value: survey.notes!),
-          if (survey.isApproved) ...[
-            _DetailRow(label: 'Jadwal final', value: formatDate(survey.approvedScheduleDate)),
-            _DetailRow(label: 'Jam final', value: formatTime(survey.approvedScheduleTime)),
+          _DetailRow(
+            label: 'Tanggal diajukan',
+            value: formatDate(survey.requestedDate),
+          ),
+          _DetailRow(
+            label: 'Jam diajukan',
+            value: formatTime(survey.requestedTime),
+          ),
+          if ((survey.notes ?? '').isNotEmpty)
+            _DetailRow(label: 'Catatan', value: survey.notes!),
+          if (survey.isApproved || survey.isCompleted) ...[
+            _DetailRow(
+              label: 'Jadwal final',
+              value: formatDate(survey.approvedScheduleDate),
+            ),
+            _DetailRow(
+              label: 'Jam final',
+              value: formatTime(survey.approvedScheduleTime),
+            ),
           ],
           if (survey.isRejected)
-            _DetailRow(label: 'Alasan ditolak', value: survey.rejectionReason ?? '-'),
+            _DetailRow(
+              label: 'Alasan ditolak',
+              value: survey.rejectionReason ?? '-',
+            ),
         ],
       ),
     );
@@ -251,12 +278,20 @@ class _DetailRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF8A6A48)),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF8A6A48),
+            ),
           ),
           const SizedBox(height: 3),
           Text(
             value,
-            style: const TextStyle(fontSize: 14, color: Color(0xFF4E3B2C), height: 1.35),
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF4E3B2C),
+              height: 1.35,
+            ),
           ),
         ],
       ),
@@ -289,9 +324,15 @@ class _MessageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
-          Text(message, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+          Text(
+            message,
+            style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540)),
+          ),
           const SizedBox(height: 16),
           FilledButton(onPressed: onPressed, child: Text(actionLabel)),
         ],
@@ -317,11 +358,22 @@ class _EmptyStateCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.event_note_rounded, size: 46, color: Color(0xFF8F4E1E)),
+          const Icon(
+            Icons.event_note_rounded,
+            size: 46,
+            color: Color(0xFF8F4E1E),
+          ),
           const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540)),
+          ),
         ],
       ),
     );
@@ -333,7 +385,11 @@ class _StatusBadgeStyle {
   final Color background;
   final Color foreground;
 
-  const _StatusBadgeStyle({required this.label, required this.background, required this.foreground});
+  const _StatusBadgeStyle({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
 }
 
 _StatusBadgeStyle _statusBadge(String status) {
@@ -343,6 +399,12 @@ _StatusBadgeStyle _statusBadge(String status) {
         label: 'Disetujui',
         background: Color(0xFFE6F6EC),
         foreground: Color(0xFF1F7A45),
+      );
+    case 'completed':
+      return const _StatusBadgeStyle(
+        label: 'Selesai',
+        background: Color(0xFFE7F7ED),
+        foreground: Color(0xFF1F7A3D),
       );
     case 'rejected':
       return const _StatusBadgeStyle(

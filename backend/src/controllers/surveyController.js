@@ -1,6 +1,6 @@
 const surveyService = require('../services/surveyService');
 
-const VALID_STATUSES = new Set(['pending', 'approved', 'rejected']);
+const VALID_STATUSES = new Set(['pending', 'approved', 'completed', 'rejected']);
 
 function createError(message, statusCode) {
   const error = new Error(message);
@@ -70,7 +70,7 @@ function validateCreateBody(body) {
 function validateStatusUpdateBody(body) {
   const status = normalizeStatus(body.status);
 
-  if (status !== 'approved' && status !== 'rejected') {
+  if (status !== 'approved' && status !== 'completed' && status !== 'rejected') {
     throw createError('Status survei tidak valid', 400);
   }
 
@@ -79,6 +79,15 @@ function validateStatusUpdateBody(body) {
       status,
       approvedScheduleDate: validateDate(body.approvedScheduleDate, 'Tanggal jadwal final'),
       approvedScheduleTime: validateOptionalTime(body.approvedScheduleTime, 'Jam jadwal final'),
+      rejectionReason: null,
+    };
+  }
+
+  if (status === 'completed') {
+    return {
+      status,
+      approvedScheduleDate: null,
+      approvedScheduleTime: null,
       rejectionReason: null,
     };
   }
@@ -182,7 +191,11 @@ async function updateSurveyRequestStatus(req, res, next) {
       throw createError('Permintaan survei tidak ditemukan', 404);
     }
 
-    if (survey.status !== 'pending') {
+    if (payload.status === 'completed' && survey.status !== 'approved') {
+      throw createError('Hanya survei yang sudah disetujui yang dapat diselesaikan', 400);
+    }
+
+    if (payload.status !== 'completed' && survey.status !== 'pending') {
       throw createError('Permintaan survei ini sudah diproses', 400);
     }
 
@@ -198,7 +211,9 @@ async function updateSurveyRequestStatus(req, res, next) {
     return res.status(200).json({
       message: payload.status === 'approved'
         ? 'Permintaan survei berhasil disetujui'
-        : 'Permintaan survei berhasil ditolak',
+        : payload.status === 'completed'
+          ? 'Permintaan survei berhasil diselesaikan'
+          : 'Permintaan survei berhasil ditolak',
       survey: buildSurveyPayload(updatedSurvey),
     });
   } catch (error) {

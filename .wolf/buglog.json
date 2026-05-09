@@ -1312,6 +1312,198 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-09T18:00:03.902Z"
+    },
+    {
+      "id": "bug-080",
+      "timestamp": "2026-05-09T18:39:55.240Z",
+      "error_message": "Missing import: screens/surveys/survey_form_page.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/surveys/survey_form_page.dart",
+      "fix": "Added import(s) for screens/surveys/survey_form_page.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:39:55.240Z"
+    },
+    {
+      "id": "bug-081",
+      "timestamp": "2026-05-09T18:40:47.826Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/screens/consultation/consultation_page.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:40:47.826Z"
+    },
+    {
+      "id": "bug-082",
+      "timestamp": "2026-05-09T18:41:09.551Z",
+      "error_message": "Wrong reference: _openBuyerSurveyRequests should be _openSurveyEntry",
+      "file": "lib/screens/consultation/consultation_page.dart",
+      "root_cause": "Used \"_openBuyerSurveyRequests\" instead of \"_openSurveyEntry\"",
+      "fix": "Changed _openBuyerSurveyRequests → _openSurveyEntry",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:41:09.552Z"
+    },
+    {
+      "id": "bug-083",
+      "timestamp": "2026-05-09T18:41:49.636Z",
+      "error_message": "Incorrect value in code",
+      "file": "lib/screens/surveys/buyer_survey_requests_page.dart",
+      "root_cause": "Had 'Pengajuan survei Anda akan tampil di sini setelah",
+      "fix": "Changed to 'Belum ada pengajuan survei. Buka detail properti ",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:41:49.636Z"
+    },
+    {
+      "id": "bug-084",
+      "timestamp": "2026-05-09T18:51:59.517Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/screens/consultation/buyer_consultation_requests_page.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:51:59.517Z"
+    },
+    {
+      "id": "bug-085",
+      "timestamp": "2026-05-09T18:59:20.743Z",
+      "error_message": "Missing error handling in unknown",
+      "file": "lib/screens/surveys/marketing_survey_requests_page.dart",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T18:59:20.743Z"
+    },
+    {
+      "id": "bug-086",
+      "timestamp": "2026-05-09T19:06:08.038Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/src/controllers/surveyController.js",
+      "root_cause": "Had 'rejected'",
+      "fix": "Changed to 'completed'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T19:06:08.038Z"
+    },
+    {
+      "id": "bug-087",
+      "timestamp": "2026-05-09T19:06:29.187Z",
+      "error_message": "Wrong condition in logic",
+      "file": "backend/src/controllers/surveyController.js",
+      "root_cause": "Condition was: if (survey.status !== 'pending')",
+      "fix": "Changed to: if (payload.status === 'completed' && survey.status !=)",
+      "tags": [
+        "auto-detected",
+        "logic-fix",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T19:06:29.187Z"
+    },
+    {
+      "id": "bug-088",
+      "timestamp": "2026-05-09T19:06:49.789Z",
+      "error_message": "Incorrect value in code",
+      "file": "backend/src/services/surveyService.js",
+      "root_cause": "Had 'rejected'",
+      "fix": "Changed to 'completed'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-05-09T19:06:59.855Z"
+    },
+    {
+      "id": "bug-089",
+      "timestamp": "2026-05-09T19:07:26.713Z",
+      "error_message": "Incorrect value in code",
+      "file": "lib/models/survey_request_model.dart",
+      "root_cause": "Had 'rejected'",
+      "fix": "Changed to 'completed'",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T19:07:26.713Z"
+    },
+    {
+      "id": "bug-090",
+      "timestamp": "2026-05-09T19:08:27.303Z",
+      "error_message": "Wrong condition in logic",
+      "file": "lib/screens/surveys/buyer_survey_requests_page.dart",
+      "root_cause": "Condition was: if (survey.isApproved)",
+      "fix": "Changed to: if (survey.isApproved || survey.isCompleted)",
+      "tags": [
+        "auto-detected",
+        "logic-fix",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T19:08:27.303Z"
+    },
+    {
+      "id": "bug-091",
+      "timestamp": "2026-05-09T19:14:51.424Z",
+      "error_message": "Wrong return value",
+      "file": "lib/screens/surveys/marketing_survey_requests_page.dart",
+      "root_cause": "Was returning: FilledButton.tonal(",
+      "fix": "Now returns: SizedBox(",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-09T19:14:51.424Z"
     }
   ]
 }

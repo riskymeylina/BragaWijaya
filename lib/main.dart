@@ -20,6 +20,7 @@ import 'screens/profile/buyer_address_page.dart';
 import 'screens/profile/buyer_contact_page.dart';
 import 'screens/surveys/buyer_survey_requests_page.dart';
 import 'screens/surveys/marketing_survey_requests_page.dart';
+import 'screens/surveys/survey_form_page.dart';
 import 'screens/purchases/purchase_form_page.dart';
 import 'screens/purchases/purchase_status_page.dart';
 import 'screens/purchases/upload_payment_page.dart';
@@ -43,6 +44,7 @@ const Set<String> _verifiedOnlyRoutes = {
   '/buyer-contact',
   '/buyer-survey-requests',
   '/marketing-survey-requests',
+  '/survey-form',
   '/notifications',
   '/purchase-form',
   '/purchase-status',
@@ -60,13 +62,18 @@ Route<dynamic> _buildGuardedRoute({
       future: AuthService().restoreSession(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
 
         final routeName = settings.name ?? '';
         final session = snapshot.data;
-        final hasSession = session != null && (session['token'] ?? '').toString().isNotEmpty;
-        final isVerified = (session?['sessionState'] ?? '').toString() == SessionState.verified;
+        final hasSession =
+            session != null && (session['token'] ?? '').toString().isNotEmpty;
+        final isVerified =
+            (session?['sessionState'] ?? '').toString() ==
+            SessionState.verified;
 
         if (_publicRoutes.contains(routeName)) {
           return builder(context);
@@ -106,7 +113,8 @@ class _VerificationRequiredScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () => Navigator.pushReplacementNamed(context, '/home'),
+                onPressed: () =>
+                    Navigator.pushReplacementNamed(context, '/home'),
                 child: const Text('Kembali ke Beranda'),
               ),
             ],
@@ -166,6 +174,27 @@ class MyApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/survey-form') {
+          final args = settings.arguments as Map<String, dynamic>?;
+          final propertyId = args?['propertyId'];
+          final propertyTitle = args?['propertyTitle'];
+          if (propertyId is! int || propertyTitle is! String) {
+            return MaterialPageRoute(
+              builder: (_) => const Scaffold(
+                body: Center(child: Text('Data properti tidak ditemukan')),
+              ),
+            );
+          }
+
+          return _buildGuardedRoute(
+            settings: settings,
+            builder: (_) => SurveyFormPage(
+              propertyId: propertyId,
+              propertyTitle: propertyTitle,
+            ),
+          );
+        }
+
         if (settings.name == '/purchase-form') {
           final args = settings.arguments as Map<String, dynamic>?;
           if (args == null) {
@@ -211,7 +240,9 @@ class MyApp extends StatelessWidget {
           '/verify': (context) => const VerifyCodeScreen(),
           '/reset-password': (context) => const ResetPasswordScreen(),
           '/home': (context) {
-            final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+            final args =
+                ModalRoute.of(context)?.settings.arguments
+                    as Map<String, dynamic>?;
             return HomePage(initialIndex: args?['selectedIndex'] as int? ?? 0);
           },
           '/promo-properti': (context) => const PromoPropertiPage(),
@@ -219,9 +250,12 @@ class MyApp extends StatelessWidget {
           '/property-preferences': (context) => const PropertyPreferencesPage(),
           '/buyer-address': (context) => const BuyerAddressPage(),
           '/buyer-contact': (context) => const BuyerContactPage(),
-          '/buyer-survey-requests': (context) => const BuyerSurveyRequestsPage(),
-          '/marketing-survey-requests': (context) => const MarketingSurveyRequestsPage(),
-          '/buyer-consultation-requests': (context) => const BuyerConsultationRequestsPage(),
+          '/buyer-survey-requests': (context) =>
+              const BuyerSurveyRequestsPage(),
+          '/marketing-survey-requests': (context) =>
+              const MarketingSurveyRequestsPage(),
+          '/buyer-consultation-requests': (context) =>
+              const BuyerConsultationRequestsPage(),
           '/manage-consultations': (context) => const ManageConsultationsPage(),
           '/purchase-status': (context) => const PurchaseStatusPage(),
           '/manage-purchases': (context) => const ManagePurchasesPage(),

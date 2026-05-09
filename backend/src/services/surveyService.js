@@ -30,7 +30,7 @@ async function findSurveyRequestsByBuyerId(buyerUserId) {
      INNER JOIN users buyer ON buyer.id = sr.buyer_user_id
      LEFT JOIN users processor ON processor.id = sr.processed_by_user_id
      WHERE sr.buyer_user_id = ?
-     ORDER BY FIELD(sr.status, 'pending', 'approved', 'rejected'), sr.requested_date ASC, sr.id DESC`,
+     ORDER BY FIELD(sr.status, 'pending', 'approved', 'completed', 'rejected'), sr.requested_date ASC, sr.id DESC`,
     [buyerUserId],
   );
 
@@ -60,7 +60,7 @@ async function findSurveyRequestsForMarketing({ status } = {}) {
      INNER JOIN users buyer ON buyer.id = sr.buyer_user_id
      LEFT JOIN users processor ON processor.id = sr.processed_by_user_id
      ${whereClause}
-     ORDER BY FIELD(sr.status, 'pending', 'approved', 'rejected'), sr.created_at DESC, sr.id DESC`,
+     ORDER BY FIELD(sr.status, 'pending', 'approved', 'completed', 'rejected'), sr.created_at DESC, sr.id DESC`,
     params,
   );
 
@@ -119,6 +119,16 @@ async function updateSurveyRequestStatus({
            processed_at = NOW()
        WHERE id = ?`,
       [approvedScheduleDate, approvedScheduleTime, processedByUserId, id],
+    );
+  } else if (status === 'completed') {
+    await pool.execute(
+      `UPDATE survey_requests
+       SET status = 'completed',
+           rejection_reason = NULL,
+           processed_by_user_id = ?,
+           processed_at = NOW()
+       WHERE id = ?`,
+      [processedByUserId, id],
     );
   } else {
     await pool.execute(

@@ -10,10 +10,12 @@ class BuyerConsultationRequestsPage extends StatefulWidget {
   const BuyerConsultationRequestsPage({super.key});
 
   @override
-  State<BuyerConsultationRequestsPage> createState() => _BuyerConsultationRequestsPageState();
+  State<BuyerConsultationRequestsPage> createState() =>
+      _BuyerConsultationRequestsPageState();
 }
 
-class _BuyerConsultationRequestsPageState extends State<BuyerConsultationRequestsPage> {
+class _BuyerConsultationRequestsPageState
+    extends State<BuyerConsultationRequestsPage> {
   final ConsultationService _consultationService = ConsultationService();
 
   bool _isLoading = true;
@@ -139,7 +141,8 @@ class _BuyerConsultationRequestsPageState extends State<BuyerConsultationRequest
             padding: const EdgeInsets.all(24),
             child: _MessageCard(
               title: 'Belum ada permintaan konsultasi',
-              message: 'Ajukan konsultasi properti agar tim pemasaran bisa menindaklanjuti kebutuhan Anda.',
+              message:
+                  'Ajukan konsultasi properti agar tim pemasaran bisa menindaklanjuti kebutuhan Anda.',
               actionLabel: 'Buat konsultasi',
               onPressed: () => Navigator.pushNamed(context, '/consultation'),
             ),
@@ -165,7 +168,10 @@ class _ConsultationCard extends StatelessWidget {
   final ConsultationRequestModel consultation;
   final String Function(String?) formatDate;
 
-  const _ConsultationCard({required this.consultation, required this.formatDate});
+  const _ConsultationCard({
+    required this.consultation,
+    required this.formatDate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -189,23 +195,79 @@ class _ConsultationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(propertyTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF3A2B1F))),
+                    Text(
+                      propertyTitle,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF3A2B1F),
+                      ),
+                    ),
                     if ((consultation.propertyLocation ?? '').isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(consultation.propertyLocation!, style: const TextStyle(fontSize: 13, color: Color(0xFF7A6552))),
+                      Text(
+                        consultation.propertyLocation!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF7A6552),
+                        ),
+                      ),
                     ],
                   ],
                 ),
               ),
-              _StatusChip(label: badge.label, background: badge.background, foreground: badge.foreground),
+              _StatusChip(
+                label: badge.label,
+                background: badge.background,
+                foreground: badge.foreground,
+              ),
             ],
           ),
           const SizedBox(height: 14),
           _DetailRow(label: 'Topik', value: consultation.topic),
-          _DetailRow(label: 'Metode kontak', value: consultation.preferredContactMethod),
+          _DetailRow(
+            label: 'Metode kontak',
+            value: consultation.preferredContactMethod,
+          ),
           _DetailRow(label: 'Pesan', value: consultation.message),
-          _DetailRow(label: 'Diajukan', value: formatDate(consultation.createdAt)),
-          if ((consultation.staffNotes ?? '').isNotEmpty) _DetailRow(label: 'Catatan staf', value: consultation.staffNotes!),
+          _DetailRow(
+            label: 'Diajukan',
+            value: formatDate(consultation.createdAt),
+          ),
+          if ((consultation.staffNotes ?? '').isNotEmpty)
+            _DetailRow(label: 'Catatan staf', value: consultation.staffNotes!),
+          if (consultation.isResolved && consultation.propertyId != null) ...[
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/survey-form',
+                    arguments: {
+                      'propertyId': consultation.propertyId!,
+                      'propertyTitle': propertyTitle,
+                    },
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E7D32),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                label: const Text(
+                  'Ajukan Survei',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -225,9 +287,23 @@ class _DetailRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF8A6A48))),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF8A6A48),
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(value, style: const TextStyle(fontSize: 14, color: Color(0xFF4E3B2C), height: 1.35)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF4E3B2C),
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
@@ -239,14 +315,28 @@ class _StatusChip extends StatelessWidget {
   final Color background;
   final Color foreground;
 
-  const _StatusChip({required this.label, required this.background, required this.foreground});
+  const _StatusChip({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
-      child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: foreground)),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: foreground,
+        ),
+      ),
     );
   }
 }
@@ -257,20 +347,41 @@ class _MessageCard extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onPressed;
 
-  const _MessageCard({required this.title, required this.message, required this.actionLabel, required this.onPressed});
+  const _MessageCard({
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE9D7BF))),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE9D7BF)),
+      ),
       child: Column(
         children: [
           const Icon(Icons.forum_rounded, size: 42, color: Color(0xFF8F4E1E)),
           const SizedBox(height: 14),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF3A2B1F))),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF3A2B1F),
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF7A6552), height: 1.4)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF7A6552), height: 1.4),
+          ),
           const SizedBox(height: 16),
           FilledButton(onPressed: onPressed, child: Text(actionLabel)),
         ],
@@ -290,12 +401,28 @@ class _StatusBadgeData {
 _StatusBadgeData _statusBadge(String status) {
   switch (status) {
     case 'contacted':
-      return const _StatusBadgeData('Dihubungi', Color(0xFFE8F0FF), Color(0xFF1E4E8C));
+      return const _StatusBadgeData(
+        'Dihubungi',
+        Color(0xFFE8F0FF),
+        Color(0xFF1E4E8C),
+      );
     case 'resolved':
-      return const _StatusBadgeData('Selesai', Color(0xFFE7F7ED), Color(0xFF1F7A3D));
+      return const _StatusBadgeData(
+        'Selesai',
+        Color(0xFFE7F7ED),
+        Color(0xFF1F7A3D),
+      );
     case 'rejected':
-      return const _StatusBadgeData('Ditolak', Color(0xFFFFE7E7), Color(0xFFB42318));
+      return const _StatusBadgeData(
+        'Ditolak',
+        Color(0xFFFFE7E7),
+        Color(0xFFB42318),
+      );
     default:
-      return const _StatusBadgeData('Pending', Color(0xFFFFF2D8), Color(0xFF9A5A00));
+      return const _StatusBadgeData(
+        'Pending',
+        Color(0xFFFFF2D8),
+        Color(0xFF9A5A00),
+      );
   }
 }

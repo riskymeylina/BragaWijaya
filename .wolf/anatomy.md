@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T18:00:38.862Z
-> Files: 50 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T19:15:07.237Z
+> Files: 56 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
@@ -712,7 +712,7 @@
 ## C:/Users/acer/.claude/plans/
 
 - `buat-dan-lakukan-proses-lexical-brooks.md` — Fitur Pembelian Properti — End-to-End Plan (~2681 tok)
-- `buat-fitur-permintaan-konsultasi-misty-crayon.md` — Rencana Implementasi: Permintaan Konsultasi Properti (~1998 tok)
+- `buat-fitur-permintaan-konsultasi-misty-crayon.md` — Rencana Implementasi: Fitur Survei Pembeli dan Staf Pemasaran (~1474 tok)
 - `gentle-baking-quilt.md` — Purchase Form & Payment Upload Aesthetic Redesign (~4388 tok)
 - `ubah-form-pemesanan-properti-playful-avalanche.md` — Migrasi Role Menjadi Enum: staf, admin, pembeli (~1644 tok)
 
@@ -748,6 +748,7 @@
 
 - `consultationController.js` — consultationService: createError, normalizeStatus, validateConsultationId + 11 more (~1907 tok)
 - `purchaseController.js` — API routes: GET (1 endpoints) (~2450 tok)
+- `surveyController.js` — surveyService: createError, normalizeStatus, validateSurveyRequestId + 10 more (~1949 tok)
 
 ## backend/src/middleware/
 
@@ -768,18 +769,20 @@
 - `authService.js` — pool: createError, findUserByEmail, findUserById + 22 more (~3450 tok)
 - `consultationService.js` — pool: findConsultationById, findConsultationsByBuyerId, findAllConsultations + 3 more (~858 tok)
 - `purchaseService.js` — pool: findPurchaseById, findPurchasesByBuyerId, findAllPurchases + 5 more (~1181 tok)
+- `surveyService.js` — pool: createSurveyRequest, findSurveyRequestsByBuyerId, findSurveyRequestsForMarketing + 3 more (~1502 tok)
 
 ## backend/src/utils/
 
 
 ## lib/
 
-- `main.dart` — Stateless widget: _VerificationRequiredScreen (~2268 tok)
+- `main.dart` — Stateless widget: _VerificationRequiredScreen (~2484 tok)
 
 ## lib/models/
 
 - `consultation_request_model.dart` — Class: ConsultationRequestModel (~786 tok)
 - `purchase_order_model.dart` — Class: PurchaseOrderModel (~1069 tok)
+- `survey_request_model.dart` — Class: SurveyRequestModel (~906 tok)
 
 ## lib/screens/auth/
 
@@ -792,8 +795,8 @@
 
 ## lib/screens/consultation/
 
-- `buyer_consultation_requests_page.dart` — Stateful widget: BuyerConsultationRequestsPage (~2575 tok)
-- `consultation_page.dart` — Stateful widget: ConsultationPage (~3533 tok)
+- `buyer_consultation_requests_page.dart` — Stateful widget: BuyerConsultationRequestsPage (~2900 tok)
+- `consultation_page.dart` — Stateful widget: ConsultationPage (~3604 tok)
 - `manage_consultations_page.dart` — Stateful widget: ManageConsultationsPage (~3619 tok)
 
 ## lib/screens/home/
@@ -805,7 +808,7 @@
 
 ## lib/screens/property/
 
-- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~7560 tok)
+- `property_detail_page.dart` — Stateful widget: PropertyDetailPage (~8012 tok)
 
 ## lib/screens/purchases/
 
@@ -828,6 +831,9 @@
 
 ## lib/screens/surveys/
 
+- `buyer_survey_requests_page.dart` — Stateful widget: BuyerSurveyRequestsPage (~3096 tok)
+- `marketing_survey_requests_page.dart` — Stateful widget: MarketingSurveyRequestsPage (~6082 tok)
+- `survey_form_page.dart` — Stateful widget: SurveyFormPage (~4152 tok)
 
 ## lib/services/
 
