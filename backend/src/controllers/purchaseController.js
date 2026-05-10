@@ -82,7 +82,7 @@ function validateStatusUpdateBody(body) {
   return { status, rejectionReason: null };
 }
 
-function resolveProofUrl(req, relPath) {
+function resolveAssetUrl(req, relPath) {
   if (!relPath) return null;
   if (/^https?:\/\//i.test(relPath)) return relPath;
   const normalised = relPath.startsWith('/') ? relPath : `/${relPath}`;
@@ -96,6 +96,7 @@ function buildPurchasePayload(req, item) {
     propertyId: item.property_id,
     propertyTitle: item.property_title,
     propertyLocation: item.property_location,
+    propertyThumbnailUrl: resolveAssetUrl(req, item.property_thumbnail_url),
     propertyPrice: item.property_price,
     paymentMethod: item.payment_method,
     buyerNameSnapshot: item.buyer_name_snapshot,
@@ -103,7 +104,7 @@ function buildPurchasePayload(req, item) {
     buyerAddressSnapshot: item.buyer_address_snapshot,
     notes: item.notes,
     status: item.status,
-    paymentProofUrl: resolveProofUrl(req, item.payment_proof_path),
+    paymentProofUrl: resolveAssetUrl(req, item.payment_proof_path),
     paymentProofUploadedAt: item.payment_proof_uploaded_at,
     processedByUserId: item.processed_by_user_id,
     processedByName: item.processed_by_name,

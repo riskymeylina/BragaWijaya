@@ -134,6 +134,11 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
           order: latestOrder,
           formatPrice: _formatPrice,
           formatDate: _formatDate,
+          onOpenDetail: () => Navigator.pushNamed(
+            context,
+            '/purchase-detail',
+            arguments: latestOrder.id,
+          ).then((_) => _loadOrders()),
           onUploadProof: latestOrder.canUploadProof
               ? () => Navigator.pushNamed(
                   context,
@@ -160,6 +165,11 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
               order: order,
               formatDate: _formatDate,
               formatPrice: _formatPrice,
+              onOpenDetail: () => Navigator.pushNamed(
+                context,
+                '/purchase-detail',
+                arguments: order.id,
+              ).then((_) => _loadOrders()),
               onUploadProof: order.canUploadProof
                   ? () => Navigator.pushNamed(
                       context,
@@ -180,12 +190,14 @@ class _StatusHeroCard extends StatelessWidget {
     required this.order,
     required this.formatPrice,
     required this.formatDate,
+    required this.onOpenDetail,
     this.onUploadProof,
   });
 
   final PurchaseOrderModel order;
   final String Function(double) formatPrice;
   final String Function(String?) formatDate;
+  final VoidCallback onOpenDetail;
   final VoidCallback? onUploadProof;
 
   @override
@@ -244,7 +256,7 @@ class _StatusHeroCard extends StatelessWidget {
           const SizedBox(height: 18),
           Row(
             children: [
-              _PropertyThumb(size: 58),
+              _PropertyThumb(imageUrl: order.propertyThumbnailUrl, size: 58),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -348,11 +360,7 @@ class _StatusHeroCard extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: OutlinedButton(
-              onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/home',
-                (route) => false,
-              ),
+              onPressed: onOpenDetail,
               style: OutlinedButton.styleFrom(
                 foregroundColor: PurchaseTheme.navy,
                 side: const BorderSide(color: Color(0xFFD4D7EA)),
@@ -361,7 +369,7 @@ class _StatusHeroCard extends StatelessWidget {
                 ),
               ),
               child: const Text(
-                'Kembali ke Beranda',
+                'Lihat Detail Pemesanan',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
@@ -381,108 +389,143 @@ class _PurchaseStatusTile extends StatelessWidget {
     required this.order,
     required this.formatDate,
     required this.formatPrice,
+    required this.onOpenDetail,
     this.onUploadProof,
   });
 
   final PurchaseOrderModel order;
   final String Function(String?) formatDate;
   final String Function(double) formatPrice;
+  final VoidCallback onOpenDetail;
   final VoidCallback? onUploadProof;
 
   @override
   Widget build(BuildContext context) {
     final badge = _statusBadge(order.status);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: PurchaseTheme.cardBackground,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: PurchaseTheme.dividerColor),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _PropertyThumb(size: 48),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      order.propertyTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF171717),
-                        fontFamily: 'TomatoGrotesk',
+    return InkWell(
+      onTap: onOpenDetail,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: PurchaseTheme.cardBackground,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: PurchaseTheme.dividerColor),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _PropertyThumb(imageUrl: order.propertyThumbnailUrl, size: 48),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order.propertyTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF171717),
+                          fontFamily: 'TomatoGrotesk',
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      formatDate(order.createdAt),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF777777),
-                        fontFamily: 'TomatoGrotesk',
+                      const SizedBox(height: 4),
+                      Text(
+                        formatDate(order.createdAt),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF777777),
+                          fontFamily: 'TomatoGrotesk',
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: badge.background,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge.label,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    color: badge.foreground,
-                    fontFamily: 'TomatoGrotesk',
+                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  formatPrice(order.propertyPrice),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF171717),
-                    fontFamily: 'TomatoGrotesk',
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badge.background,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badge.label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      color: badge.foreground,
+                      fontFamily: 'TomatoGrotesk',
+                    ),
                   ),
                 ),
-              ),
-              if (onUploadProof != null)
-                TextButton(
-                  onPressed: onUploadProof,
-                  child: const Text('Upload Bukti'),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    formatPrice(order.propertyPrice),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF171717),
+                      fontFamily: 'TomatoGrotesk',
+                    ),
+                  ),
                 ),
-            ],
-          ),
-        ],
+                if (onUploadProof != null)
+                  TextButton(
+                    onPressed: onUploadProof,
+                    child: const Text('Upload Bukti'),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _PropertyThumb extends StatelessWidget {
-  const _PropertyThumb({required this.size});
+  const _PropertyThumb({required this.imageUrl, required this.size});
+
+  final String? imageUrl;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = imageUrl?.trim();
+    if (url == null || url.isEmpty) {
+      return _FallbackThumb(size: size);
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.24),
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _FallbackThumb(size: size),
+      ),
+    );
+  }
+}
+
+class _FallbackThumb extends StatelessWidget {
+  const _FallbackThumb({required this.size});
 
   final double size;
 

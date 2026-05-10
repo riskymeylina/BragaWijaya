@@ -20,6 +20,7 @@ const SELECT_COLUMNS = `
   pp.updated_at,
   p.title    AS property_title,
   p.location AS property_location,
+  p.thumbnail_url AS property_thumbnail_url,
   p.price    AS property_price
 `;
 

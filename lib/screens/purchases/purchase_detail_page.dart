@@ -1,0 +1,477 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../models/purchase_order_model.dart';
+import '../../services/purchase_service.dart';
+import 'widgets/purchase_theme.dart';
+
+class PurchaseDetailPage extends StatefulWidget {
+  final int purchaseId;
+
+  const PurchaseDetailPage({super.key, required this.purchaseId});
+
+  @override
+  State<PurchaseDetailPage> createState() => _PurchaseDetailPageState();
+}
+
+class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
+  final PurchaseService _purchaseService = PurchaseService();
+  final DateFormat _dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'id_ID');
+  final NumberFormat _priceFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
+
+  bool _isLoading = true;
+  String? _errorMessage;
+  PurchaseOrderModel? _order;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrder();
+  }
+
+  Future<void> _loadOrder() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final response = await _purchaseService.getOrderDetail(widget.purchaseId);
+    if (!mounted) return;
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      setState(() {
+        _errorMessage = _purchaseService.parseMessage(response.body);
+        _isLoading = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _order = _purchaseService.parseOrder(response.body);
+      _isLoading = false;
+    });
+  }
+
+  String _formatDate(String? value) {
+    final parsed = DateTime.tryParse(value ?? '');
+    if (parsed == null) return '-';
+    return _dateFormat.format(parsed.toLocal());
+  }
+
+  String _formatPrice(double value) => _priceFormat.format(value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: PurchaseTheme.background,
+      appBar: AppBar(
+        title: const Text('Detail Pemesanan'),
+        backgroundColor: PurchaseTheme.background,
+      ),
+      body: RefreshIndicator(onRefresh: _loadOrder, child: _buildBody()),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    if (_errorMessage != null) {
+      return _MessageState(
+        title: 'Gagal memuat pemesanan',
+        message: _errorMessage!,
+        onRetry: _loadOrder,
+      );
+    }
+
+    final order = _order;
+    if (order == null) {
+      return const _MessageState(
+        title: 'Data tidak ditemukan',
+        message: 'Detail pemesanan tidak tersedia.',
+      );
+    }
+
+    final badge = _statusBadge(order.status);
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
+      children: [
+        _SectionCard(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _PropertyThumb(imageUrl: order.propertyThumbnailUrl, size: 72),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      order.propertyTitle,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      order.propertyLocation,
+                      style: const TextStyle(
+                        color: Color(0xFF777777),
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _StatusChip(
+                      label: badge.label,
+                      background: badge.background,
+                      foreground: badge.foreground,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _SectionCard(
+          title: 'Ringkasan Transaksi',
+          child: Column(
+            children: [
+              _DetailRow(
+                label: 'Harga',
+                value: _formatPrice(order.propertyPrice),
+              ),
+              _DetailRow(
+                label: 'Metode pembayaran',
+                value: order.paymentMethod,
+              ),
+              _DetailRow(
+                label: 'Tanggal pesan',
+                value: _formatDate(order.createdAt),
+              ),
+              _DetailRow(label: 'Catatan buyer', value: order.notes ?? '-'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _SectionCard(
+          title: 'Data Buyer',
+          child: Column(
+            children: [
+              _DetailRow(label: 'Nama', value: order.buyerNameSnapshot),
+              _DetailRow(
+                label: 'Telepon',
+                value: order.buyerPhoneSnapshot ?? '-',
+              ),
+              _DetailRow(
+                label: 'Alamat',
+                value: order.buyerAddressSnapshot ?? '-',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _SectionCard(
+          title: 'Bukti & Verifikasi',
+          child: Column(
+            children: [
+              _DetailRow(
+                label: 'Bukti pembayaran',
+                value: order.paymentProofUrl ?? '-',
+              ),
+              _DetailRow(
+                label: 'Diunggah',
+                value: _formatDate(order.paymentProofUploadedAt),
+              ),
+              _DetailRow(
+                label: 'Diproses oleh',
+                value: order.processedByName ?? '-',
+              ),
+              _DetailRow(
+                label: 'Tanggal proses',
+                value: _formatDate(order.processedAt),
+              ),
+              _DetailRow(
+                label: 'Alasan penolakan',
+                value: order.rejectionReason ?? '-',
+              ),
+              if (order.paymentProofUrl != null) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.network(
+                    order.paymentProofUrl!,
+                    height: 220,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) =>
+                        const _ImageFallback(height: 160),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (order.canUploadProof) ...[
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            onPressed: () => Navigator.pushNamed(
+              context,
+              '/upload-payment',
+              arguments: order,
+            ).then((_) => _loadOrder()),
+            icon: const Icon(Icons.upload_file_rounded),
+            label: const Text('Upload Bukti Pembayaran'),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PropertyThumb extends StatelessWidget {
+  final String? imageUrl;
+  final double size;
+
+  const _PropertyThumb({required this.imageUrl, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = imageUrl?.trim();
+    if (url == null || url.isEmpty) {
+      return _ImageFallback(width: size, height: size);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _ImageFallback(width: size, height: size),
+      ),
+    );
+  }
+}
+
+class _ImageFallback extends StatelessWidget {
+  final double? width;
+  final double height;
+
+  const _ImageFallback({this.width, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFE8C7),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Icon(Icons.home_work_rounded, color: Color(0xFF8F4E1E)),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  final String? title;
+  final Widget child;
+
+  const _SectionCard({this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: PurchaseTheme.cardBackground,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: PurchaseTheme.dividerColor),
+        boxShadow: PurchaseTheme.shadowsSmall,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            Text(
+              title!,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 8),
+          ],
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _DetailRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF8A6A48),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value.trim().isEmpty ? '-' : value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF303030),
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  const _StatusChip({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w900,
+          color: foreground,
+        ),
+      ),
+    );
+  }
+}
+
+class _MessageState extends StatelessWidget {
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
+
+  const _MessageState({
+    required this.title,
+    required this.message,
+    this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(24),
+      children: [
+        _SectionCard(
+          child: Column(
+            children: [
+              const Icon(
+                Icons.receipt_long_rounded,
+                size: 44,
+                color: Color(0xFF8F4E1E),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFF777777)),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: onRetry,
+                  child: const Text('Coba lagi'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusBadgeData {
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  const _StatusBadgeData(this.label, this.background, this.foreground);
+}
+
+_StatusBadgeData _statusBadge(String status) {
+  switch (status) {
+    case 'payment_uploaded':
+      return const _StatusBadgeData(
+        'Bukti Diunggah',
+        Color(0xFFE8F0FF),
+        Color(0xFF1E4E8C),
+      );
+    case 'payment_review':
+      return const _StatusBadgeData(
+        'Ditinjau',
+        Color(0xFFE8F0FF),
+        Color(0xFF1E4E8C),
+      );
+    case 'confirmed':
+      return const _StatusBadgeData(
+        'Terkonfirmasi',
+        Color(0xFFE7F7ED),
+        Color(0xFF1F7A3D),
+      );
+    case 'rejected':
+      return const _StatusBadgeData(
+        'Ditolak',
+        Color(0xFFFFE7E7),
+        Color(0xFFB42318),
+      );
+    default:
+      return const _StatusBadgeData(
+        'Menunggu Pembayaran',
+        Color(0xFFFFF2D8),
+        Color(0xFF9A5A00),
+      );
+  }
+}

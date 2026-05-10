@@ -7,14 +7,52 @@ import '../models/property_model.dart';
 import 'auth_service.dart';
 
 class PropertyService {
-  static String get _apiBaseUrl => '${AuthService.serverBaseUrl}/api/properties';
+  static String get _apiBaseUrl =>
+      '${AuthService.serverBaseUrl}/api/properties';
 
-  Future<ApiResponse> getProperties({bool featuredOnly = false}) async {
+  Future<ApiResponse> getProperties({
+    bool featuredOnly = false,
+    String? query,
+    String? category,
+    String? brand,
+    String? size,
+    int? minPrice,
+    int? maxPrice,
+  }) async {
     try {
+      final queryParameters = <String, String>{};
+      if (featuredOnly) queryParameters['featured'] = 'true';
+      if (query != null && query.trim().isNotEmpty) {
+        queryParameters['q'] = query.trim();
+      }
+      if (category != null && category.trim().isNotEmpty) {
+        queryParameters['category'] = category.trim();
+      }
+      if (brand != null && brand.trim().isNotEmpty) {
+        queryParameters['brand'] = brand.trim();
+      }
+      if (size != null && size.trim().isNotEmpty) {
+        queryParameters['size'] = size.trim();
+      }
+      if (minPrice != null) queryParameters['minPrice'] = minPrice.toString();
+      if (maxPrice != null) queryParameters['maxPrice'] = maxPrice.toString();
+
       final uri = Uri.parse(_apiBaseUrl).replace(
-        queryParameters: featuredOnly ? {'featured': 'true'} : null,
+        queryParameters: queryParameters.isEmpty ? null : queryParameters,
       );
       final response = await http.get(uri);
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
+  }
+
+  Future<ApiResponse> getPropertyFilters() async {
+    try {
+      final response = await http.get(Uri.parse('$_apiBaseUrl/filters'));
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
       return ApiResponse(
@@ -65,12 +103,40 @@ class PropertyService {
         throw const FormatException('Data properti tidak valid');
       }
 
-      return PropertyModel.fromJson(Map<String, dynamic>.from(decoded['property'] as Map));
+      return PropertyModel.fromJson(
+        Map<String, dynamic>.from(decoded['property'] as Map),
+      );
     } on FormatException {
       rethrow;
     } catch (_) {
       throw const FormatException('Data properti tidak valid');
     }
+  }
+
+  PropertyFilterOptions parsePropertyFilters(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic> || decoded['filters'] is! Map) {
+        return const PropertyFilterOptions();
+      }
+
+      final filters = Map<String, dynamic>.from(decoded['filters'] as Map);
+      return PropertyFilterOptions(
+        brands: _parseStringList(filters['brands']),
+        sizes: _parseStringList(filters['sizes']),
+      );
+    } catch (_) {
+      return const PropertyFilterOptions();
+    }
+  }
+
+  List<String> _parseStringList(Object? value) {
+    if (value is! List) return const [];
+    return value
+        .map((item) => item.toString().trim())
+        .where((item) => item.isNotEmpty)
+        .toSet()
+        .toList();
   }
 
   String parseMessage(String body) {
@@ -93,4 +159,11 @@ class PropertyService {
       decimalDigits: 0,
     ).format(price);
   }
+}
+
+class PropertyFilterOptions {
+  final List<String> brands;
+  final List<String> sizes;
+
+  const PropertyFilterOptions({this.brands = const [], this.sizes = const []});
 }

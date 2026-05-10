@@ -910,3 +910,75 @@
 | 16:13 | Edited lib/screens/notifications/notifications_page.dart | _showPermissionSheet() → _showPermissionSheetIfNeeded() | ~27 |
 | 16:13 | Edited lib/screens/notifications/notifications_page.dart | added 2 condition(s) | ~108 |
 | 16:15 | Session end: 4 writes across 2 files (notifications_page.dart, notificationService.js) | 7 reads | ~9037 tok |
+| 16:19 | Session end: 4 writes across 2 files (notifications_page.dart, notificationService.js) | 7 reads | ~9037 tok |
+
+## Session: 2026-05-10 22:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-10 22:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-10 22:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-10 22:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-10 22:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:32 | Created C:/Users/acer/.claude/plans/kerjakan-todo-bagian-admin-humble-clock.md | — | ~1837 |
+| 22:34 | Edited backend/src/services/propertyService.js | modified findAllProperties() | ~709 |
+| 22:35 | Edited backend/src/services/propertyService.js | 6→10 lines | ~52 |
+| 22:36 | Edited backend/src/controllers/propertyController.js | added nullish coalescing | ~584 |
+| 22:36 | Edited backend/src/controllers/propertyController.js | added error handling | ~552 |
+| 22:36 | Edited backend/src/controllers/propertyController.js | 5→9 lines | ~44 |
+| 22:37 | Created backend/src/routes/adminPropertyRoutes.js | — | ~154 |
+| 22:37 | Created backend/src/services/adminUserService.js | — | ~324 |
+| 22:37 | Created backend/src/controllers/adminUserController.js | — | ~728 |
+| 22:37 | Created backend/src/routes/adminUserRoutes.js | — | ~133 |
+| 22:38 | Created backend/src/services/reportService.js | — | ~934 |
+| 22:38 | Created backend/src/controllers/reportController.js | — | ~1066 |
+| 22:38 | Created backend/src/routes/reportRoutes.js | — | ~154 |
+| 22:39 | Edited backend/src/app.js | 3→6 lines | ~89 |
+
+## Session: 2026-05-10 22:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:39 | Edited backend/src/app.js | 3→6 lines | ~63 |
+| 22:40 | Created lib/models/admin_models.dart | — | ~1425 |
+| 22:41 | Created lib/services/admin_property_service.dart | — | ~810 |
+| 22:42 | Edited lib/services/admin_property_service.dart | added 1 import(s) | ~29 |
+| 22:42 | Edited lib/services/admin_property_service.dart | modified switch() | ~105 |
+| 22:42 | Edited lib/services/admin_property_service.dart | removed 17 lines | ~1 |
+| 22:44 | Created lib/services/admin_user_service.dart | — | ~696 |
+| 22:44 | Created lib/services/admin_report_service.dart | — | ~1333 |
+| 22:45 | Created lib/screens/admin/admin_pages.dart | — | ~5380 |
+| 22:46 | Edited lib/main.dart | added 1 import(s) | ~40 |
+| 22:46 | Edited lib/main.dart | expanded (+7 lines) | ~56 |
+| 22:47 | Edited lib/main.dart | expanded (+8 lines) | ~171 |
+| 22:48 | Edited lib/screens/home/home_page.dart | 8→4 lines | ~27 |
+| 22:48 | Edited lib/screens/home/home_page.dart | 13→16 lines | ~146 |
+| 22:48 | Edited lib/screens/home/home_page.dart | 5→6 lines | ~51 |
+| 22:48 | Edited lib/screens/home/home_page.dart | 9→11 lines | ~105 |
+| 23:09 | Edited backend/src/controllers/adminUserController.js | 4→4 lines | ~38 |
+| 23:09 | Edited backend/src/services/propertyService.js | modified findPropertyBySlug() | ~135 |
+| 23:09 | Edited backend/src/services/propertyService.js | 3→4 lines | ~18 |
+| 23:09 | Edited backend/src/controllers/propertyController.js | added 1 condition(s) | ~100 |
+| 23:09 | Edited backend/src/controllers/propertyController.js | added 1 condition(s) | ~100 |
+| 23:10 | Edited lib/services/admin_property_service.dart | added 1 condition(s) | ~68 |
+| 23:10 | Edited lib/services/admin_user_service.dart | added 1 condition(s) | ~68 |
+| 23:10 | Edited lib/services/admin_report_service.dart | added 1 condition(s) | ~68 |
+| 23:13 | Edited todo.md | — | ~0 |
+| 23:14 | Implemented admin CRUD/report routes and Flutter admin screens/routes | backend/src, lib/screens/admin, lib/services/admin*, lib/main.dart, lib/screens/home/home_page.dart | admin todo core completed; verification build web passed; analyze/test blocked by known tooling/stale test | ~0 |
+| 23:15 | Session end: 25 writes across 12 files (app.js, admin_models.dart, admin_property_service.dart, admin_user_service.dart, admin_report_service.dart) | 27 reads | ~64081 tok |

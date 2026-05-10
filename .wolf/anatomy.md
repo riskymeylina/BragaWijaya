@@ -1,12 +1,12 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-10T09:13:39.270Z
-> Files: 65 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-10T16:13:16.104Z
+> Files: 80 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
 - `pubspec.yaml` — Dart/Flutter package manifest (~397 tok)
-- `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1610 tok)
+- `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1331 tok)
 
 ## ./backend/migrations/
 
@@ -716,6 +716,7 @@
 - `buat-fitur-permintaan-konsultasi-misty-crayon.md` — Rencana Audit: Daftar Fitur yang Belum Terimplementasi (~1212 tok)
 - `gentle-baking-quilt.md` — Purchase Form & Payment Upload Aesthetic Redesign (~4388 tok)
 - `kerjakan-notifications-floating-lark.md` — Implementasi Notifications (~1590 tok)
+- `kerjakan-todo-bagian-admin-humble-clock.md` — Rencana Implementasi Todo Admin (~1722 tok)
 - `ubah-form-pemesanan-properti-playful-avalanche.md` — Migrasi Role Menjadi Enum: staf, admin, pembeli (~1644 tok)
 
 ## C:/Users/acer/.claude/projects/d--pui-mobile/memory/
@@ -742,16 +743,19 @@
 
 ## backend/src/
 
-- `app.js` — API routes: GET (1 endpoints) (~908 tok)
+- `app.js` — API routes: GET (1 endpoints) (~1005 tok)
 
 ## backend/src/config/
 
 
 ## backend/src/controllers/
 
+- `adminUserController.js` — adminUserService: createError, validateUserId, normalizeRole + 4 more (~733 tok)
 - `consultationController.js` — consultationService: createError, normalizeStatus, validateConsultationId + 11 more (~1907 tok)
 - `notificationController.js` — notificationService: createError, validateNotificationId, normalizeSearch + 6 more (~967 tok)
+- `propertyController.js` — API routes: GET (1 endpoints) (~2262 tok)
 - `purchaseController.js` — API routes: GET (1 endpoints) (~2450 tok)
+- `reportController.js` — reportService: createError, normalizeDate, normalizeStatus + 5 more (~1066 tok)
 - `surveyController.js` — surveyService: createError, normalizeStatus, validateSurveyRequestId + 10 more (~1949 tok)
 
 ## backend/src/middleware/
@@ -760,10 +764,13 @@
 
 ## backend/src/routes/
 
+- `adminPropertyRoutes.js` — API routes: GET, POST, PATCH, DELETE (4 endpoints) (~154 tok)
+- `adminUserRoutes.js` — API routes: GET, PATCH, DELETE (3 endpoints) (~133 tok)
 - `authRoutes.js` — API routes: POST, GET, PATCH (13 endpoints) (~486 tok)
 - `consultationRoutes.js` — API routes: POST, GET, PATCH (5 endpoints) (~230 tok)
 - `notificationRoutes.js` — API routes: GET, PATCH, DELETE (4 endpoints) (~153 tok)
 - `purchaseRoutes.js` — API routes: POST, GET, PATCH (6 endpoints) (~264 tok)
+- `reportRoutes.js` — API routes: GET (4 endpoints) (~154 tok)
 - `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~190 tok)
 
 ## backend/src/scripts/
@@ -771,10 +778,13 @@
 
 ## backend/src/services/
 
+- `adminUserService.js` — pool: findUsers, updateUserRole, deleteUser (~324 tok)
 - `authService.js` — pool: createError, findUserByEmail, findUserById + 22 more (~3450 tok)
 - `consultationService.js` — pool: findConsultationById, findConsultationsByBuyerId, findAllConsultations + 3 more (~858 tok)
 - `notificationService.js` — pool: normalizeLimit, normalizeOffset, findNotificationsByUserId + 3 more (~595 tok)
+- `propertyService.js` — pool: findAllAvailableProperties, findPropertyBySlug, findPropertyById + 5 more (~1437 tok)
 - `purchaseService.js` — pool: findPurchaseById, findPurchasesByBuyerId, findAllPurchases + 5 more (~1181 tok)
+- `reportService.js` — pool: buildDateConditions, getSalesReport, getAvailabilityReport, getGlobalReport, getTransactions (~934 tok)
 - `surveyService.js` — pool: createSurveyRequest, findSurveyRequestsByBuyerId, findSurveyRequestsForMarketing + 3 more (~1502 tok)
 
 ## backend/src/utils/
@@ -782,14 +792,19 @@
 
 ## lib/
 
-- `main.dart` — Stateless widget: _VerificationRequiredScreen (~2484 tok)
+- `main.dart` — Stateless widget: _VerificationRequiredScreen (~3294 tok)
 
 ## lib/models/
 
+- `admin_models.dart` — Class: AdminPropertyModel (~1425 tok)
 - `consultation_request_model.dart` — Class: ConsultationRequestModel (~786 tok)
 - `notification_model.dart` — Class: NotificationModel (~605 tok)
 - `purchase_order_model.dart` — Class: PurchaseOrderModel (~1069 tok)
 - `survey_request_model.dart` — Class: SurveyRequestModel (~906 tok)
+
+## lib/screens/admin/
+
+- `admin_pages.dart` — Stateful widget: GlobalReportPage (~5380 tok)
 
 ## lib/screens/auth/
 
@@ -808,7 +823,7 @@
 
 ## lib/screens/home/
 
-- `home_page.dart` — Stateful widget: HomePage (~23413 tok)
+- `home_page.dart` — Stateful widget: HomePage (~23504 tok)
 
 ## lib/screens/notifications/
 
@@ -848,6 +863,9 @@
 
 ## lib/services/
 
+- `admin_property_service.dart` — Class: AdminPropertyService (~798 tok)
+- `admin_report_service.dart` — Class: AdminSalesReportResult (~1519 tok)
+- `admin_user_service.dart` — Class: AdminUserService (~765 tok)
 - `auth_service.dart` — Class: UserRoles (~4117 tok)
 - `consultation_service.dart` — Class: ConsultationService (~1543 tok)
 - `notification_service.dart` — Class: NotificationService (~1148 tok)

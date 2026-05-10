@@ -4,6 +4,7 @@ class PurchaseOrderModel {
   final int propertyId;
   final String propertyTitle;
   final String propertyLocation;
+  final String? propertyThumbnailUrl;
   final double propertyPrice;
   final String paymentMethod;
   final String buyerNameSnapshot;
@@ -26,6 +27,7 @@ class PurchaseOrderModel {
     required this.propertyId,
     required this.propertyTitle,
     required this.propertyLocation,
+    required this.propertyThumbnailUrl,
     required this.propertyPrice,
     required this.paymentMethod,
     required this.buyerNameSnapshot,
@@ -58,6 +60,7 @@ class PurchaseOrderModel {
       propertyId: propertyId,
       propertyTitle: _toText(json['propertyTitle']),
       propertyLocation: _toText(json['propertyLocation']),
+      propertyThumbnailUrl: _toOptionalText(json['propertyThumbnailUrl']),
       propertyPrice: _toDouble(json['propertyPrice']),
       paymentMethod: _toText(json['paymentMethod']),
       buyerNameSnapshot: _toText(json['buyerNameSnapshot']),

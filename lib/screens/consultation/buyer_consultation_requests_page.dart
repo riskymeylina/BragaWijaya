@@ -159,6 +159,11 @@ class _BuyerConsultationRequestsPageState
       itemBuilder: (context, index) => _ConsultationCard(
         consultation: _consultations[index],
         formatDate: _formatDate,
+        onOpenDetail: () => Navigator.pushNamed(
+          context,
+          '/consultation-detail',
+          arguments: _consultations[index].id,
+        ),
       ),
     );
   }
@@ -167,10 +172,12 @@ class _BuyerConsultationRequestsPageState
 class _ConsultationCard extends StatelessWidget {
   final ConsultationRequestModel consultation;
   final String Function(String?) formatDate;
+  final VoidCallback onOpenDetail;
 
   const _ConsultationCard({
     required this.consultation,
     required this.formatDate,
+    required this.onOpenDetail,
   });
 
   @override
@@ -178,97 +185,104 @@ class _ConsultationCard extends StatelessWidget {
     final badge = _statusBadge(consultation.status);
     final propertyTitle = consultation.propertyTitle ?? 'Konsultasi umum';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE9D7BF)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      propertyTitle,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF3A2B1F),
-                      ),
-                    ),
-                    if ((consultation.propertyLocation ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 4),
+    return InkWell(
+      onTap: onOpenDetail,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE9D7BF)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        consultation.propertyLocation!,
+                        propertyTitle,
                         style: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF7A6552),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF3A2B1F),
                         ),
                       ),
+                      if ((consultation.propertyLocation ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          consultation.propertyLocation!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF7A6552),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-              _StatusChip(
-                label: badge.label,
-                background: badge.background,
-                foreground: badge.foreground,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _DetailRow(label: 'Topik', value: consultation.topic),
-          _DetailRow(
-            label: 'Metode kontak',
-            value: consultation.preferredContactMethod,
-          ),
-          _DetailRow(label: 'Pesan', value: consultation.message),
-          _DetailRow(
-            label: 'Diajukan',
-            value: formatDate(consultation.createdAt),
-          ),
-          if ((consultation.staffNotes ?? '').isNotEmpty)
-            _DetailRow(label: 'Catatan staf', value: consultation.staffNotes!),
-          if (consultation.isResolved && consultation.propertyId != null) ...[
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/survey-form',
-                    arguments: {
-                      'propertyId': consultation.propertyId!,
-                      'propertyTitle': propertyTitle,
-                    },
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2E7D32),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                label: const Text(
-                  'Ajukan Survei',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                _StatusChip(
+                  label: badge.label,
+                  background: badge.background,
+                  foreground: badge.foreground,
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _DetailRow(label: 'Topik', value: consultation.topic),
+            _DetailRow(
+              label: 'Metode kontak',
+              value: consultation.preferredContactMethod,
+            ),
+            _DetailRow(label: 'Pesan', value: consultation.message),
+            _DetailRow(
+              label: 'Diajukan',
+              value: formatDate(consultation.createdAt),
+            ),
+            if ((consultation.staffNotes ?? '').isNotEmpty)
+              _DetailRow(
+                label: 'Catatan staf',
+                value: consultation.staffNotes!,
+              ),
+            if (consultation.isResolved && consultation.propertyId != null) ...[
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/survey-form',
+                      arguments: {
+                        'propertyId': consultation.propertyId!,
+                        'propertyTitle': propertyTitle,
+                      },
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2E7D32),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                  label: const Text(
+                    'Ajukan Survei',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

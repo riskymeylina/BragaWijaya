@@ -38,6 +38,9 @@ class _HomePageState extends State<HomePage> {
   final PageController _promoController = PageController(
     viewportFraction: 0.87,
   );
+  final TextEditingController _homeSearchController = TextEditingController();
+  final TextEditingController _exploreSearchController =
+      TextEditingController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   Timer? _promoTimer;
   bool _isPromoUserInteracting = false;
@@ -56,9 +59,8 @@ class _HomePageState extends State<HomePage> {
   String? _propertyErrorMessage;
   List<PropertyModel> _featuredProperties = const [];
   List<PropertyModel> _properties = const [];
-
-  final List<String> _brands = ['Astana', 'Griya', 'Prime', 'Urban', 'Vista'];
-  final List<String> _sizes = ['Kecil', 'Sedang', 'Besar', 'XL', '2XL'];
+  List<String> _brands = const [];
+  List<String> _sizes = const [];
 
   List<PropertyModel> get _quickRecommendationProperties =>
       _properties.take(4).toList();
@@ -132,6 +134,43 @@ class _HomePageState extends State<HomePage> {
       _isLoadingProperties = false;
     });
     _syncPromoAutoScroll();
+  }
+
+  Future<void> _loadPropertyFilters() async {
+    final response = await _propertyService.getPropertyFilters();
+    if (!mounted || response.statusCode < 200 || response.statusCode >= 300) {
+      return;
+    }
+
+    final filters = _propertyService.parsePropertyFilters(response.body);
+    setState(() {
+      _brands = filters.brands;
+      _sizes = filters.sizes;
+    });
+  }
+
+  void _openPropertySearch({
+    String? query,
+    String? brand,
+    String? size,
+    int? minPrice,
+    int? maxPrice,
+    bool featuredOnly = false,
+    String title = 'Cari Properti',
+  }) {
+    Navigator.pushNamed(
+      context,
+      '/property-search',
+      arguments: {
+        if (query != null && query.trim().isNotEmpty) 'query': query.trim(),
+        if (brand != null && brand.trim().isNotEmpty) 'brand': brand.trim(),
+        if (size != null && size.trim().isNotEmpty) 'size': size.trim(),
+        if (minPrice != null) 'minPrice': minPrice,
+        if (maxPrice != null) 'maxPrice': maxPrice,
+        'featuredOnly': featuredOnly,
+        'title': title,
+      },
+    );
   }
 
   bool get _shouldAutoScrollPromo =>
@@ -283,11 +322,14 @@ class _HomePageState extends State<HomePage> {
     _checkSessionAndLoadUser();
     _loadCurrentLocation();
     _loadProperties();
+    _loadPropertyFilters();
   }
 
   @override
   void dispose() {
     _stopPromoAutoScroll();
+    _homeSearchController.dispose();
+    _exploreSearchController.dispose();
     _promoController.dispose();
     super.dispose();
   }
@@ -652,16 +694,10 @@ class _HomePageState extends State<HomePage> {
         _goToRoute('/notifications');
         return;
       case 'pengaturan':
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Menu Pengaturan akan segera tersedia.'),
-          ),
-        );
+        _goToRoute('/settings');
         return;
       case 'help':
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Hubungi admin untuk bantuan.')),
-        );
+        _goToRoute('/help');
         return;
       case 'logout':
         await _authService.clearSession();
@@ -757,9 +793,19 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _showFilterSheet() {
-    List<String> selectedBrands = ['Astana'];
-    List<String> selectedSizes = ['Kecil'];
-    double selectedPrice = 80;
+    String? selectedBrand;
+    String? selectedSize;
+    double selectedPrice = 100;
+    final brands = _brands.isNotEmpty
+        ? _brands
+        : _properties
+              .map((property) => property.category)
+              .where((item) => item.isNotEmpty)
+              .toSet()
+              .toList();
+    final sizes = _sizes.isNotEmpty
+        ? _sizes
+        : const ['Kecil', 'Sedang', 'Besar'];
 
     showModalBottomSheet(
       context: context,
@@ -771,7 +817,8 @@ class _HomePageState extends State<HomePage> {
             Widget buildChipGroup({
               required String title,
               required List<String> items,
-              required List<String> selected,
+              required String? selected,
+              required ValueChanged<String?> onChanged,
             }) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,75 +834,79 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () => onChanged(null),
                         child: const Text(
-                          'See All',
+                          'Semua',
                           style: TextStyle(color: Colors.redAccent),
                         ),
                       ),
                     ],
                   ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: items.map((item) {
-                      final isSelected = selected.contains(item);
-                      return InkWell(
-                        onTap: () {
-                          setModalState(() {
-                            selected
-                              ..clear()
-                              ..add(item);
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? const Color(0xFFF9A825)
-                                : const Color(0xFFF2F2F2),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
+                  if (items.isEmpty)
+                    const Text(
+                      'Belum ada opsi dari data properti.',
+                      style: TextStyle(color: Color(0xFF8A7560)),
+                    )
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: items.map((item) {
+                        final isSelected = selected == item;
+                        return InkWell(
+                          onTap: () => onChanged(isSelected ? null : item),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
                               color: isSelected
-                                  ? Colors.transparent
-                                  : Colors.black26,
+                                  ? const Color(0xFFF9A825)
+                                  : const Color(0xFFF2F2F2),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isSelected
+                                    ? Colors.transparent
+                                    : Colors.black26,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isSelected) ...[
+                                  const Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.black,
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                Text(
+                                  item,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.black87,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isSelected) ...[
-                                const Icon(
-                                  Icons.check,
-                                  size: 14,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Text(
-                                item,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : Colors.black87,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                        );
+                      }).toList(),
+                    ),
                   const SizedBox(height: 14),
                 ],
               );
             }
+
+            final maxPrice = selectedPrice >= 100
+                ? null
+                : (selectedPrice * 10000000).round();
 
             return Container(
               padding: EdgeInsets.fromLTRB(
@@ -891,17 +942,23 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 8),
                     buildChipGroup(
                       title: 'Brands',
-                      items: _brands,
-                      selected: selectedBrands,
+                      items: brands,
+                      selected: selectedBrand,
+                      onChanged: (value) =>
+                          setModalState(() => selectedBrand = value),
                     ),
                     buildChipGroup(
                       title: 'Size',
-                      items: _sizes,
-                      selected: selectedSizes,
+                      items: sizes,
+                      selected: selectedSize,
+                      onChanged: (value) =>
+                          setModalState(() => selectedSize = value),
                     ),
-                    const Text(
-                      'Price:',
-                      style: TextStyle(
+                    Text(
+                      maxPrice == null
+                          ? 'Price: Semua harga'
+                          : 'Price: maks ${_propertyService.formatPrice(maxPrice)}',
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -914,8 +971,9 @@ class _HomePageState extends State<HomePage> {
                       ),
                       child: Slider(
                         value: selectedPrice,
-                        min: 0,
+                        min: 10,
                         max: 100,
+                        divisions: 9,
                         onChanged: (value) =>
                             setModalState(() => selectedPrice = value),
                       ),
@@ -927,9 +985,9 @@ class _HomePageState extends State<HomePage> {
                           child: OutlinedButton(
                             onPressed: () {
                               setModalState(() {
-                                selectedBrands = ['Astana'];
-                                selectedSizes = ['Kecil'];
-                                selectedPrice = 80;
+                                selectedBrand = null;
+                                selectedSize = null;
+                                selectedPrice = 100;
                               });
                             },
                             style: OutlinedButton.styleFrom(
@@ -951,10 +1009,12 @@ class _HomePageState extends State<HomePage> {
                           child: ElevatedButton(
                             onPressed: () {
                               Navigator.pop(context);
-                              ScaffoldMessenger.of(this.context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Filter diterapkan'),
-                                ),
+                              _openPropertySearch(
+                                query: _homeSearchController.text,
+                                brand: selectedBrand,
+                                size: selectedSize,
+                                maxPrice: maxPrice,
+                                title: 'Hasil Filter',
                               );
                             },
                             style: ElevatedButton.styleFrom(
@@ -1211,11 +1271,7 @@ class _HomePageState extends State<HomePage> {
         icon: Icons.analytics_rounded,
         buttonLabel: 'Buat Laporan',
         onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Generator laporan akan dibuat berikutnya.'),
-            ),
-          );
+          Navigator.pushNamed(context, '/admin/reports/global');
         },
       );
     }
@@ -1437,7 +1493,7 @@ class _HomePageState extends State<HomePage> {
   Widget _buildSearchBar() {
     return Container(
       height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.only(left: 14, right: 8),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF3DE),
         borderRadius: BorderRadius.circular(24),
@@ -1447,11 +1503,29 @@ class _HomePageState extends State<HomePage> {
         children: [
           const Icon(Icons.search, color: Color(0xFF6D5540)),
           const SizedBox(width: 8),
-          const Expanded(
-            child: Text(
-              'Cari properti, lokasi, atau harga',
-              style: TextStyle(fontSize: 14.5, color: Color(0xFF6D5540)),
+          Expanded(
+            child: TextField(
+              controller: _homeSearchController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) =>
+                  _openPropertySearch(query: value, title: 'Hasil Pencarian'),
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                hintText: 'Cari properti, lokasi, atau harga',
+                hintStyle: TextStyle(fontSize: 14.5, color: Color(0xFF6D5540)),
+              ),
+              style: const TextStyle(fontSize: 14.5, color: Color(0xFF2F2318)),
             ),
+          ),
+          IconButton(
+            onPressed: () => _openPropertySearch(
+              query: _homeSearchController.text,
+              title: 'Hasil Pencarian',
+            ),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+            color: const Color(0xFF6D5540),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
           ),
           InkWell(
             onTap: _showFilterSheet,
@@ -1661,14 +1735,17 @@ class _HomePageState extends State<HomePage> {
             HomeProfileMenuItem(
               label: 'Kelola Data Properti',
               icon: Icons.apartment_rounded,
+              route: '/admin/properties',
             ),
             HomeProfileMenuItem(
               label: 'Kelola Data Calon Pembeli',
               icon: Icons.person_add_alt_rounded,
+              route: '/admin/buyers',
             ),
             HomeProfileMenuItem(
               label: 'Kelola Data Staf Pemasaran',
               icon: Icons.group_add_rounded,
+              route: '/admin/staff',
             ),
           ],
         ),
@@ -1679,6 +1756,7 @@ class _HomePageState extends State<HomePage> {
             HomeProfileMenuItem(
               label: 'Laporan Penjualan Properti',
               icon: Icons.bar_chart_rounded,
+              route: '/admin/reports/sales',
             ),
             HomeProfileMenuItem(
               label: 'Laporan Pemesanan',
@@ -1688,10 +1766,12 @@ class _HomePageState extends State<HomePage> {
             HomeProfileMenuItem(
               label: 'Laporan Ketersediaan Properti',
               icon: Icons.domain_rounded,
+              route: '/admin/reports/availability',
             ),
             HomeProfileMenuItem(
               label: 'Cetak Invoice / Data Transaksi',
               icon: Icons.receipt_long_rounded,
+              route: '/admin/transactions',
             ),
           ],
         ),
@@ -1707,6 +1787,7 @@ class _HomePageState extends State<HomePage> {
             HomeProfileMenuItem(
               label: 'Data Pemesanan Saya',
               icon: Icons.bookmark_rounded,
+              route: '/marketing-orders',
             ),
             HomeProfileMenuItem(
               label: 'Permintaan Konsultasi',
@@ -1732,10 +1813,12 @@ class _HomePageState extends State<HomePage> {
             HomeProfileMenuItem(
               label: 'Konfirmasi Ketersediaan Properti',
               icon: Icons.home_work_rounded,
+              route: '/marketing-property-availability',
             ),
             HomeProfileMenuItem(
               label: 'Rekap Data Transaksi Saya',
               icon: Icons.summarize_rounded,
+              route: '/marketing-transaction-recap',
             ),
           ],
         ),
@@ -1750,6 +1833,7 @@ class _HomePageState extends State<HomePage> {
           HomeProfileMenuItem(
             label: 'Data Administrasi Diri',
             icon: Icons.badge_rounded,
+            route: '/buyer-administration',
           ),
           HomeProfileMenuItem(
             label: 'Alamat',
@@ -1838,8 +1922,9 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               Container(
-                width: 42,
+                width: 220,
                 height: 42,
+                padding: const EdgeInsets.only(left: 12, right: 4),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
@@ -1851,22 +1936,36 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-                child: IconButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Pencarian Jelajah akan dibuat berikutnya.',
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _exploreSearchController,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (value) => _openPropertySearch(
+                          query: value,
+                          title: 'Jelajah Properti',
+                        ),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          hintText: 'Search',
+                          hintStyle: TextStyle(fontSize: 13),
                         ),
                       ),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: Color(0xFF2F2318),
-                  ),
-                  padding: EdgeInsets.zero,
+                    ),
+                    IconButton(
+                      onPressed: () => _openPropertySearch(
+                        query: _exploreSearchController.text,
+                        title: 'Jelajah Properti',
+                      ),
+                      icon: const Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: Color(0xFF2F2318),
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -1895,13 +1994,10 @@ class _HomePageState extends State<HomePage> {
           _ExploreSectionHeader(
             title: 'Properti Unggulan',
             actionLabel: 'See all',
-            onActionTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Lihat semua properti akan dibuat berikutnya.'),
-                ),
-              );
-            },
+            onActionTap: () => _openPropertySearch(
+              featuredOnly: true,
+              title: 'Properti Unggulan',
+            ),
           ),
           const SizedBox(height: 10),
           if (featured.isEmpty)
@@ -1931,13 +2027,10 @@ class _HomePageState extends State<HomePage> {
           _ExploreSectionHeader(
             title: 'Harga Terjangkau',
             actionLabel: 'Lihat',
-            onActionTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Filter harga akan dibuat berikutnya.'),
-                ),
-              );
-            },
+            onActionTap: () => _openPropertySearch(
+              maxPrice: 500000000,
+              title: 'Harga Terjangkau',
+            ),
           ),
           const SizedBox(height: 10),
           if (_isLoadingProperties)

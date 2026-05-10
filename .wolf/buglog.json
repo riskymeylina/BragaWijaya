@@ -1651,6 +1651,183 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-10T09:13:39.294Z"
+    },
+    {
+      "id": "bug-101",
+      "timestamp": "2026-05-10T15:34:53.795Z",
+      "error_message": "Missing await",
+      "file": "backend/src/services/propertyService.js",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:34:53.795Z"
+    },
+    {
+      "id": "bug-102",
+      "timestamp": "2026-05-10T15:36:32.040Z",
+      "error_message": "Null/undefined access in ",
+      "file": "backend/src/controllers/propertyController.js",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:36:32.040Z"
+    },
+    {
+      "id": "bug-103",
+      "timestamp": "2026-05-10T15:36:44.477Z",
+      "error_message": "Missing error handling in function",
+      "file": "backend/src/controllers/propertyController.js",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:36:44.477Z"
+    },
+    {
+      "id": "bug-104",
+      "timestamp": "2026-05-10T15:39:06.646Z",
+      "error_message": "Missing import: ./routes/adminPropertyRoutes, ./routes/adminUserRoutes, ./routes/reportRoutes",
+      "file": "backend/src/app.js",
+      "root_cause": "Module(s) not imported: ./routes/adminPropertyRoutes, ./routes/adminUserRoutes, ./routes/reportRoutes",
+      "fix": "Added import(s) for ./routes/adminPropertyRoutes, ./routes/adminUserRoutes, ./routes/reportRoutes",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:39:06.646Z"
+    },
+    {
+      "id": "bug-105",
+      "timestamp": "2026-05-10T15:42:23.125Z",
+      "error_message": "Missing import: package:http/http.dart",
+      "file": "lib/services/admin_property_service.dart",
+      "root_cause": "Module(s) not imported: package:http/http.dart",
+      "fix": "Added import(s) for package:http/http.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:42:23.125Z"
+    },
+    {
+      "id": "bug-106",
+      "timestamp": "2026-05-10T15:42:35.863Z",
+      "error_message": "Wrong return value",
+      "file": "lib/services/admin_property_service.dart",
+      "root_cause": "Was returning: client.send(method, uri, headers: headers, body: e",
+      "fix": "Now returns: ApiResponse(statusCode: response.statusCode, body:",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:42:35.863Z"
+    },
+    {
+      "id": "bug-107",
+      "timestamp": "2026-05-10T15:46:36.961Z",
+      "error_message": "Missing import: screens/admin/admin_pages.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/admin/admin_pages.dart",
+      "fix": "Added import(s) for screens/admin/admin_pages.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:46:36.961Z"
+    },
+    {
+      "id": "bug-108",
+      "timestamp": "2026-05-10T15:48:11.493Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/home/home_page.dart",
+      "root_cause": "5 lines replaced/restructured",
+      "fix": "Rewrote 8→4 lines (5 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T15:48:11.493Z"
+    },
+    {
+      "id": "bug-109",
+      "timestamp": "2026-05-10T00:00:00.000Z",
+      "error_message": "flutter analyze crashed with Bad state: No definition of type String; flutter test failed because widget_test.dart expects counter text \"0\" in a non-counter app",
+      "file": "test/widget_test.dart",
+      "root_cause": "The default Flutter counter smoke test is stale for this app, and the local Dart analyzer crashed before reporting diagnostics.",
+      "fix": "Used flutter test as a compile check; app compiled but stale smoke assertion failed. Analyzer crash remains an environment/tooling issue to report separately if needed.",
+      "tags": [
+        "verification",
+        "flutter",
+        "analyzer-crash",
+        "stale-test"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T00:00:00.000Z"
+    },
+    {
+      "id": "bug-110",
+      "timestamp": "2026-05-10T16:09:03.035Z",
+      "error_message": "Wrong condition in logic",
+      "file": "backend/src/controllers/adminUserController.js",
+      "root_cause": "Condition was: if (userId === req.user.sub)",
+      "fix": "Changed to: if (Number(userId)",
+      "tags": [
+        "auto-detected",
+        "logic-fix",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T16:09:03.035Z"
+    },
+    {
+      "id": "bug-111",
+      "timestamp": "2026-05-10T16:09:15.608Z",
+      "error_message": "Missing await",
+      "file": "backend/src/services/propertyService.js",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-10T16:09:15.608Z"
     }
   ]
 }

@@ -1,0 +1,190 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../models/admin_models.dart';
+import '../models/purchase_order_model.dart';
+import 'auth_service.dart';
+
+class AdminSalesReportResult {
+  final double totalRevenue;
+  final List<PurchaseOrderModel> transactions;
+
+  const AdminSalesReportResult({
+    required this.totalRevenue,
+    required this.transactions,
+  });
+}
+
+class AdminAvailabilityReportResult {
+  final List<AdminAvailabilitySummaryModel> summary;
+  final List<AdminPropertyModel> properties;
+
+  const AdminAvailabilityReportResult({
+    required this.summary,
+    required this.properties,
+  });
+}
+
+class AdminReportService {
+  static String get _apiBaseUrl =>
+      '${AuthService.serverBaseUrl}/api/admin/reports';
+
+  Future<ApiResponse> getGlobalReport() =>
+      _get(Uri.parse('$_apiBaseUrl/global'));
+
+  Future<ApiResponse> getSalesReport({DateTime? from, DateTime? to}) {
+    final params = <String, String>{};
+    if (from != null) params['from'] = _date(from);
+    if (to != null) params['to'] = _date(to);
+    final uri = Uri.parse(
+      '$_apiBaseUrl/sales',
+    ).replace(queryParameters: params.isEmpty ? null : params);
+    return _get(uri);
+  }
+
+  Future<ApiResponse> getAvailabilityReport() =>
+      _get(Uri.parse('$_apiBaseUrl/availability'));
+
+  Future<ApiResponse> getTransactions({String? status}) {
+    final uri = Uri.parse('$_apiBaseUrl/transactions').replace(
+      queryParameters: (status?.trim().isNotEmpty ?? false)
+          ? {'status': status!.trim()}
+          : null,
+    );
+    return _get(uri);
+  }
+
+  AdminGlobalReportModel parseGlobalReport(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic> || decoded['report'] is! Map) {
+      throw const FormatException('Data laporan global tidak valid');
+    }
+    return AdminGlobalReportModel.fromJson(
+      Map<String, dynamic>.from(decoded['report'] as Map),
+    );
+  }
+
+  AdminSalesReportResult parseSalesReport(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic>)
+      return const AdminSalesReportResult(totalRevenue: 0, transactions: []);
+    final raw = decoded['transactions'];
+    final transactions = raw is List
+        ? raw
+              .whereType<Map>()
+              .map(
+                (item) => PurchaseOrderModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList()
+        : <PurchaseOrderModel>[];
+    return AdminSalesReportResult(
+      totalRevenue: _toDouble(decoded['totalRevenue']),
+      transactions: transactions,
+    );
+  }
+
+  AdminAvailabilityReportResult parseAvailabilityReport(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic>) {
+      return const AdminAvailabilityReportResult(summary: [], properties: []);
+    }
+    final rawSummary = decoded['summary'];
+    final rawProperties = decoded['properties'];
+    return AdminAvailabilityReportResult(
+      summary: rawSummary is List
+          ? rawSummary
+                .whereType<Map>()
+                .map(
+                  (item) => AdminAvailabilitySummaryModel.fromJson(
+                    Map<String, dynamic>.from(item),
+                  ),
+                )
+                .toList()
+          : const [],
+      properties: rawProperties is List
+          ? rawProperties
+                .whereType<Map>()
+                .map(
+                  (item) => AdminPropertyModel.fromJson(
+                    Map<String, dynamic>.from(item),
+                  ),
+                )
+                .toList()
+          : const [],
+    );
+  }
+
+  List<PurchaseOrderModel> parseTransactions(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic> || decoded['transactions'] is! List)
+      return const [];
+    return (decoded['transactions'] as List)
+        .whereType<Map>()
+        .map(
+          (item) =>
+              PurchaseOrderModel.fromJson(Map<String, dynamic>.from(item)),
+        )
+        .toList();
+  }
+
+  String parseMessage(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic> && decoded['message'] != null)
+        return decoded['message'].toString();
+    } catch (_) {
+      return 'Terjadi kesalahan';
+    }
+    return 'Terjadi kesalahan';
+  }
+
+  Future<ApiResponse> _get(Uri uri) async {
+    final token = _token();
+    if (token == null) {
+      return ApiResponse(
+        statusCode: 401,
+        body: jsonEncode({'message': 'Sesi admin tidak ditemukan'}),
+      );
+    }
+
+    try {
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
+  }
+
+  String? _token() {
+    final session = AuthService().getSession();
+    if ((session?['sessionState'] ?? '').toString() != SessionState.verified) {
+      return null;
+    }
+    if ((session?['role'] ?? '').toString() != UserRoles.admin) {
+      return null;
+    }
+    final token = (session?['token'] ?? '').toString();
+    return token.isEmpty ? null : token;
+  }
+
+  String _date(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
+  }
+
+  double _toDouble(dynamic value) {
+    if (value == null) return 0;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString()) ?? 0;
+  }
+}

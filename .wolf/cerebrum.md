@@ -34,6 +34,7 @@
 - Harga properti sekarang lebih cocok ditampilkan sebagai nominal Rupiah penuh via `intl` dibanding format nightly atau sewa singkat.
 - Purchase flow structure: migration table `property_purchases` dengan snapshot buyer data + payment proof tracking; controller menangani CRUD roles (buyer create/upload, marketing review); Flutter form collect buyer data pre-fill dari profile, lalu navigate ke status page untuk tracking.
 - Role aplikasi sekarang distandarkan ke tiga nilai enum: `pembeli`, `staf`, dan `admin`; istilah buyer/marketing lama hanya boleh tersisa sebagai nama domain/route historis, bukan nilai otorisasi.
+- Fitur admin inti memakai namespace backend `/api/admin/*` dengan `requireAuth` + `requireRole('admin')`; Flutter admin services juga wajib mengecek session role admin sebelum request agar UX sesuai trust boundary.
 
 ## User Preferences
 

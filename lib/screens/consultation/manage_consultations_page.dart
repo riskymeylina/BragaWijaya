@@ -9,7 +9,8 @@ class ManageConsultationsPage extends StatefulWidget {
   const ManageConsultationsPage({super.key});
 
   @override
-  State<ManageConsultationsPage> createState() => _ManageConsultationsPageState();
+  State<ManageConsultationsPage> createState() =>
+      _ManageConsultationsPageState();
 }
 
 class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
@@ -75,8 +76,13 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
     }
   }
 
-  Future<void> _updateStatus(ConsultationRequestModel consultation, String status) async {
-    final notesController = TextEditingController(text: consultation.staffNotes ?? '');
+  Future<void> _updateStatus(
+    ConsultationRequestModel consultation,
+    String status,
+  ) async {
+    final notesController = TextEditingController(
+      text: consultation.staffNotes ?? '',
+    );
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -85,12 +91,20 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
           controller: notesController,
           maxLines: 4,
           decoration: InputDecoration(
-            labelText: status == 'rejected' ? 'Alasan penolakan' : 'Catatan tindak lanjut',
+            labelText: status == 'rejected'
+                ? 'Alasan penolakan'
+                : 'Catatan tindak lanjut',
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Simpan')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Simpan'),
+          ),
         ],
       ),
     );
@@ -218,10 +232,7 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: const [
-          Padding(
-            padding: EdgeInsets.all(24),
-            child: _EmptyCard(),
-          ),
+          Padding(padding: EdgeInsets.all(24), child: _EmptyCard()),
         ],
       );
     }
@@ -235,6 +246,11 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
         consultation: _consultations[index],
         formatDate: _formatDate,
         onUpdateStatus: _updateStatus,
+        onOpenDetail: () => Navigator.pushNamed(
+          context,
+          '/consultation-detail',
+          arguments: _consultations[index].id,
+        ),
       ),
     );
   }
@@ -243,58 +259,114 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
 class _StaffConsultationCard extends StatelessWidget {
   final ConsultationRequestModel consultation;
   final String Function(String?) formatDate;
-  final Future<void> Function(ConsultationRequestModel consultation, String status) onUpdateStatus;
+  final Future<void> Function(
+    ConsultationRequestModel consultation,
+    String status,
+  )
+  onUpdateStatus;
+  final VoidCallback onOpenDetail;
 
-  const _StaffConsultationCard({required this.consultation, required this.formatDate, required this.onUpdateStatus});
+  const _StaffConsultationCard({
+    required this.consultation,
+    required this.formatDate,
+    required this.onUpdateStatus,
+    required this.onOpenDetail,
+  });
 
   @override
   Widget build(BuildContext context) {
     final badge = _statusBadge(consultation.status);
     final propertyTitle = consultation.propertyTitle ?? 'Konsultasi umum';
-    final canProcess = consultation.status != 'resolved' && consultation.status != 'rejected';
+    final canProcess =
+        consultation.status != 'resolved' && consultation.status != 'rejected';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFE9D7BF))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(consultation.buyerName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF3A2B1F))),
-                    const SizedBox(height: 4),
-                    Text(propertyTitle, style: const TextStyle(fontSize: 13, color: Color(0xFF7A6552))),
-                  ],
-                ),
-              ),
-              _StatusChip(label: badge.label, background: badge.background, foreground: badge.foreground),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _DetailRow(label: 'Topik', value: consultation.topic),
-          _DetailRow(label: 'Metode kontak', value: consultation.preferredContactMethod),
-          _DetailRow(label: 'Pesan', value: consultation.message),
-          _DetailRow(label: 'Diajukan', value: formatDate(consultation.createdAt)),
-          if ((consultation.staffNotes ?? '').isNotEmpty) _DetailRow(label: 'Catatan staf', value: consultation.staffNotes!),
-          if (canProcess) ...[
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+    return InkWell(
+      onTap: onOpenDetail,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE9D7BF)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (consultation.status == 'pending')
-                  FilledButton.tonal(onPressed: () => onUpdateStatus(consultation, 'contacted'), child: const Text('Sudah dihubungi')),
-                FilledButton(onPressed: () => onUpdateStatus(consultation, 'resolved'), child: const Text('Selesai')),
-                OutlinedButton(onPressed: () => onUpdateStatus(consultation, 'rejected'), child: const Text('Tolak')),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        consultation.buyerName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF3A2B1F),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        propertyTitle,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF7A6552),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _StatusChip(
+                  label: badge.label,
+                  background: badge.background,
+                  foreground: badge.foreground,
+                ),
               ],
             ),
+            const SizedBox(height: 12),
+            _DetailRow(label: 'Topik', value: consultation.topic),
+            _DetailRow(
+              label: 'Metode kontak',
+              value: consultation.preferredContactMethod,
+            ),
+            _DetailRow(label: 'Pesan', value: consultation.message),
+            _DetailRow(
+              label: 'Diajukan',
+              value: formatDate(consultation.createdAt),
+            ),
+            if ((consultation.staffNotes ?? '').isNotEmpty)
+              _DetailRow(
+                label: 'Catatan staf',
+                value: consultation.staffNotes!,
+              ),
+            if (canProcess) ...[
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (consultation.status == 'pending')
+                    FilledButton.tonal(
+                      onPressed: () =>
+                          onUpdateStatus(consultation, 'contacted'),
+                      child: const Text('Sudah dihubungi'),
+                    ),
+                  FilledButton(
+                    onPressed: () => onUpdateStatus(consultation, 'resolved'),
+                    child: const Text('Selesai'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => onUpdateStatus(consultation, 'rejected'),
+                    child: const Text('Tolak'),
+                  ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -313,9 +385,23 @@ class _DetailRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF8A6A48))),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF8A6A48),
+            ),
+          ),
           const SizedBox(height: 3),
-          Text(value, style: const TextStyle(fontSize: 14, color: Color(0xFF4E3B2C), height: 1.35)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF4E3B2C),
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
@@ -327,14 +413,28 @@ class _StatusChip extends StatelessWidget {
   final Color background;
   final Color foreground;
 
-  const _StatusChip({required this.label, required this.background, required this.foreground});
+  const _StatusChip({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
-      child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: foreground)),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: foreground,
+        ),
+      ),
     );
   }
 }
@@ -345,20 +445,41 @@ class _MessageCard extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onPressed;
 
-  const _MessageCard({required this.title, required this.message, required this.actionLabel, required this.onPressed});
+  const _MessageCard({
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE9D7BF))),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE9D7BF)),
+      ),
       child: Column(
         children: [
           const Icon(Icons.forum_rounded, size: 42, color: Color(0xFF8F4E1E)),
           const SizedBox(height: 14),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF3A2B1F))),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF3A2B1F),
+            ),
+          ),
           const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF7A6552), height: 1.4)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF7A6552), height: 1.4),
+          ),
           const SizedBox(height: 16),
           FilledButton(onPressed: onPressed, child: Text(actionLabel)),
         ],
@@ -374,14 +495,34 @@ class _EmptyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE9D7BF))),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE9D7BF)),
+      ),
       child: const Column(
         children: [
-          Icon(Icons.mark_chat_unread_rounded, size: 42, color: Color(0xFF8F4E1E)),
+          Icon(
+            Icons.mark_chat_unread_rounded,
+            size: 42,
+            color: Color(0xFF8F4E1E),
+          ),
           SizedBox(height: 14),
-          Text('Belum ada permintaan konsultasi', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF3A2B1F))),
+          Text(
+            'Belum ada permintaan konsultasi',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF3A2B1F),
+            ),
+          ),
           SizedBox(height: 8),
-          Text('Permintaan dari pembeli akan tampil di sini.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF7A6552), height: 1.4)),
+          Text(
+            'Permintaan dari pembeli akan tampil di sini.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xFF7A6552), height: 1.4),
+          ),
         ],
       ),
     );
@@ -399,12 +540,28 @@ class _StatusBadgeData {
 _StatusBadgeData _statusBadge(String status) {
   switch (status) {
     case 'contacted':
-      return const _StatusBadgeData('Dihubungi', Color(0xFFE8F0FF), Color(0xFF1E4E8C));
+      return const _StatusBadgeData(
+        'Dihubungi',
+        Color(0xFFE8F0FF),
+        Color(0xFF1E4E8C),
+      );
     case 'resolved':
-      return const _StatusBadgeData('Selesai', Color(0xFFE7F7ED), Color(0xFF1F7A3D));
+      return const _StatusBadgeData(
+        'Selesai',
+        Color(0xFFE7F7ED),
+        Color(0xFF1F7A3D),
+      );
     case 'rejected':
-      return const _StatusBadgeData('Ditolak', Color(0xFFFFE7E7), Color(0xFFB42318));
+      return const _StatusBadgeData(
+        'Ditolak',
+        Color(0xFFFFE7E7),
+        Color(0xFFB42318),
+      );
     default:
-      return const _StatusBadgeData('Pending', Color(0xFFFFF2D8), Color(0xFF9A5A00));
+      return const _StatusBadgeData(
+        'Pending',
+        Color(0xFFFFF2D8),
+        Color(0xFF9A5A00),
+      );
   }
 }

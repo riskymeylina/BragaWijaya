@@ -1,0 +1,126 @@
+const reportService = require('../services/reportService');
+
+const VALID_TRANSACTION_STATUSES = new Set([
+  'pending_payment',
+  'payment_uploaded',
+  'payment_review',
+  'confirmed',
+  'rejected',
+]);
+
+function createError(message, statusCode) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+function normalizeDate(value, fieldName) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    throw createError(`${fieldName} harus memakai format YYYY-MM-DD`, 400);
+  }
+  return text;
+}
+
+function normalizeStatus(value) {
+  const status = String(value || '').trim().toLowerCase();
+  if (!status) return null;
+  if (!VALID_TRANSACTION_STATUSES.has(status)) {
+    throw createError('Status transaksi tidak valid', 400);
+  }
+  return status;
+}
+
+function buildPurchasePayload(item) {
+  return {
+    id: item.id,
+    buyerUserId: item.buyer_user_id,
+    propertyId: item.property_id,
+    propertyTitle: item.property_title,
+    propertyLocation: item.property_location,
+    propertyPrice: item.property_price,
+    paymentMethod: item.payment_method,
+    buyerNameSnapshot: item.buyer_name_snapshot,
+    buyerPhoneSnapshot: item.buyer_phone_snapshot,
+    buyerAddressSnapshot: item.buyer_address_snapshot,
+    notes: item.notes,
+    status: item.status,
+    paymentProofPath: item.payment_proof_path,
+    paymentProofUploadedAt: item.payment_proof_uploaded_at,
+    processedByUserId: item.processed_by_user_id,
+    processedByName: item.processed_by_name,
+    rejectionReason: item.rejection_reason,
+    processedAt: item.processed_at,
+    createdAt: item.created_at,
+    updatedAt: item.updated_at,
+  };
+}
+
+async function getGlobalReport(req, res, next) {
+  try {
+    const report = await reportService.getGlobalReport();
+    return res.status(200).json({ message: 'Laporan global berhasil diambil', report });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getSalesReport(req, res, next) {
+  try {
+    const from = normalizeDate(req.query.from, 'Tanggal awal');
+    const to = normalizeDate(req.query.to, 'Tanggal akhir');
+    const report = await reportService.getSalesReport({ from, to });
+    return res.status(200).json({
+      message: 'Laporan penjualan berhasil diambil',
+      totalRevenue: report.totalRevenue,
+      transactions: report.rows.map(buildPurchasePayload),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getAvailabilityReport(req, res, next) {
+  try {
+    const report = await reportService.getAvailabilityReport();
+    return res.status(200).json({
+      message: 'Laporan ketersediaan berhasil diambil',
+      summary: report.summaryRows.map((row) => ({ status: row.status, total: row.total })),
+      properties: report.properties.map((property) => ({
+        id: property.id,
+        slug: property.slug,
+        title: property.title,
+        category: property.category,
+        location: property.location,
+        address: property.address,
+        price: property.price,
+        status: property.status,
+        isFeatured: Boolean(property.is_featured),
+        updatedAt: property.updated_at,
+      })),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getTransactions(req, res, next) {
+  try {
+    const status = normalizeStatus(req.query.status);
+    const transactions = await reportService.getTransactions({ status });
+    return res.status(200).json({
+      message: 'Data transaksi berhasil diambil',
+      transactions: transactions.map(buildPurchasePayload),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  getGlobalReport,
+  getSalesReport,
+  getAvailabilityReport,
+  getTransactions,
+};
