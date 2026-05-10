@@ -1,11 +1,12 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-05-09T19:15:07.237Z
-> Files: 56 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-05-10T09:13:39.270Z
+> Files: 65 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ./
 
-- `pubspec.yaml` — Dart/Flutter package manifest (~388 tok)
+- `pubspec.yaml` — Dart/Flutter package manifest (~397 tok)
+- `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1610 tok)
 
 ## ./backend/migrations/
 
@@ -712,8 +713,9 @@
 ## C:/Users/acer/.claude/plans/
 
 - `buat-dan-lakukan-proses-lexical-brooks.md` — Fitur Pembelian Properti — End-to-End Plan (~2681 tok)
-- `buat-fitur-permintaan-konsultasi-misty-crayon.md` — Rencana Implementasi: Fitur Survei Pembeli dan Staf Pemasaran (~1474 tok)
+- `buat-fitur-permintaan-konsultasi-misty-crayon.md` — Rencana Audit: Daftar Fitur yang Belum Terimplementasi (~1212 tok)
 - `gentle-baking-quilt.md` — Purchase Form & Payment Upload Aesthetic Redesign (~4388 tok)
+- `kerjakan-notifications-floating-lark.md` — Implementasi Notifications (~1590 tok)
 - `ubah-form-pemesanan-properti-playful-avalanche.md` — Migrasi Role Menjadi Enum: staf, admin, pembeli (~1644 tok)
 
 ## C:/Users/acer/.claude/projects/d--pui-mobile/memory/
@@ -726,7 +728,7 @@
 
 ## backend/
 
-- `schema.sql` — Database schema (~2229 tok)
+- `schema.sql` — Database schema (~2453 tok)
 
 ## backend/migrations/
 
@@ -736,10 +738,11 @@
 - `0010_create_property_purchases.sql` — SQL: tables: property_purchases (~446 tok)
 - `0011_update_user_roles_to_enum.sql` (~64 tok)
 - `0012_create_property_consultation_requests.sql` — SQL: tables: property_consultation_requests (~989 tok)
+- `0013_create_notifications.sql` — SQL: tables: notifications (~539 tok)
 
 ## backend/src/
 
-- `app.js` — API routes: GET (1 endpoints) (~874 tok)
+- `app.js` — API routes: GET (1 endpoints) (~908 tok)
 
 ## backend/src/config/
 
@@ -747,6 +750,7 @@
 ## backend/src/controllers/
 
 - `consultationController.js` — consultationService: createError, normalizeStatus, validateConsultationId + 11 more (~1907 tok)
+- `notificationController.js` — notificationService: createError, validateNotificationId, normalizeSearch + 6 more (~967 tok)
 - `purchaseController.js` — API routes: GET (1 endpoints) (~2450 tok)
 - `surveyController.js` — surveyService: createError, normalizeStatus, validateSurveyRequestId + 10 more (~1949 tok)
 
@@ -758,6 +762,7 @@
 
 - `authRoutes.js` — API routes: POST, GET, PATCH (13 endpoints) (~486 tok)
 - `consultationRoutes.js` — API routes: POST, GET, PATCH (5 endpoints) (~230 tok)
+- `notificationRoutes.js` — API routes: GET, PATCH, DELETE (4 endpoints) (~153 tok)
 - `purchaseRoutes.js` — API routes: POST, GET, PATCH (6 endpoints) (~264 tok)
 - `surveyRoutes.js` — API routes: POST, GET, PATCH (4 endpoints) (~190 tok)
 
@@ -768,6 +773,7 @@
 
 - `authService.js` — pool: createError, findUserByEmail, findUserById + 22 more (~3450 tok)
 - `consultationService.js` — pool: findConsultationById, findConsultationsByBuyerId, findAllConsultations + 3 more (~858 tok)
+- `notificationService.js` — pool: normalizeLimit, normalizeOffset, findNotificationsByUserId + 3 more (~595 tok)
 - `purchaseService.js` — pool: findPurchaseById, findPurchasesByBuyerId, findAllPurchases + 5 more (~1181 tok)
 - `surveyService.js` — pool: createSurveyRequest, findSurveyRequestsByBuyerId, findSurveyRequestsForMarketing + 3 more (~1502 tok)
 
@@ -781,6 +787,7 @@
 ## lib/models/
 
 - `consultation_request_model.dart` — Class: ConsultationRequestModel (~786 tok)
+- `notification_model.dart` — Class: NotificationModel (~605 tok)
 - `purchase_order_model.dart` — Class: PurchaseOrderModel (~1069 tok)
 - `survey_request_model.dart` — Class: SurveyRequestModel (~906 tok)
 
@@ -802,6 +809,10 @@
 ## lib/screens/home/
 
 - `home_page.dart` — Stateful widget: HomePage (~23413 tok)
+
+## lib/screens/notifications/
+
+- `notifications_page.dart` — Stateful widget: NotificationsPage (~6285 tok)
 
 ## lib/screens/profile/
 
@@ -839,6 +850,7 @@
 
 - `auth_service.dart` — Class: UserRoles (~4117 tok)
 - `consultation_service.dart` — Class: ConsultationService (~1543 tok)
+- `notification_service.dart` — Class: NotificationService (~1148 tok)
 - `purchase_service.dart` — Class: PurchaseService (~1924 tok)
 
 ## lib/widgets/

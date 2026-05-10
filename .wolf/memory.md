@@ -8,6 +8,7 @@
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 23:32 | Migrated role values toward enum implementation | backend role files, Flutter auth role helper, .wolf/cerebrum.md | old authorization role literals swept; verification pending | ~4000 |
+| 03:43 | Implemented notifications backend contract and Flutter API-driven page | backend notifications files, lib notifications files, pubspec.yaml | verification: pub get, format, JS syntax, web build passed; analyzer crash logged; migration applied after server error | ~7000 |
 
 ## Session: 2026-05-08 00:10
 
@@ -850,3 +851,62 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 02:36 | Created C:/Users/acer/.claude/plans/buat-fitur-permintaan-konsultasi-misty-crayon.md | — | ~1293 |
+| 02:41 | Session end: 1 writes across 1 files (buat-fitur-permintaan-konsultasi-misty-crayon.md) | 44 reads | ~103135 tok |
+| 03:08 | Created todo.md | — | ~1717 |
+| 03:08 | Session end: 2 writes across 2 files (buat-fitur-permintaan-konsultasi-misty-crayon.md, todo.md) | 44 reads | ~104975 tok |
+
+## Session: 2026-05-09 03:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 03:44 | Created C:/Users/acer/.claude/plans/kerjakan-notifications-floating-lark.md | — | ~1696 |
+| 03:46 | Created backend/migrations/0013_create_notifications.sql | — | ~536 |
+| 03:46 | Created backend/src/services/notificationService.js | — | ~574 |
+| 03:46 | Created backend/src/controllers/notificationController.js | — | ~883 |
+| 03:46 | Created backend/src/routes/notificationRoutes.js | — | ~153 |
+| 03:46 | Edited backend/src/app.js | 3→4 lines | ~72 |
+| 03:46 | Edited backend/src/app.js | 3→4 lines | ~48 |
+| 03:46 | Edited backend/schema.sql | expanded (+18 lines) | ~220 |
+| 03:46 | Edited backend/schema.sql | 2→3 lines | ~90 |
+| 03:47 | Created lib/models/notification_model.dart | — | ~605 |
+| 03:47 | Created lib/services/notification_service.dart | — | ~1148 |
+| 03:48 | Created lib/screens/notifications/notifications_page.dart | — | ~5733 |
+| 03:48 | Edited pubspec.yaml | 2→3 lines | ~14 |
+| 03:48 | Edited backend/migrations/0013_create_notifications.sql | "/consultations" → "/consultation" | ~5 |
+| 03:48 | Edited backend/migrations/0013_create_notifications.sql | "/surveys" → "/survey-form" | ~5 |
+| 03:48 | Edited lib/screens/notifications/notifications_page.dart | modified switch() | ~104 |
+| 03:52 | Edited backend/migrations/0013_create_notifications.sql | "/survey-form" → "/buyer-survey-requests" | ~8 |
+| 03:53 | Edited lib/screens/notifications/notifications_page.dart | modified _handleActionUrl() | ~102 |
+
+## Session: 2026-05-09 04:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-09 04:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 04:04 | Edited backend/src/controllers/notificationController.js | modified normalizeSearch() | ~180 |
+| 04:04 | Edited lib/screens/notifications/notifications_page.dart | modified build() | ~36 |
+| 04:04 | Edited lib/screens/notifications/notifications_page.dart | added nullish coalescing | ~78 |
+| 04:08 | Session end: 3 writes across 2 files (notificationController.js, notifications_page.dart) | 3 reads | ~7287 tok |
+
+## Session: 2026-05-10 15:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-10 15:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:36 | Edited lib/screens/notifications/notifications_page.dart | modified SizedBox() | ~951 |
+| 15:38 | Session end: 1 writes across 1 files (notifications_page.dart) | 1 reads | ~7189 tok |
+| 15:59 | Session end: 1 writes across 1 files (notifications_page.dart) | 5 reads | ~8730 tok |
+| 16:08 | Edited backend/src/services/notificationService.js | 10→11 lines | ~99 |
+| 16:11 | Session end: 2 writes across 2 files (notifications_page.dart, notificationService.js) | 7 reads | ~8829 tok |
+| 16:13 | Edited lib/screens/notifications/notifications_page.dart | _showPermissionSheet() → _showPermissionSheetIfNeeded() | ~27 |
+| 16:13 | Edited lib/screens/notifications/notifications_page.dart | added 2 condition(s) | ~108 |
+| 16:15 | Session end: 4 writes across 2 files (notifications_page.dart, notificationService.js) | 7 reads | ~9037 tok |

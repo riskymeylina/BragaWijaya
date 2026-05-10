@@ -133,6 +133,24 @@ CREATE TABLE IF NOT EXISTS property_consultation_requests (
     FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS notifications (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  message TEXT NOT NULL,
+  type VARCHAR(40) NOT NULL DEFAULT 'info',
+  action_url VARCHAR(255) NULL,
+  image_url VARCHAR(255) NULL,
+  read_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY notifications_user_id_created_at_index (user_id, created_at),
+  KEY notifications_user_id_read_at_index (user_id, read_at),
+  CONSTRAINT notifications_user_id_foreign
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS user_property_preferences (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
@@ -178,5 +196,6 @@ CREATE TABLE IF NOT EXISTS user_buyer_profiles (
 -- Seed data awal untuk property gallery diterapkan melalui migration 0005_create_property_gallery_images.sql.
 -- Seed data awal untuk survey requests diterapkan melalui migration 0006_create_survey_requests.sql.
 -- Seed data awal untuk consultation requests diterapkan melalui migration 0012_create_property_consultation_requests.sql.
+-- Seed data awal untuk notifications diterapkan melalui migration 0013_create_notifications.sql.
 -- Seed data awal untuk property preferences diterapkan melalui migration 0007_create_user_property_preferences.sql.
 -- Tabel profile buyer diterapkan melalui migration 0008_create_user_buyer_profiles.sql.

@@ -7,6 +7,7 @@ const propertyRoutes = require('./routes/propertyRoutes');
 const surveyRoutes = require('./routes/surveyRoutes');
 const purchaseRoutes = require('./routes/purchaseRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { getAllowedCorsOrigins } = require('./config/security');
 
@@ -110,6 +111,7 @@ app.use('/api/properties', propertyRoutes);
 app.use('/api/surveys', surveyRoutes);
 app.use('/api/purchases', purchaseRoutes);
 app.use('/api/consultations', consultationRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use(errorHandler);
 
 module.exports = app;
