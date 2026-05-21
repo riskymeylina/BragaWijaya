@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../models/purchase_order_model.dart';
+
+class StaffPaymentSummaryCard extends StatelessWidget {
+  const StaffPaymentSummaryCard({
+    super.key,
+    required this.order,
+    required this.formatPrice,
+    required this.formatDate,
+    this.compact = false,
+  });
+
+  final PurchaseOrderModel order;
+  final String Function(double) formatPrice;
+  final String Function(String?) formatDate;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final accountNumber = order.paymentAccountNumber?.trim().isNotEmpty == true
+        ? order.paymentAccountNumber!.trim()
+        : '-';
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(compact ? 12 : 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBF7),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFF0E1D2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.account_balance_wallet_rounded,
+                color: Color(0xFF8E4E16),
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Informasi Pembayaran',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF171717),
+                  ),
+                ),
+              ),
+              StaffStatusBadge(status: order.status),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1E2A5A),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Total Transfer',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFE5E8FF),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  formatPrice(order.payableAmount),
+                  style: TextStyle(
+                    fontSize: compact ? 18 : 21,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          _StaffPaymentRow(
+            label: 'Rekening',
+            value: accountNumber,
+            icon: Icons.credit_card_rounded,
+            trailing: accountNumber == '-'
+                ? null
+                : IconButton(
+                    tooltip: 'Salin rekening',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: accountNumber));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Nomor rekening disalin')),
+                      );
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 18),
+                  ),
+          ),
+          _StaffPaymentRow(
+            label: 'Atas Nama',
+            value: order.paymentAccountName ?? '-',
+            icon: Icons.person_rounded,
+          ),
+          _StaffPaymentRow(
+            label: 'Deadline',
+            value: formatDate(order.paymentDueAt),
+            icon: Icons.schedule_rounded,
+            valueColor: order.isCancelled
+                ? const Color(0xFFC0392B)
+                : const Color(0xFF9A6700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StaffPaymentRow extends StatelessWidget {
+  const _StaffPaymentRow({
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.trailing,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final Widget? trailing;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: const Color(0xFF8E4E16)),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF8A735F),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value.trim().isEmpty ? '-' : value,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: valueColor ?? const Color(0xFF303030),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+class StaffStatusBadge extends StatelessWidget {
+  const StaffStatusBadge({super.key, required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = staffStatusStyle(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: style.background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        style.label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          color: style.foreground,
+        ),
+      ),
+    );
+  }
+}
+
+class StaffStatusStyle {
+  const StaffStatusStyle({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+}
+
+StaffStatusStyle staffStatusStyle(String status) {
+  switch (status) {
+    case 'confirmed':
+      return const StaffStatusStyle(
+        label: 'Dikonfirmasi',
+        background: Color(0xFFE6F6EC),
+        foreground: Color(0xFF1F7A45),
+      );
+    case 'rejected':
+      return const StaffStatusStyle(
+        label: 'Ditolak',
+        background: Color(0xFFFCE8E6),
+        foreground: Color(0xFFC0392B),
+      );
+    case 'cancelled':
+      return const StaffStatusStyle(
+        label: 'Dibatalkan',
+        background: Color(0xFFF1F1F1),
+        foreground: Color(0xFF6B7280),
+      );
+    case 'payment_uploaded':
+      return const StaffStatusStyle(
+        label: 'Bukti Diunggah',
+        background: Color(0xFFE3EFFD),
+        foreground: Color(0xFF1E5FAF),
+      );
+    case 'payment_review':
+      return const StaffStatusStyle(
+        label: 'Sedang Ditinjau',
+        background: Color(0xFFEDE7F6),
+        foreground: Color(0xFF5E35B1),
+      );
+    default:
+      return const StaffStatusStyle(
+        label: 'Menunggu Bayar',
+        background: Color(0xFFFFF3D9),
+        foreground: Color(0xFF9A6700),
+      );
+  }
+}

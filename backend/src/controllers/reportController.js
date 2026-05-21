@@ -6,6 +6,7 @@ const VALID_TRANSACTION_STATUSES = new Set([
   'payment_review',
   'confirmed',
   'rejected',
+  'cancelled',
 ]);
 
 function createError(message, statusCode) {
@@ -41,6 +42,11 @@ function buildPurchasePayload(item) {
     propertyLocation: item.property_location,
     propertyPrice: item.property_price,
     paymentMethod: item.payment_method,
+    paymentAccountNumber: item.payment_account_number,
+    paymentAccountName: item.payment_account_name,
+    paymentAmount: item.payment_amount,
+    paymentDueAt: item.payment_due_at,
+    cancelledAt: item.cancelled_at,
     buyerNameSnapshot: item.buyer_name_snapshot,
     buyerPhoneSnapshot: item.buyer_phone_snapshot,
     buyerAddressSnapshot: item.buyer_address_snapshot,

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
+import 'widgets/staff_payment_summary_card.dart';
 
 class MarketingOrdersPage extends StatefulWidget {
   const MarketingOrdersPage({super.key});
@@ -21,13 +23,21 @@ class _MarketingOrdersPageState extends State<MarketingOrdersPage> {
   final DateFormat _dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'id_ID');
 
   bool _isLoading = true;
+  bool _isLocaleReady = false;
   String? _errorMessage;
   List<PurchaseOrderModel> _orders = const [];
 
   @override
   void initState() {
     super.initState();
-    _loadOrders();
+    _preparePage();
+  }
+
+  Future<void> _preparePage() async {
+    await initializeDateFormatting('id_ID');
+    if (!mounted) return;
+    setState(() => _isLocaleReady = true);
+    await _loadOrders();
   }
 
   Future<void> _loadOrders() async {
@@ -148,10 +158,16 @@ class _OrderCard extends StatelessWidget {
             style: const TextStyle(color: Color(0xFF7A6552)),
           ),
           const SizedBox(height: 12),
+          StaffPaymentSummaryCard(
+            order: order,
+            formatPrice: (value) => price,
+            formatDate: (_) => date,
+            compact: true,
+          ),
+          const SizedBox(height: 12),
           _InfoRow(label: 'Buyer', value: order.buyerNameSnapshot),
           _InfoRow(label: 'Tanggal', value: date),
           _InfoRow(label: 'Pembayaran', value: order.paymentMethod),
-          _InfoRow(label: 'Nilai', value: price),
         ],
       ),
     );
@@ -164,22 +180,7 @@ class _StatusChip extends StatelessWidget {
   const _StatusChip({required this.status});
 
   @override
-  Widget build(BuildContext context) {
-    final label = switch (status) {
-      'pending_payment' => 'Menunggu bayar',
-      'payment_uploaded' => 'Bukti diunggah',
-      'payment_review' => 'Ditinjau',
-      'confirmed' => 'Terkonfirmasi',
-      'rejected' => 'Ditolak',
-      _ => status,
-    };
-    return Chip(
-      label: Text(label),
-      visualDensity: VisualDensity.compact,
-      backgroundColor: const Color(0xFFFFE8C7),
-      side: BorderSide.none,
-    );
-  }
+  Widget build(BuildContext context) => StaffStatusBadge(status: status);
 }
 
 class _InfoRow extends StatelessWidget {

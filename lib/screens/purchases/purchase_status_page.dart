@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
 import 'widgets/purchase_theme.dart';
+import 'widgets/payment_info_card.dart';
 
 class PurchaseStatusPage extends StatefulWidget {
   const PurchaseStatusPage({super.key});
@@ -300,12 +301,15 @@ class _StatusHeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _DetailRow(label: 'Harga', value: formatPrice(order.propertyPrice)),
-          _DetailRow(label: 'Metode Pembayaran', value: order.paymentMethod),
-          _DetailRow(
-            label: 'Tanggal Pesan',
-            value: formatDate(order.createdAt),
+          PaymentInfoCard(
+            order: order,
+            formatPrice: formatPrice,
+            formatDate: formatDate,
+            statusLabel: _statusLabelText,
+            compact: true,
           ),
+          const SizedBox(height: 14),
+          _OrderProgressTimeline(status: order.status),
           const SizedBox(height: 14),
           Container(
             width: double.infinity,
@@ -345,7 +349,9 @@ class _StatusHeroCard extends StatelessWidget {
               ),
               child: Text(
                 onUploadProof == null
-                    ? 'Bukti Sedang Diproses'
+                    ? order.isCancelled
+                          ? 'Pesanan Dibatalkan'
+                          : 'Bukti Sedang Diproses'
                     : 'Upload Bukti Pembayaran',
                 style: const TextStyle(
                   fontSize: 13,
@@ -490,6 +496,15 @@ class _PurchaseStatusTile extends StatelessWidget {
                     child: const Text('Upload Bukti'),
                   ),
               ],
+            ),
+            const SizedBox(height: 6),
+            _DetailRow(
+              label: 'Total Transfer',
+              value: formatPrice(order.payableAmount),
+            ),
+            _DetailRow(
+              label: 'Batas Bayar',
+              value: formatDate(order.paymentDueAt),
             ),
           ],
         ),
@@ -724,6 +739,139 @@ class _EmptyStatusCard extends StatelessWidget {
   }
 }
 
+class _OrderProgressTimeline extends StatelessWidget {
+  const _OrderProgressTimeline({required this.status});
+
+  final String status;
+
+  int get _activeStep {
+    switch (status) {
+      case 'payment_uploaded':
+        return 2;
+      case 'payment_review':
+        return 3;
+      case 'confirmed':
+        return 4;
+      case 'rejected':
+      case 'cancelled':
+        return 1;
+      default:
+        return 1;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = [
+      _TimelineStepData('Pesanan dibuat', Icons.receipt_long_rounded),
+      _TimelineStepData('Menunggu bayar', Icons.payments_rounded),
+      _TimelineStepData('Bukti diunggah', Icons.upload_file_rounded),
+      _TimelineStepData('Dikonfirmasi', Icons.verified_rounded),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBF7),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFF0E1D2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Progres Pesanan',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF171717),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (var index = 0; index < steps.length; index++) ...[
+                Expanded(
+                  child: _TimelineStep(
+                    data: steps[index],
+                    isActive: index < _activeStep,
+                    isProblem: status == 'rejected' || status == 'cancelled',
+                  ),
+                ),
+                if (index != steps.length - 1)
+                  Container(
+                    width: 14,
+                    height: 2,
+                    color: index < _activeStep - 1
+                        ? PurchaseTheme.success
+                        : const Color(0xFFE4D8CB),
+                  ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineStepData {
+  const _TimelineStepData(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+}
+
+class _TimelineStep extends StatelessWidget {
+  const _TimelineStep({
+    required this.data,
+    required this.isActive,
+    required this.isProblem,
+  });
+
+  final _TimelineStepData data;
+  final bool isActive;
+  final bool isProblem;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isProblem && isActive
+        ? PurchaseTheme.error
+        : isActive
+        ? PurchaseTheme.success
+        : const Color(0xFFB8B8B8);
+
+    return Column(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.14),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(data.icon, size: 17, color: color),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          data.label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+            color: color,
+            fontFamily: 'TomatoGrotesk',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _StatusBadgeStyle {
   const _StatusBadgeStyle({
     required this.label,
@@ -750,6 +898,12 @@ _StatusBadgeStyle _statusBadge(String status) {
         background: Color(0xFFFCE8E6),
         foreground: Color(0xFFC0392B),
       );
+    case 'cancelled':
+      return const _StatusBadgeStyle(
+        label: 'Dibatalkan',
+        background: Color(0xFFF1F1F1),
+        foreground: Color(0xFF6B7280),
+      );
     case 'payment_uploaded':
       return const _StatusBadgeStyle(
         label: 'Bukti Diunggah',
@@ -771,12 +925,16 @@ _StatusBadgeStyle _statusBadge(String status) {
   }
 }
 
+String _statusLabelText(String status) => _statusBadge(status).label;
+
 String _statusDescription(String status) {
   switch (status) {
     case 'confirmed':
       return 'Pesanan Anda sudah dikonfirmasi oleh tim marketing.';
     case 'rejected':
       return 'Pesanan Anda belum dapat diproses. Silakan cek detail riwayat pemesanan.';
+    case 'cancelled':
+      return 'Pesanan otomatis dibatalkan karena melewati batas waktu pembayaran.';
     case 'payment_uploaded':
     case 'payment_review':
       return 'Bukti pembayaran sudah diterima dan sedang ditinjau oleh tim kami.';

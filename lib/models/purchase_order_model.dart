@@ -7,6 +7,11 @@ class PurchaseOrderModel {
   final String? propertyThumbnailUrl;
   final double propertyPrice;
   final String paymentMethod;
+  final String? paymentAccountNumber;
+  final String? paymentAccountName;
+  final double paymentAmount;
+  final String? paymentDueAt;
+  final String? cancelledAt;
   final String buyerNameSnapshot;
   final String? buyerPhoneSnapshot;
   final String? buyerAddressSnapshot;
@@ -30,6 +35,11 @@ class PurchaseOrderModel {
     required this.propertyThumbnailUrl,
     required this.propertyPrice,
     required this.paymentMethod,
+    required this.paymentAccountNumber,
+    required this.paymentAccountName,
+    required this.paymentAmount,
+    required this.paymentDueAt,
+    required this.cancelledAt,
     required this.buyerNameSnapshot,
     required this.buyerPhoneSnapshot,
     required this.buyerAddressSnapshot,
@@ -63,6 +73,11 @@ class PurchaseOrderModel {
       propertyThumbnailUrl: _toOptionalText(json['propertyThumbnailUrl']),
       propertyPrice: _toDouble(json['propertyPrice']),
       paymentMethod: _toText(json['paymentMethod']),
+      paymentAccountNumber: _toOptionalText(json['paymentAccountNumber']),
+      paymentAccountName: _toOptionalText(json['paymentAccountName']),
+      paymentAmount: _toDouble(json['paymentAmount']),
+      paymentDueAt: _toOptionalText(json['paymentDueAt']),
+      cancelledAt: _toOptionalText(json['cancelledAt']),
       buyerNameSnapshot: _toText(json['buyerNameSnapshot']),
       buyerPhoneSnapshot: _toOptionalText(json['buyerPhoneSnapshot']),
       buyerAddressSnapshot: _toOptionalText(json['buyerAddressSnapshot']),
@@ -84,8 +99,10 @@ class PurchaseOrderModel {
   bool get isPaymentReview => status == 'payment_review';
   bool get isConfirmed => status == 'confirmed';
   bool get isRejected => status == 'rejected';
+  bool get isCancelled => status == 'cancelled';
   bool get canUploadProof => isPendingPayment;
-  bool get isActive => !isConfirmed && !isRejected;
+  bool get isActive => !isConfirmed && !isRejected && !isCancelled;
+  double get payableAmount => paymentAmount > 0 ? paymentAmount : propertyPrice;
 
   static int? _toInt(dynamic value) {
     if (value == null) {

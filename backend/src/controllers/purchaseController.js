@@ -1,7 +1,7 @@
 const purchaseService = require('../services/purchaseService');
 const authService = require('../services/authService');
 
-const VALID_PAYMENT_METHODS = new Set(['KPR', 'Cash', 'Cash Bertahap']);
+const VALID_PAYMENT_METHODS = new Set(['Cash Payment', 'Transfer Bank']);
 const VALID_REVIEW_STATUSES = new Set(['confirmed', 'rejected']);
 const VALID_FILTER_STATUSES = new Set([
   'pending_payment',
@@ -9,6 +9,7 @@ const VALID_FILTER_STATUSES = new Set([
   'payment_review',
   'confirmed',
   'rejected',
+  'cancelled',
 ]);
 
 function createError(message, statusCode) {
@@ -42,7 +43,7 @@ function validateCreateBody(body) {
 
   const paymentMethod = String(body.paymentMethod || '').trim();
   if (!VALID_PAYMENT_METHODS.has(paymentMethod)) {
-    throw createError('Metode pembayaran tidak valid. Pilih: KPR, Cash, atau Cash Bertahap', 400);
+    throw createError('Metode pembayaran tidak valid. Pilih: Cash Payment atau Transfer Bank', 400);
   }
 
   const buyerName = String(body.buyerName || '').trim();
@@ -99,6 +100,11 @@ function buildPurchasePayload(req, item) {
     propertyThumbnailUrl: resolveAssetUrl(req, item.property_thumbnail_url),
     propertyPrice: item.property_price,
     paymentMethod: item.payment_method,
+    paymentAccountNumber: item.payment_account_number,
+    paymentAccountName: item.payment_account_name,
+    paymentAmount: item.payment_amount,
+    paymentDueAt: item.payment_due_at,
+    cancelledAt: item.cancelled_at,
     buyerNameSnapshot: item.buyer_name_snapshot,
     buyerPhoneSnapshot: item.buyer_phone_snapshot,
     buyerAddressSnapshot: item.buyer_address_snapshot,
@@ -117,6 +123,7 @@ function buildPurchasePayload(req, item) {
 
 async function createPurchase(req, res, next) {
   try {
+    await purchaseService.cancelOverduePendingPayments();
     const {
       propertyId,
       paymentMethod,
@@ -142,7 +149,7 @@ async function createPurchase(req, res, next) {
     });
 
     return res.status(201).json({
-      message: 'Pemesanan properti berhasil dibuat',
+      message: 'Pesanan berhasil dibuat',
       purchase: buildPurchasePayload(req, purchase),
     });
   } catch (error) {
@@ -152,6 +159,7 @@ async function createPurchase(req, res, next) {
 
 async function listMyOrders(req, res, next) {
   try {
+    await purchaseService.cancelOverduePendingPayments();
     const purchases = await purchaseService.findPurchasesByBuyerId(req.user.sub);
     return res.status(200).json({
       message: 'Data pemesanan berhasil diambil',
@@ -164,6 +172,7 @@ async function listMyOrders(req, res, next) {
 
 async function listAllOrders(req, res, next) {
   try {
+    await purchaseService.cancelOverduePendingPayments();
     const rawStatus = String(req.query.status || '').trim().toLowerCase();
     const status = rawStatus && VALID_FILTER_STATUSES.has(rawStatus) ? rawStatus : null;
 
@@ -179,6 +188,7 @@ async function listAllOrders(req, res, next) {
 
 async function getPurchaseDetail(req, res, next) {
   try {
+    await purchaseService.cancelOverduePendingPayments();
     const purchaseId = validatePurchaseId(req.params.id);
     const purchase = await purchaseService.findPurchaseById(purchaseId);
 
@@ -202,6 +212,7 @@ async function getPurchaseDetail(req, res, next) {
 
 async function uploadPaymentProof(req, res, next) {
   try {
+    await purchaseService.cancelOverduePendingPayments();
     const purchaseId = validatePurchaseId(req.params.id);
     const purchase = await purchaseService.findPurchaseById(purchaseId);
 
@@ -215,7 +226,9 @@ async function uploadPaymentProof(req, res, next) {
 
     if (purchase.status !== 'pending_payment') {
       throw createError(
-        'Bukti pembayaran hanya dapat diunggah saat status masih "Menunggu Pembayaran"',
+        purchase.status === 'cancelled'
+          ? 'Pesanan otomatis dibatalkan karena melewati batas waktu pembayaran'
+          : 'Bukti pembayaran hanya dapat diunggah saat status masih "Menunggu Pembayaran"',
         400,
       );
     }
@@ -242,6 +255,7 @@ async function uploadPaymentProof(req, res, next) {
 
 async function updatePurchaseStatus(req, res, next) {
   try {
+    await purchaseService.cancelOverduePendingPayments();
     const purchaseId = validatePurchaseId(req.params.id);
     const { status, rejectionReason } = validateStatusUpdateBody(req.body);
 

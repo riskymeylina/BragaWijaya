@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
+import 'widgets/staff_payment_summary_card.dart';
 
 class MarketingTransactionRecapPage extends StatefulWidget {
   const MarketingTransactionRecapPage({super.key});
@@ -122,6 +123,7 @@ class _MarketingTransactionRecapPageState
             _StatusSummary(label: 'Ditinjau', count: _count('payment_review')),
             _StatusSummary(label: 'Terkonfirmasi', count: _count('confirmed')),
             _StatusSummary(label: 'Ditolak', count: _count('rejected')),
+            _StatusSummary(label: 'Dibatalkan', count: _count('cancelled')),
           ],
         ),
         const SizedBox(height: 20),
@@ -144,7 +146,7 @@ class _MarketingTransactionRecapPageState
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _TransactionTile(
                     order: order,
-                    price: _priceFormat.format(order.propertyPrice),
+                    price: _priceFormat.format(order.payableAmount),
                   ),
                 ),
               ),
@@ -252,7 +254,18 @@ class _TransactionTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.receipt_long_rounded, color: Color(0xFF8F4E1E)),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF0D9),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.receipt_long_rounded,
+              color: Color(0xFF8F4E1E),
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -260,17 +273,28 @@ class _TransactionTile extends StatelessWidget {
               children: [
                 Text(
                   order.propertyTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   order.buyerNameSnapshot,
                   style: const TextStyle(color: Color(0xFF7A6552)),
                 ),
+                const SizedBox(height: 8),
+                StaffStatusBadge(status: order.status),
               ],
             ),
           ),
-          Text(price, style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(width: 10),
+          Text(
+            price,
+            style: const TextStyle(
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF1E2A5A),
+            ),
+          ),
         ],
       ),
     );

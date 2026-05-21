@@ -7,6 +7,8 @@ import '../../services/admin_property_service.dart';
 import '../../services/admin_report_service.dart';
 import '../../services/admin_user_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/invoice_pdf_service.dart';
+import '../purchases/widgets/staff_payment_summary_card.dart';
 
 final _rupiah = NumberFormat.currency(
   locale: 'id_ID',
@@ -501,33 +503,230 @@ class _TransactionTile extends StatelessWidget {
   final PurchaseOrderModel order;
   final bool showInvoice;
 
+  String _formatDate(String? value) {
+    final parsed = DateTime.tryParse(value ?? '');
+    if (parsed == null) return '-';
+    return DateFormat('d MMM y, HH:mm', 'id_ID').format(parsed.toLocal());
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(order.propertyTitle),
-        subtitle: Text(
-          '${order.buyerNameSnapshot} • ${order.status}\n${_rupiah.format(order.propertyPrice)}',
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: showInvoice ? () => _showInvoice(context) : null,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE9D7BF)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0F000000),
+              blurRadius: 10,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
-        isThreeLine: true,
-        trailing: showInvoice ? const Icon(Icons.print) : null,
-        onTap: showInvoice
-            ? () => showDialog<void>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text('Invoice #${order.id}'),
-                  content: Text(
-                    'Pembeli: ${order.buyerNameSnapshot}\nProperti: ${order.propertyTitle}\nMetode: ${order.paymentMethod}\nTotal: ${_rupiah.format(order.propertyPrice)}\nStatus: ${order.status}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF0D9),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  actions: [
-                    TextButton(
+                  child: const Icon(
+                    Icons.receipt_long_rounded,
+                    color: Color(0xFF8E4E16),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order.propertyTitle,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF171717),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${order.buyerNameSnapshot} • ${order.paymentMethod}',
+                        style: const TextStyle(color: Color(0xFF7A6552)),
+                      ),
+                    ],
+                  ),
+                ),
+                StaffStatusBadge(status: order.status),
+              ],
+            ),
+            const SizedBox(height: 14),
+            StaffPaymentSummaryCard(
+              order: order,
+              formatPrice: _rupiah.format,
+              formatDate: _formatDate,
+              compact: true,
+            ),
+            if (showInvoice) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => _showInvoice(context),
+                  icon: const Icon(Icons.print_rounded),
+                  label: const Text('Lihat Invoice'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _runInvoiceAction(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memproses invoice: $error')),
+      );
+    }
+  }
+
+  void _showInvoice(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.receipt_long_rounded,
+                      color: Color(0xFF8E4E16),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Invoice #${order.id}',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    IconButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Tutup'),
+                      icon: const Icon(Icons.close_rounded),
                     ),
                   ],
                 ),
-              )
-            : null,
+                const SizedBox(height: 14),
+                StaffPaymentSummaryCard(
+                  order: order,
+                  formatPrice: _rupiah.format,
+                  formatDate: _formatDate,
+                ),
+                const SizedBox(height: 14),
+                _InvoiceRow(label: 'Pembeli', value: order.buyerNameSnapshot),
+                _InvoiceRow(label: 'Properti', value: order.propertyTitle),
+                _InvoiceRow(label: 'Lokasi', value: order.propertyLocation),
+                _InvoiceRow(
+                  label: 'Tanggal Pesan',
+                  value: _formatDate(order.createdAt),
+                ),
+                _InvoiceRow(
+                  label: 'Status',
+                  value: staffStatusStyle(order.status).label,
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _runInvoiceAction(
+                          context,
+                          () => InvoicePdfService().shareInvoice(order),
+                        ),
+                        icon: const Icon(Icons.share_rounded),
+                        label: const Text('Share PDF'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => _runInvoiceAction(
+                          context,
+                          () => InvoicePdfService().printInvoice(order),
+                        ),
+                        icon: const Icon(Icons.print_rounded),
+                        label: const Text('Cetak'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InvoiceRow extends StatelessWidget {
+  const _InvoiceRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 112,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF8A735F),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
       ),
     );
   }

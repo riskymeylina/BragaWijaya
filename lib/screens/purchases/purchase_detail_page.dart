@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
+import '../../services/invoice_pdf_service.dart';
 import 'widgets/purchase_theme.dart';
+import 'widgets/payment_info_card.dart';
 
 class PurchaseDetailPage extends StatefulWidget {
   final int purchaseId;
@@ -30,7 +33,12 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
   @override
   void initState() {
     super.initState();
-    _loadOrder();
+    _preparePage();
+  }
+
+  Future<void> _preparePage() async {
+    await initializeDateFormatting('id_ID');
+    await _loadOrder();
   }
 
   Future<void> _loadOrder() async {
@@ -63,6 +71,17 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
   }
 
   String _formatPrice(double value) => _priceFormat.format(value);
+
+  Future<void> _runInvoiceAction(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal memproses invoice: $error')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +177,13 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
           ),
         ),
         const SizedBox(height: 14),
+        PaymentInfoCard(
+          order: order,
+          formatPrice: _formatPrice,
+          formatDate: _formatDate,
+          statusLabel: (status) => _statusBadge(status).label,
+        ),
+        const SizedBox(height: 14),
         _SectionCard(
           title: 'Data Buyer',
           child: Column(
@@ -171,8 +197,15 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
                 label: 'Alamat',
                 value: order.buyerAddressSnapshot ?? '-',
               ),
+              _DetailRow(label: 'Catatan', value: order.notes ?? '-'),
             ],
           ),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => _showBuyerDetailSheet(order),
+          icon: const Icon(Icons.person_outline_rounded),
+          label: const Text('Detail Pemesan'),
         ),
         const SizedBox(height: 14),
         _SectionCard(
@@ -216,8 +249,32 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _runInvoiceAction(
+                  () => InvoicePdfService().shareInvoice(order),
+                ),
+                icon: const Icon(Icons.share_rounded),
+                label: const Text('Share Invoice'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => _runInvoiceAction(
+                  () => InvoicePdfService().printInvoice(order),
+                ),
+                icon: const Icon(Icons.print_rounded),
+                label: const Text('Cetak'),
+              ),
+            ),
+          ],
+        ),
         if (order.canUploadProof) ...[
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: () => Navigator.pushNamed(
               context,
@@ -229,6 +286,254 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
           ),
         ],
       ],
+    );
+  }
+
+  void _showBuyerDetailSheet(PurchaseOrderModel order) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _BuyerDetailSheet(
+        order: order,
+        total: _formatPrice(order.payableAmount),
+      ),
+    );
+  }
+}
+
+class _BuyerDetailSheet extends StatelessWidget {
+  const _BuyerDetailSheet({required this.order, required this.total});
+
+  final PurchaseOrderModel order;
+  final String total;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+
+    return SafeArea(
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.45,
+        maxChildSize: 0.92,
+        builder: (context, scrollController) => Container(
+          margin: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: const BoxDecoration(
+            color: Color(0xFFFFF4E8),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          ),
+          child: SingleChildScrollView(
+            controller: scrollController,
+            padding: EdgeInsets.fromLTRB(18, 10, 18, 24 + bottomPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6D5540),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFD9B0),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: Color(0xFF8E4E16),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Detail Pemesan',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF171717),
+                              fontFamily: 'TomatoGrotesk',
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'Data pemesan dan ringkasan pesanan',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF8A735F),
+                              fontFamily: 'TomatoGrotesk',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _BuyerInfoCard(
+                  title: 'Data Pemesan',
+                  icon: Icons.badge_outlined,
+                  rows: [
+                    _BuyerInfoRowData('Nama', order.buyerNameSnapshot),
+                    _BuyerInfoRowData(
+                      'WhatsApp',
+                      order.buyerPhoneSnapshot ?? '-',
+                    ),
+                    _BuyerInfoRowData(
+                      'Alamat',
+                      order.buyerAddressSnapshot ?? '-',
+                    ),
+                    _BuyerInfoRowData('Catatan', order.notes ?? '-'),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _BuyerInfoCard(
+                  title: 'Rincian Pesanan',
+                  icon: Icons.receipt_long_rounded,
+                  rows: [
+                    _BuyerInfoRowData('Properti', order.propertyTitle),
+                    _BuyerInfoRowData('Metode', order.paymentMethod),
+                    _BuyerInfoRowData('Total', total, isEmphasized: true),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1E2A5A),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: const Text(
+                      'Tutup',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BuyerInfoCard extends StatelessWidget {
+  const _BuyerInfoCard({
+    required this.title,
+    required this.icon,
+    required this.rows,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<_BuyerInfoRowData> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFF0DCC8)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: const Color(0xFF8E4E16)),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF171717),
+                  fontFamily: 'TomatoGrotesk',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...rows.map(_BuyerInfoRow.new),
+        ],
+      ),
+    );
+  }
+}
+
+class _BuyerInfoRowData {
+  const _BuyerInfoRowData(this.label, this.value, {this.isEmphasized = false});
+
+  final String label;
+  final String value;
+  final bool isEmphasized;
+}
+
+class _BuyerInfoRow extends StatelessWidget {
+  const _BuyerInfoRow(this.data);
+
+  final _BuyerInfoRowData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 9),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            data.label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF8A735F),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            data.value.trim().isEmpty ? '-' : data.value,
+            style: TextStyle(
+              fontSize: data.isEmphasized ? 15 : 13,
+              fontWeight: data.isEmphasized ? FontWeight.w900 : FontWeight.w700,
+              color: data.isEmphasized
+                  ? const Color(0xFF1E2A5A)
+                  : const Color(0xFF303030),
+              height: 1.35,
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -466,6 +771,12 @@ _StatusBadgeData _statusBadge(String status) {
         'Ditolak',
         Color(0xFFFFE7E7),
         Color(0xFFB42318),
+      );
+    case 'cancelled':
+      return const _StatusBadgeData(
+        'Dibatalkan',
+        Color(0xFFF1F1F1),
+        Color(0xFF6B7280),
       );
     default:
       return const _StatusBadgeData(

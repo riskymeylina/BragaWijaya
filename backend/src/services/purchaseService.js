@@ -1,10 +1,19 @@
 const pool = require('../config/db');
 
+const PAYMENT_ACCOUNT_NUMBER = String(process.env.PAYMENT_ACCOUNT_NUMBER || '0000000000').trim();
+const PAYMENT_ACCOUNT_NAME = String(process.env.PAYMENT_ACCOUNT_NAME || 'PUIMEY PROPERTY').trim();
+const PAYMENT_DEADLINE_DAYS = 3;
+
 const SELECT_COLUMNS = `
   pp.id,
   pp.buyer_user_id,
   pp.property_id,
   pp.payment_method,
+  pp.payment_account_number,
+  pp.payment_account_name,
+  pp.payment_amount,
+  pp.payment_due_at,
+  pp.cancelled_at,
   pp.buyer_name_snapshot,
   pp.buyer_phone_snapshot,
   pp.buyer_address_snapshot,
@@ -37,6 +46,17 @@ async function findPurchaseById(id) {
   return rows[0] || null;
 }
 
+async function cancelOverduePendingPayments() {
+  await pool.execute(
+    `UPDATE property_purchases
+     SET status = 'cancelled',
+         cancelled_at = COALESCE(cancelled_at, NOW())
+     WHERE status = 'pending_payment'
+       AND payment_due_at IS NOT NULL
+       AND payment_due_at < NOW()`,
+  );
+}
+
 async function findPurchasesByBuyerId(buyerUserId) {
   const [rows] = await pool.execute(
     `SELECT ${SELECT_COLUMNS} ${BASE_JOIN}
@@ -46,7 +66,8 @@ async function findPurchasesByBuyerId(buyerUserId) {
        'payment_uploaded',
        'payment_review',
        'confirmed',
-       'rejected'
+       'rejected',
+       'cancelled'
      ), pp.created_at DESC`,
     [buyerUserId],
   );
@@ -72,7 +93,8 @@ async function findAllPurchases({ status } = {}) {
        'payment_uploaded',
        'payment_review',
        'confirmed',
-       'rejected'
+       'rejected',
+       'cancelled'
      ), pp.created_at DESC`,
     params,
   );
@@ -91,17 +113,25 @@ async function createPurchase({
   const [result] = await pool.execute(
     `INSERT INTO property_purchases (
        buyer_user_id, property_id, payment_method,
+       payment_account_number, payment_account_name, payment_amount, payment_due_at,
        buyer_name_snapshot, buyer_phone_snapshot, buyer_address_snapshot,
        notes, status
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_payment')`,
+     )
+     SELECT ?, ?, ?, ?, ?, p.price, DATE_ADD(NOW(), INTERVAL ? DAY), ?, ?, ?, ?, 'pending_payment'
+     FROM properties p
+     WHERE p.id = ?`,
     [
       buyerUserId,
       propertyId,
       paymentMethod,
+      PAYMENT_ACCOUNT_NUMBER,
+      PAYMENT_ACCOUNT_NAME,
+      PAYMENT_DEADLINE_DAYS,
       buyerNameSnapshot,
       buyerPhoneSnapshot || null,
       buyerAddressSnapshot || null,
       notes || null,
+      propertyId,
     ],
   );
 
@@ -169,6 +199,7 @@ async function findBuyerProfile(userId) {
 
 module.exports = {
   findPurchaseById,
+  cancelOverduePendingPayments,
   findPurchasesByBuyerId,
   findAllPurchases,
   createPurchase,

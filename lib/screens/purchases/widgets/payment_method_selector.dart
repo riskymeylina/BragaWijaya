@@ -18,117 +18,182 @@ class PaymentMethodSelector extends StatefulWidget {
 class _PaymentMethodSelectorState extends State<PaymentMethodSelector> {
   static const List<Map<String, dynamic>> _methods = [
     {
-      'id': 'KPR',
-      'title': 'KPR / Mortgage',
+      'id': 'Transfer Bank',
+      'title': 'Transfer Bank',
+      'description': 'Transfer ke rekening tujuan dengan nominal otomatis.',
       'badge': 'Bank',
       'icon': Icons.account_balance_rounded,
     },
     {
-      'id': 'Cash',
+      'id': 'Cash Payment',
       'title': 'Cash Payment',
+      'description': 'Pembayaran tunai tetap menampilkan instruksi rekening.',
       'badge': 'Full',
       'icon': Icons.payments_rounded,
-    },
-    {
-      'id': 'Cash Bertahap',
-      'title': 'Cash Bertahap',
-      'badge': 'Plan',
-      'icon': Icons.calendar_month_rounded,
     },
   ];
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: _methods.map((method) {
-        final isSelected = widget.selected == method['id'];
+      children: [
+        ..._methods.map((method) {
+          final isSelected = widget.selected == method['id'];
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: PurchaseTheme.spacing10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
-            onTap: () => widget.onChanged(method['id']),
-            child: AnimatedContainer(
-              duration: PurchaseTheme.durationShort,
-              padding: const EdgeInsets.symmetric(
-                horizontal: PurchaseTheme.spacing12,
-                vertical: PurchaseTheme.spacing12,
-              ),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? PurchaseTheme.paymentSelectedBg
-                    : PurchaseTheme.cardBackground,
-                borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
-                border: Border.all(
+          return Padding(
+            padding: const EdgeInsets.only(bottom: PurchaseTheme.spacing10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => widget.onChanged(method['id']),
+              child: AnimatedContainer(
+                duration: PurchaseTheme.durationShort,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
                   color: isSelected
-                      ? PurchaseTheme.success.withOpacity(0.28)
-                      : PurchaseTheme.dividerColor,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isSelected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
+                      ? PurchaseTheme.paymentSelectedBg
+                      : PurchaseTheme.cardBackground,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
                     color: isSelected
-                        ? PurchaseTheme.success
-                        : const Color(0xFFB8B8B8),
-                    size: 20,
+                        ? PurchaseTheme.success.withOpacity(0.45)
+                        : PurchaseTheme.dividerColor,
+                    width: isSelected ? 1.4 : 1,
                   ),
-                  const SizedBox(width: PurchaseTheme.spacing10),
-                  Expanded(
-                    child: Text(
-                      method['title'],
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF303030),
-                        fontFamily: 'TomatoGrotesk',
+                  boxShadow: isSelected
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x14000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 6),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? PurchaseTheme.success.withOpacity(0.14)
+                            : const Color(0xFFF6F1EA),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        method['icon'],
+                        color: isSelected
+                            ? PurchaseTheme.success
+                            : const Color(0xFF8A735F),
+                        size: 22,
                       ),
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: PurchaseTheme.dividerColor),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          method['icon'],
-                          size: 13,
-                          color: isSelected
-                              ? PurchaseTheme.navy
-                              : const Color(0xFF8A8A8A),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          method['badge'],
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: isSelected
-                                ? PurchaseTheme.navy
-                                : const Color(0xFF8A8A8A),
-                            fontFamily: 'TomatoGrotesk',
+                    const SizedBox(width: PurchaseTheme.spacing12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  method['title'],
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF303030),
+                                    fontFamily: 'TomatoGrotesk',
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                isSelected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: isSelected
+                                    ? PurchaseTheme.success
+                                    : const Color(0xFFB8B8B8),
+                                size: 21,
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            method['description'],
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF777777),
+                              height: 1.35,
+                              fontFamily: 'TomatoGrotesk',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: PurchaseTheme.dividerColor,
+                              ),
+                            ),
+                            child: Text(
+                              method['badge'],
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                color: isSelected
+                                    ? PurchaseTheme.navy
+                                    : const Color(0xFF8A8A8A),
+                                fontFamily: 'TomatoGrotesk',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+          );
+        }),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFBF1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFF0E1D2)),
           ),
-        );
-      }).toList(),
+          child: const Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                color: Color(0xFF9A6700),
+                size: 18,
+              ),
+              SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  'Nominal pembayaran otomatis mengikuti total pesanan.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF6D5540),
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

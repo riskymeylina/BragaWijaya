@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
+import 'widgets/staff_payment_summary_card.dart';
 
 class ManagePurchasesPage extends StatefulWidget {
   const ManagePurchasesPage({super.key});
@@ -28,6 +29,7 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
     'payment_review': 'Sedang Ditinjau',
     'confirmed': 'Dikonfirmasi',
     'rejected': 'Ditolak',
+    'cancelled': 'Dibatalkan',
   };
 
   @override
@@ -92,7 +94,9 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Konfirmasi Pemesanan'),
-        content: Text('Konfirmasi pemesanan "${order.propertyTitle}" oleh ${order.buyerNameSnapshot}?'),
+        content: Text(
+          'Konfirmasi pemesanan "${order.propertyTitle}" oleh ${order.buyerNameSnapshot}?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -133,7 +137,9 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Tolak pemesanan "${order.propertyTitle}" oleh ${order.buyerNameSnapshot}?'),
+            Text(
+              'Tolak pemesanan "${order.propertyTitle}" oleh ${order.buyerNameSnapshot}?',
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: reasonController,
@@ -162,7 +168,9 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
               }
               Navigator.pop(ctx, text);
             },
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC0392B)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFC0392B),
+            ),
             child: const Text('Tolak'),
           ),
         ],
@@ -220,8 +228,12 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
                     selectedColor: const Color(0xFFFFE9C8),
                     checkmarkColor: const Color(0xFF8E4E16),
                     labelStyle: TextStyle(
-                      color: isSelected ? const Color(0xFF8E4E16) : const Color(0xFF6D5540),
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected
+                          ? const Color(0xFF8E4E16)
+                          : const Color(0xFF6D5540),
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                     ),
                   ),
                 );
@@ -262,11 +274,23 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Gagal memuat data', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const Text(
+                    'Gagal memuat data',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 8),
-                  Text(_errorMessage!, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+                  Text(
+                    _errorMessage!,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6D5540),
+                    ),
+                  ),
                   const SizedBox(height: 16),
-                  FilledButton(onPressed: _loadOrders, child: const Text('Coba lagi')),
+                  FilledButton(
+                    onPressed: _loadOrders,
+                    child: const Text('Coba lagi'),
+                  ),
                 ],
               ),
             ),
@@ -292,7 +316,10 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
                 children: [
                   Icon(Icons.inbox_rounded, size: 46, color: Color(0xFF8F4E1E)),
                   SizedBox(height: 12),
-                  Text('Belum ada pemesanan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Text(
+                    'Belum ada pemesanan',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
                   SizedBox(height: 8),
                   Text(
                     'Pemesanan dari buyer akan muncul di sini.',
@@ -377,50 +404,80 @@ class _ManageOrderCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       order.propertyLocation,
-                      style: const TextStyle(fontSize: 13, color: Color(0xFF7A6552)),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF7A6552),
+                      ),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: badge.background,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: badge.foreground,
-                  ),
-                ),
-              ),
+              StaffStatusBadge(status: order.status),
             ],
           ),
           const SizedBox(height: 14),
-          _DetailRow(label: 'Pemesan', value: order.buyerNameSnapshot),
-          if ((order.buyerPhoneSnapshot ?? '').isNotEmpty)
-            _DetailRow(label: 'Telepon', value: order.buyerPhoneSnapshot!),
-          _DetailRow(label: 'Harga', value: formatPrice(order.propertyPrice)),
-          _DetailRow(label: 'Metode', value: order.paymentMethod),
-          _DetailRow(label: 'Tanggal Pesan', value: formatDate(order.createdAt)),
-          if ((order.notes ?? '').isNotEmpty)
-            _DetailRow(label: 'Catatan', value: order.notes!),
-          if ((order.buyerAddressSnapshot ?? '').isNotEmpty)
-            _DetailRow(label: 'Alamat', value: order.buyerAddressSnapshot!),
+          StaffPaymentSummaryCard(
+            order: order,
+            formatPrice: formatPrice,
+            formatDate: formatDate,
+          ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBF7),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF0E1D2)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Data Pemesan',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF3A2B1F),
+                  ),
+                ),
+                _DetailRow(label: 'Pemesan', value: order.buyerNameSnapshot),
+                if ((order.buyerPhoneSnapshot ?? '').isNotEmpty)
+                  _DetailRow(
+                    label: 'Telepon',
+                    value: order.buyerPhoneSnapshot!,
+                  ),
+                _DetailRow(label: 'Metode', value: order.paymentMethod),
+                _DetailRow(
+                  label: 'Tanggal Pesan',
+                  value: formatDate(order.createdAt),
+                ),
+                if ((order.notes ?? '').isNotEmpty)
+                  _DetailRow(label: 'Catatan', value: order.notes!),
+                if ((order.buyerAddressSnapshot ?? '').isNotEmpty)
+                  _DetailRow(
+                    label: 'Alamat',
+                    value: order.buyerAddressSnapshot!,
+                  ),
+              ],
+            ),
+          ),
 
           // Payment proof preview
           if (order.paymentProofUrl != null) ...[
             const SizedBox(height: 14),
             const Text(
               'Bukti Pembayaran:',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF8A6A48)),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF8A6A48),
+              ),
             ),
             const SizedBox(height: 6),
             GestureDetector(
-              onTap: () => _showProofFullScreen(context, order.paymentProofUrl!),
+              onTap: () =>
+                  _showProofFullScreen(context, order.paymentProofUrl!),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
@@ -435,7 +492,10 @@ class _ManageOrderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Center(
-                      child: Text('Gagal memuat gambar', style: TextStyle(color: Color(0xFFB8A090))),
+                      child: Text(
+                        'Gagal memuat gambar',
+                        style: TextStyle(color: Color(0xFFB8A090)),
+                      ),
                     ),
                   ),
                 ),
@@ -449,7 +509,10 @@ class _ManageOrderCard extends StatelessWidget {
 
           // Confirmed by
           if (order.isConfirmed)
-            _DetailRow(label: 'Dikonfirmasi oleh', value: order.processedByName ?? '-'),
+            _DetailRow(
+              label: 'Dikonfirmasi oleh',
+              value: order.processedByName ?? '-',
+            ),
 
           // Action buttons
           if (onConfirm != null || onReject != null) ...[
@@ -468,10 +531,14 @@ class _ManageOrderCard extends StatelessWidget {
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text('Tolak', style: TextStyle(fontWeight: FontWeight.w700)),
+                      child: const Text(
+                        'Tolak',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
-                if (onConfirm != null && onReject != null) const SizedBox(width: 12),
+                if (onConfirm != null && onReject != null)
+                  const SizedBox(width: 12),
                 if (onConfirm != null)
                   Expanded(
                     child: FilledButton(
@@ -483,7 +550,10 @@ class _ManageOrderCard extends StatelessWidget {
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text('Konfirmasi', style: TextStyle(fontWeight: FontWeight.w700)),
+                      child: const Text(
+                        'Konfirmasi',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
               ],
@@ -508,7 +578,10 @@ class _ManageOrderCard extends StatelessWidget {
                   url,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => const Center(
-                    child: Text('Gagal memuat gambar', style: TextStyle(color: Colors.white)),
+                    child: Text(
+                      'Gagal memuat gambar',
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
                 ),
               ),
@@ -589,6 +662,12 @@ _StatusBadgeStyle _statusBadge(String status) {
         label: 'Ditolak',
         background: Color(0xFFFCE8E6),
         foreground: Color(0xFFC0392B),
+      );
+    case 'cancelled':
+      return const _StatusBadgeStyle(
+        label: 'Dibatalkan',
+        background: Color(0xFFF1F1F1),
+        foreground: Color(0xFF6B7280),
       );
     case 'payment_uploaded':
       return const _StatusBadgeStyle(
