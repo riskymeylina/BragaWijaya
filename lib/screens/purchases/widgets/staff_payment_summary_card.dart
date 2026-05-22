@@ -23,8 +23,8 @@ class StaffPaymentSummaryCard extends StatelessWidget {
         ? order.paymentAccountNumber!.trim()
         : '-';
     final bankNote = order.paymentBankNote?.trim().isNotEmpty == true
-      ? order.paymentBankNote!.trim()
-      : 'Bank BCA';
+        ? order.paymentBankNote!.trim()
+        : 'Bank BCA';
 
     return Container(
       width: double.infinity,
