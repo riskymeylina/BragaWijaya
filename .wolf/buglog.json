@@ -1828,6 +1828,24 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-10T16:09:15.608Z"
+    },
+    {
+      "id": "bug-112",
+      "timestamp": "2026-05-22T00:00:00.000Z",
+      "error_message": "Placeholder payment account details were still used for purchase flows",
+      "file": "backend/src/services/purchaseService.js, backend/src/controllers/purchaseController.js, backend/src/controllers/reportController.js, lib/models/purchase_order_model.dart, lib/screens/purchases/widgets/payment_info_card.dart, lib/screens/purchases/widgets/staff_payment_summary_card.dart, lib/services/invoice_pdf_service.dart",
+      "root_cause": "Payment defaults still used a placeholder account number and did not surface the bank note in all purchase views.",
+      "fix": "Updated the default transfer details to PT. Astana Karya Bandawasa with a Bank BCA note and added the note to Flutter payment cards, invoice PDF output, and API payloads.",
+      "tags": [
+        "payment",
+        "backend",
+        "flutter",
+        "ui",
+        "verification"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-22T00:00:00.000Z"
     }
   ]
 }

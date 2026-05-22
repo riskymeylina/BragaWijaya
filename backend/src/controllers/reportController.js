@@ -1,4 +1,5 @@
 const reportService = require('../services/reportService');
+const purchaseService = require('../services/purchaseService');
 
 const VALID_TRANSACTION_STATUSES = new Set([
   'pending_payment',
@@ -44,6 +45,7 @@ function buildPurchasePayload(item) {
     paymentMethod: item.payment_method,
     paymentAccountNumber: item.payment_account_number,
     paymentAccountName: item.payment_account_name,
+    paymentBankNote: purchaseService.PAYMENT_BANK_NOTE,
     paymentAmount: item.payment_amount,
     paymentDueAt: item.payment_due_at,
     cancelledAt: item.cancelled_at,

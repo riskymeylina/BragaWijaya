@@ -9,6 +9,7 @@ class PurchaseOrderModel {
   final String paymentMethod;
   final String? paymentAccountNumber;
   final String? paymentAccountName;
+  final String? paymentBankNote;
   final double paymentAmount;
   final String? paymentDueAt;
   final String? cancelledAt;
@@ -37,6 +38,7 @@ class PurchaseOrderModel {
     required this.paymentMethod,
     required this.paymentAccountNumber,
     required this.paymentAccountName,
+    required this.paymentBankNote,
     required this.paymentAmount,
     required this.paymentDueAt,
     required this.cancelledAt,
@@ -75,6 +77,7 @@ class PurchaseOrderModel {
       paymentMethod: _toText(json['paymentMethod']),
       paymentAccountNumber: _toOptionalText(json['paymentAccountNumber']),
       paymentAccountName: _toOptionalText(json['paymentAccountName']),
+      paymentBankNote: _toOptionalText(json['paymentBankNote']),
       paymentAmount: _toDouble(json['paymentAmount']),
       paymentDueAt: _toOptionalText(json['paymentDueAt']),
       cancelledAt: _toOptionalText(json['cancelledAt']),

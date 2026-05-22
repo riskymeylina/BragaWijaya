@@ -182,6 +182,7 @@ class InvoicePdfService {
           pw.SizedBox(height: 10),
           _buildRow('Nomor Rekening', order.paymentAccountNumber ?? '-'),
           _buildRow('Nama Pemilik Rekening', order.paymentAccountName ?? '-'),
+          _buildRow('Keterangan', order.paymentBankNote ?? 'Bank BCA'),
           _buildRow(
             'Total Transfer',
             _currency.format(order.payableAmount),

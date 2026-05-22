@@ -1,7 +1,8 @@
 const pool = require('../config/db');
 
-const PAYMENT_ACCOUNT_NUMBER = String(process.env.PAYMENT_ACCOUNT_NUMBER || '0000000000').trim();
-const PAYMENT_ACCOUNT_NAME = String(process.env.PAYMENT_ACCOUNT_NAME || 'PUIMEY PROPERTY').trim();
+const PAYMENT_ACCOUNT_NUMBER = String(process.env.PAYMENT_ACCOUNT_NUMBER || '1234567890').trim();
+const PAYMENT_ACCOUNT_NAME = String(process.env.PAYMENT_ACCOUNT_NAME || 'PT. Astana Karya Bandawasa').trim();
+const PAYMENT_BANK_NOTE = String(process.env.PAYMENT_BANK_NOTE || 'Bank BCA').trim();
 const PAYMENT_DEADLINE_DAYS = 3;
 
 const SELECT_COLUMNS = `
@@ -207,4 +208,5 @@ module.exports = {
   updatePurchaseStatus,
   findPropertyForPurchase,
   findBuyerProfile,
+  PAYMENT_BANK_NOTE,
 };

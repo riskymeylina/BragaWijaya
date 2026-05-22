@@ -7,6 +7,7 @@
 
 - `pubspec.yaml` — Dart/Flutter package manifest (~397 tok)
 - `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1331 tok)
+- `backend/src/services/purchaseService.js`, `backend/src/controllers/purchaseController.js`, `backend/src/controllers/reportController.js`, `lib/models/purchase_order_model.dart`, `lib/screens/purchases/widgets/payment_info_card.dart`, `lib/screens/purchases/widgets/staff_payment_summary_card.dart`, `lib/services/invoice_pdf_service.dart` — default transfer details now point to PT. Astana Karya Bandawasa with a Bank BCA note surfaced in API payloads and payment views.
 
 ## ./backend/migrations/
 

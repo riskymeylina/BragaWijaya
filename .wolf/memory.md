@@ -3,6 +3,12 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-05-22 00:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Updated purchase payment defaults and surfaced Bank BCA note across backend payloads, Flutter payment views, and invoice PDF output | backend/src/services/purchaseService.js, backend/src/controllers/purchaseController.js, backend/src/controllers/reportController.js, lib/models/purchase_order_model.dart, lib/screens/purchases/widgets/payment_info_card.dart, lib/screens/purchases/widgets/staff_payment_summary_card.dart, lib/services/invoice_pdf_service.dart | success | ~1500 |
+
 ## Session: 2026-05-09 23:32
 
 | Time | Action | File(s) | Outcome | ~Tokens |

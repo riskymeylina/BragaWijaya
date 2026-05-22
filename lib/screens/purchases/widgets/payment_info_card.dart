@@ -30,6 +30,9 @@ class PaymentInfoCard extends StatelessWidget {
     final accountName = order.paymentAccountName?.trim().isNotEmpty == true
         ? order.paymentAccountName!.trim()
         : '-';
+    final bankNote = order.paymentBankNote?.trim().isNotEmpty == true
+      ? order.paymentBankNote!.trim()
+      : 'Bank BCA';
 
     return Container(
       width: double.infinity,
@@ -150,6 +153,11 @@ class PaymentInfoCard extends StatelessWidget {
             icon: Icons.person_rounded,
             label: 'Nama Pemilik Rekening',
             value: accountName,
+          ),
+          _PaymentInfoRow(
+            icon: Icons.storefront_rounded,
+            label: 'Keterangan',
+            value: bankNote,
           ),
           _PaymentInfoRow(
             icon: Icons.schedule_rounded,

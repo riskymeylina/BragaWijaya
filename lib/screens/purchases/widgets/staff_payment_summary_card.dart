@@ -22,6 +22,9 @@ class StaffPaymentSummaryCard extends StatelessWidget {
     final accountNumber = order.paymentAccountNumber?.trim().isNotEmpty == true
         ? order.paymentAccountNumber!.trim()
         : '-';
+    final bankNote = order.paymentBankNote?.trim().isNotEmpty == true
+      ? order.paymentBankNote!.trim()
+      : 'Bank BCA';
 
     return Container(
       width: double.infinity,
@@ -109,6 +112,11 @@ class StaffPaymentSummaryCard extends StatelessWidget {
             label: 'Atas Nama',
             value: order.paymentAccountName ?? '-',
             icon: Icons.person_rounded,
+          ),
+          _StaffPaymentRow(
+            label: 'Keterangan',
+            value: bankNote,
+            icon: Icons.storefront_rounded,
           ),
           _StaffPaymentRow(
             label: 'Deadline',
