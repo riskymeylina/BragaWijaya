@@ -83,6 +83,35 @@ function validateStatusUpdateBody(body) {
   return { status, rejectionReason: null };
 }
 
+function normalizeDate(value, fieldName) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    throw createError(`${fieldName} harus memakai format YYYY-MM-DD`, 400);
+  }
+  return text;
+}
+
+function normalizeMonth(value) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  const month = Number.parseInt(text, 10);
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw createError('Bulan filter harus bernilai 1-12', 400);
+  }
+  return month;
+}
+
+function normalizeYear(value) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  const year = Number.parseInt(text, 10);
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+    throw createError('Tahun filter tidak valid', 400);
+  }
+  return year;
+}
+
 function resolveAssetUrl(req, relPath) {
   if (!relPath) return null;
   if (/^https?:\/\//i.test(relPath)) return relPath;
@@ -176,8 +205,12 @@ async function listAllOrders(req, res, next) {
     await purchaseService.cancelOverduePendingPayments();
     const rawStatus = String(req.query.status || '').trim().toLowerCase();
     const status = rawStatus && VALID_FILTER_STATUSES.has(rawStatus) ? rawStatus : null;
+    const from = normalizeDate(req.query.from, 'Tanggal awal');
+    const to = normalizeDate(req.query.to, 'Tanggal akhir');
+    const month = normalizeMonth(req.query.month);
+    const year = normalizeYear(req.query.year);
 
-    const purchases = await purchaseService.findAllPurchases({ status });
+    const purchases = await purchaseService.findAllPurchases({ status, from, to, month, year });
     return res.status(200).json({
       message: 'Data semua pemesanan berhasil diambil',
       purchases: purchases.map((item) => buildPurchasePayload(req, item)),

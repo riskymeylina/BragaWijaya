@@ -25,6 +25,35 @@ function normalizeDate(value, fieldName) {
   return text;
 }
 
+function normalizeMonth(value) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  const month = Number.parseInt(text, 10);
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw createError('Bulan filter harus bernilai 1-12', 400);
+  }
+  return month;
+}
+
+function normalizeYear(value) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  const year = Number.parseInt(text, 10);
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+    throw createError('Tahun filter tidak valid', 400);
+  }
+  return year;
+}
+
+function parseDateFilters(query) {
+  return {
+    from: normalizeDate(query.from, 'Tanggal awal'),
+    to: normalizeDate(query.to, 'Tanggal akhir'),
+    month: normalizeMonth(query.month),
+    year: normalizeYear(query.year),
+  };
+}
+
 function normalizeStatus(value) {
   const status = String(value || '').trim().toLowerCase();
   if (!status) return null;
@@ -67,7 +96,7 @@ function buildPurchasePayload(item) {
 
 async function getGlobalReport(req, res, next) {
   try {
-    const report = await reportService.getGlobalReport();
+    const report = await reportService.getGlobalReport(parseDateFilters(req.query));
     return res.status(200).json({ message: 'Laporan global berhasil diambil', report });
   } catch (error) {
     return next(error);
@@ -76,9 +105,7 @@ async function getGlobalReport(req, res, next) {
 
 async function getSalesReport(req, res, next) {
   try {
-    const from = normalizeDate(req.query.from, 'Tanggal awal');
-    const to = normalizeDate(req.query.to, 'Tanggal akhir');
-    const report = await reportService.getSalesReport({ from, to });
+    const report = await reportService.getSalesReport(parseDateFilters(req.query));
     return res.status(200).json({
       message: 'Laporan penjualan berhasil diambil',
       totalRevenue: report.totalRevenue,
@@ -91,7 +118,7 @@ async function getSalesReport(req, res, next) {
 
 async function getAvailabilityReport(req, res, next) {
   try {
-    const report = await reportService.getAvailabilityReport();
+    const report = await reportService.getAvailabilityReport(parseDateFilters(req.query));
     return res.status(200).json({
       message: 'Laporan ketersediaan berhasil diambil',
       summary: report.summaryRows.map((row) => ({ status: row.status, total: row.total })),
@@ -116,7 +143,10 @@ async function getAvailabilityReport(req, res, next) {
 async function getTransactions(req, res, next) {
   try {
     const status = normalizeStatus(req.query.status);
-    const transactions = await reportService.getTransactions({ status });
+    const transactions = await reportService.getTransactions({
+      status,
+      ...parseDateFilters(req.query),
+    });
     return res.status(200).json({
       message: 'Data transaksi berhasil diambil',
       transactions: transactions.map(buildPurchasePayload),

@@ -2,6 +2,9 @@ class ConsultationRequestModel {
   final int id;
   final int buyerUserId;
   final String buyerName;
+  final String? buyerPhone;
+  final String? buyerEmail;
+  final String? buyerWhatsapp;
   final int? propertyId;
   final String? propertyTitle;
   final String? propertyLocation;
@@ -15,11 +18,19 @@ class ConsultationRequestModel {
   final String? processedAt;
   final String? createdAt;
   final String? updatedAt;
+  final String? lastMessage;
+  final String? lastMessageAt;
+  final int? lastMessageSenderUserId;
+  final String? lastMessageReadAt;
+  final int unreadCount;
 
   const ConsultationRequestModel({
     required this.id,
     required this.buyerUserId,
     required this.buyerName,
+    required this.buyerPhone,
+    required this.buyerEmail,
+    required this.buyerWhatsapp,
     required this.propertyId,
     required this.propertyTitle,
     required this.propertyLocation,
@@ -33,6 +44,11 @@ class ConsultationRequestModel {
     required this.processedAt,
     required this.createdAt,
     required this.updatedAt,
+    required this.lastMessage,
+    required this.lastMessageAt,
+    required this.lastMessageSenderUserId,
+    required this.lastMessageReadAt,
+    required this.unreadCount,
   });
 
   factory ConsultationRequestModel.fromJson(Map<String, dynamic> json) {
@@ -47,6 +63,9 @@ class ConsultationRequestModel {
       id: id,
       buyerUserId: buyerUserId,
       buyerName: _toText(json['buyerName']),
+      buyerPhone: _toOptionalText(json['buyerPhone']),
+      buyerEmail: _toOptionalText(json['buyerEmail']),
+      buyerWhatsapp: _toOptionalText(json['buyerWhatsapp']),
       propertyId: _toInt(json['propertyId']),
       propertyTitle: _toOptionalText(json['propertyTitle']),
       propertyLocation: _toOptionalText(json['propertyLocation']),
@@ -60,6 +79,11 @@ class ConsultationRequestModel {
       processedAt: _toOptionalText(json['processedAt']),
       createdAt: _toOptionalText(json['createdAt']),
       updatedAt: _toOptionalText(json['updatedAt']),
+      lastMessage: _toOptionalText(json['lastMessage']),
+      lastMessageAt: _toOptionalText(json['lastMessageAt']),
+      lastMessageSenderUserId: _toInt(json['lastMessageSenderUserId']),
+      lastMessageReadAt: _toOptionalText(json['lastMessageReadAt']),
+      unreadCount: _toInt(json['unreadCount']) ?? 0,
     );
   }
 
@@ -96,5 +120,62 @@ class ConsultationRequestModel {
       return null;
     }
     return text;
+  }
+}
+
+class ConsultationChatMessageModel {
+  final int id;
+  final int consultationId;
+  final int senderUserId;
+  final String senderName;
+  final String senderRole;
+  final String messageType;
+  final String message;
+  final String? mediaUrl;
+  final String? mediaName;
+  final String? mediaMime;
+  final String? createdAt;
+  final String? readAt;
+
+  const ConsultationChatMessageModel({
+    required this.id,
+    required this.consultationId,
+    required this.senderUserId,
+    required this.senderName,
+    required this.senderRole,
+    required this.messageType,
+    required this.message,
+    required this.mediaUrl,
+    required this.mediaName,
+    required this.mediaMime,
+    required this.createdAt,
+    required this.readAt,
+  });
+
+  factory ConsultationChatMessageModel.fromJson(Map<String, dynamic> json) {
+    final id = ConsultationRequestModel._toInt(json['id']);
+    final consultationId = ConsultationRequestModel._toInt(
+      json['consultationId'],
+    );
+    final senderUserId = ConsultationRequestModel._toInt(json['senderUserId']);
+
+    if (id == null || consultationId == null || senderUserId == null) {
+      throw const FormatException('Data chat konsultasi tidak valid');
+    }
+
+    return ConsultationChatMessageModel(
+      id: id,
+      consultationId: consultationId,
+      senderUserId: senderUserId,
+      senderName: ConsultationRequestModel._toText(json['senderName']),
+      senderRole: ConsultationRequestModel._toText(json['senderRole']),
+      messageType: ConsultationRequestModel._toText(json['messageType']),
+      message: ConsultationRequestModel._toText(json['message']),
+      mediaUrl: ConsultationRequestModel._toOptionalText(json['mediaUrl']),
+      mediaName: ConsultationRequestModel._toOptionalText(json['mediaName']),
+      mediaMime: ConsultationRequestModel._toOptionalText(json['mediaMime']),
+      createdAt: ConsultationRequestModel._toOptionalText(json['createdAt']),
+      readAt: ConsultationRequestModel._toOptionalText(json['readAt']),
+    );
   }
 }

@@ -30,30 +30,46 @@ class AdminReportService {
   static String get _apiBaseUrl =>
       '${AuthService.serverBaseUrl}/api/admin/reports';
 
-  Future<ApiResponse> getGlobalReport() =>
-      _get(Uri.parse('$_apiBaseUrl/global'));
+  Future<ApiResponse> getGlobalReport({
+    DateTime? from,
+    DateTime? to,
+    int? month,
+    int? year,
+  }) =>
+      _get(_reportUri('global', from: from, to: to, month: month, year: year));
 
-  Future<ApiResponse> getSalesReport({DateTime? from, DateTime? to}) {
-    final params = <String, String>{};
-    if (from != null) params['from'] = _date(from);
-    if (to != null) params['to'] = _date(to);
-    final uri = Uri.parse(
-      '$_apiBaseUrl/sales',
-    ).replace(queryParameters: params.isEmpty ? null : params);
-    return _get(uri);
-  }
+  Future<ApiResponse> getSalesReport({
+    DateTime? from,
+    DateTime? to,
+    int? month,
+    int? year,
+  }) => _get(_reportUri('sales', from: from, to: to, month: month, year: year));
 
-  Future<ApiResponse> getAvailabilityReport() =>
-      _get(Uri.parse('$_apiBaseUrl/availability'));
+  Future<ApiResponse> getAvailabilityReport({
+    DateTime? from,
+    DateTime? to,
+    int? month,
+    int? year,
+  }) => _get(
+    _reportUri('availability', from: from, to: to, month: month, year: year),
+  );
 
-  Future<ApiResponse> getTransactions({String? status}) {
-    final uri = Uri.parse('$_apiBaseUrl/transactions').replace(
-      queryParameters: (status?.trim().isNotEmpty ?? false)
-          ? {'status': status!.trim()}
-          : null,
-    );
-    return _get(uri);
-  }
+  Future<ApiResponse> getTransactions({
+    String? status,
+    DateTime? from,
+    DateTime? to,
+    int? month,
+    int? year,
+  }) => _get(
+    _reportUri(
+      'transactions',
+      status: status,
+      from: from,
+      to: to,
+      month: month,
+      year: year,
+    ),
+  );
 
   AdminGlobalReportModel parseGlobalReport(String body) {
     final decoded = jsonDecode(body);
@@ -180,6 +196,25 @@ class AdminReportService {
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
     return '${date.year}-$month-$day';
+  }
+
+  Uri _reportUri(
+    String path, {
+    String? status,
+    DateTime? from,
+    DateTime? to,
+    int? month,
+    int? year,
+  }) {
+    final params = <String, String>{};
+    if (status?.trim().isNotEmpty ?? false) params['status'] = status!.trim();
+    if (from != null) params['from'] = _date(from);
+    if (to != null) params['to'] = _date(to);
+    if (month != null) params['month'] = month.toString();
+    if (year != null) params['year'] = year.toString();
+    return Uri.parse(
+      '$_apiBaseUrl/$path',
+    ).replace(queryParameters: params.isEmpty ? null : params);
   }
 
   double _toDouble(dynamic value) {

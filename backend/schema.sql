@@ -133,6 +133,28 @@ CREATE TABLE IF NOT EXISTS property_consultation_requests (
     FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS consultation_messages (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  consultation_id BIGINT UNSIGNED NOT NULL,
+  sender_user_id BIGINT UNSIGNED NOT NULL,
+  sender_name VARCHAR(100) NOT NULL,
+  sender_role ENUM('staf', 'admin', 'pembeli') NOT NULL,
+  message_type VARCHAR(20) NOT NULL DEFAULT 'text',
+  message TEXT NOT NULL,
+  media_path VARCHAR(255) NULL,
+  media_name VARCHAR(160) NULL,
+  media_mime VARCHAR(80) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at TIMESTAMP NULL,
+  PRIMARY KEY (id),
+  KEY consultation_messages_consultation_id_idx (consultation_id),
+  KEY consultation_messages_sender_user_id_idx (sender_user_id),
+  CONSTRAINT consultation_messages_consultation_id_foreign
+    FOREIGN KEY (consultation_id) REFERENCES property_consultation_requests (id) ON DELETE CASCADE,
+  CONSTRAINT consultation_messages_sender_user_id_foreign
+    FOREIGN KEY (sender_user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS notifications (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,

@@ -1,12 +1,17 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/consultation_request_model.dart';
 import 'auth_service.dart';
 
 class ConsultationService {
-  static String get _apiBaseUrl => '${AuthService.serverBaseUrl}/api/consultations';
+  static String get _apiBaseUrl =>
+      '${AuthService.serverBaseUrl}/api/consultations';
 
   Future<ApiResponse> createConsultationRequest({
     int? propertyId,
@@ -53,6 +58,23 @@ class ConsultationService {
     }
   }
 
+  Future<ApiResponse> getMyConsultationRoom() async {
+    final token = _getToken();
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final response = await http.get(
+        Uri.parse('$_apiBaseUrl/my-room'),
+        headers: _headers(token),
+      );
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
   Future<ApiResponse> getStaffConsultationRequests({String? status}) async {
     final token = _getToken(requireVerifiedSession: true);
     if (token == null) {
@@ -61,7 +83,9 @@ class ConsultationService {
 
     try {
       final uri = Uri.parse('$_apiBaseUrl/requests').replace(
-        queryParameters: status == null || status.trim().isEmpty ? null : {'status': status.trim()},
+        queryParameters: status == null || status.trim().isEmpty
+            ? null
+            : {'status': status.trim()},
       );
       final response = await http.get(uri, headers: _headers(token));
       return ApiResponse(statusCode: response.statusCode, body: response.body);
@@ -87,6 +111,23 @@ class ConsultationService {
     }
   }
 
+  Future<ApiResponse> getConsultationChats() async {
+    final token = _getToken();
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final response = await http.get(
+        Uri.parse('$_apiBaseUrl/chats'),
+        headers: _headers(token),
+      );
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
   Future<ApiResponse> updateConsultationStatus({
     required int consultationId,
     required String status,
@@ -101,12 +142,123 @@ class ConsultationService {
       final response = await http.patch(
         Uri.parse('$_apiBaseUrl/$consultationId/status'),
         headers: _headers(token),
-        body: jsonEncode({
-          'status': status,
-          'staffNotes': staffNotes,
-        }),
+        body: jsonEncode({'status': status, 'staffNotes': staffNotes}),
       );
       return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
+  Future<ApiResponse> getConsultationMessages(int consultationId) async {
+    final token = _getToken();
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final response = await http.get(
+        Uri.parse('$_apiBaseUrl/$consultationId/messages'),
+        headers: _headers(token),
+      );
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
+  Future<ApiResponse> sendConsultationMessage({
+    required int consultationId,
+    required String message,
+  }) async {
+    final token = _getToken();
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse('$_apiBaseUrl/$consultationId/messages'),
+        headers: _headers(token),
+        body: jsonEncode({'message': message}),
+      );
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
+  Future<ApiResponse> sendConsultationMedia({
+    required int consultationId,
+    required XFile mediaFile,
+    String? message,
+  }) async {
+    final token = _getToken();
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final uri = Uri.parse('$_apiBaseUrl/$consultationId/messages/media');
+      final file = kIsWeb
+          ? http.MultipartFile.fromBytes(
+              'media',
+              await mediaFile.readAsBytes(),
+              filename: mediaFile.name,
+              contentType: _mimeTypeOf(mediaFile.name),
+            )
+          : await http.MultipartFile.fromPath(
+              'media',
+              mediaFile.path,
+              filename: mediaFile.name,
+              contentType: _mimeTypeOf(mediaFile.name),
+            );
+      final request = http.MultipartRequest('POST', uri)
+        ..headers['Authorization'] = 'Bearer $token'
+        ..fields['message'] = message ?? ''
+        ..files.add(file);
+
+      final streamed = await request.send();
+      final body = await streamed.stream.bytesToString();
+      return ApiResponse(statusCode: streamed.statusCode, body: body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
+  Future<ApiResponse> sendConsultationPickedFile({
+    required int consultationId,
+    required PlatformFile file,
+    String? message,
+  }) async {
+    final token = _getToken();
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final uri = Uri.parse('$_apiBaseUrl/$consultationId/messages/media');
+      final multipart = file.bytes != null
+          ? http.MultipartFile.fromBytes(
+              'media',
+              file.bytes!,
+              filename: file.name,
+              contentType: _mimeTypeOf(file.name),
+            )
+          : await http.MultipartFile.fromPath(
+              'media',
+              file.path!,
+              filename: file.name,
+              contentType: _mimeTypeOf(file.name),
+            );
+      final request = http.MultipartRequest('POST', uri)
+        ..headers['Authorization'] = 'Bearer $token'
+        ..fields['message'] = message ?? ''
+        ..files.add(multipart);
+
+      final streamed = await request.send();
+      final body = await streamed.stream.bytesToString();
+      return ApiResponse(statusCode: streamed.statusCode, body: body);
     } catch (_) {
       return _networkErrorResponse();
     }
@@ -126,12 +278,38 @@ class ConsultationService {
     final consultations = <ConsultationRequestModel>[];
     for (final item in rawItems.whereType<Map>()) {
       try {
-        consultations.add(ConsultationRequestModel.fromJson(Map<String, dynamic>.from(item)));
+        consultations.add(
+          ConsultationRequestModel.fromJson(Map<String, dynamic>.from(item)),
+        );
       } on FormatException {
         continue;
       }
     }
     return consultations;
+  }
+
+  List<ConsultationRequestModel> parseChats(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic>) {
+      return const [];
+    }
+
+    final rawItems = decoded['chats'];
+    if (rawItems is! List) {
+      return const [];
+    }
+
+    final chats = <ConsultationRequestModel>[];
+    for (final item in rawItems.whereType<Map>()) {
+      try {
+        chats.add(
+          ConsultationRequestModel.fromJson(Map<String, dynamic>.from(item)),
+        );
+      } on FormatException {
+        continue;
+      }
+    }
+    return chats;
   }
 
   ConsultationRequestModel parseConsultation(String body) {
@@ -141,12 +319,35 @@ class ConsultationService {
         throw const FormatException('Data konsultasi tidak valid');
       }
 
-      return ConsultationRequestModel.fromJson(Map<String, dynamic>.from(decoded['consultation'] as Map));
+      return ConsultationRequestModel.fromJson(
+        Map<String, dynamic>.from(decoded['consultation'] as Map),
+      );
     } on FormatException {
       rethrow;
     } catch (_) {
       throw const FormatException('Data konsultasi tidak valid');
     }
+  }
+
+  List<ConsultationChatMessageModel> parseMessages(String body) {
+    final decoded = jsonDecode(body);
+    if (decoded is! Map<String, dynamic> || decoded['messages'] is! List) {
+      return const [];
+    }
+
+    final messages = <ConsultationChatMessageModel>[];
+    for (final item in (decoded['messages'] as List).whereType<Map>()) {
+      try {
+        messages.add(
+          ConsultationChatMessageModel.fromJson(
+            Map<String, dynamic>.from(item),
+          ),
+        );
+      } on FormatException {
+        continue;
+      }
+    }
+    return messages;
   }
 
   String parseMessage(String body) {
@@ -177,6 +378,18 @@ class ConsultationService {
     'Content-Type': 'application/json',
     'Authorization': 'Bearer $token',
   };
+
+  MediaType _mimeTypeOf(String filename) {
+    final ext = filename.toLowerCase();
+    if (ext.endsWith('.png')) return MediaType('image', 'png');
+    if (ext.endsWith('.webp')) return MediaType('image', 'webp');
+    if (ext.endsWith('.mp3')) return MediaType('audio', 'mpeg');
+    if (ext.endsWith('.m4a')) return MediaType('audio', 'mp4');
+    if (ext.endsWith('.webm')) return MediaType('audio', 'webm');
+    if (ext.endsWith('.wav')) return MediaType('audio', 'wav');
+    if (ext.endsWith('.pdf')) return MediaType('application', 'pdf');
+    return MediaType('image', 'jpeg');
+  }
 
   ApiResponse _networkErrorResponse() => ApiResponse(
     statusCode: 500,

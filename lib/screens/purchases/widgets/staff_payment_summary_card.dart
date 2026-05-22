@@ -126,7 +126,108 @@ class StaffPaymentSummaryCard extends StatelessWidget {
                 ? const Color(0xFFC0392B)
                 : const Color(0xFF9A6700),
           ),
+          if ((order.paymentProofUrl ?? '').isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _PaymentProofPreview(imageUrl: order.paymentProofUrl!),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _PaymentProofPreview extends StatelessWidget {
+  const _PaymentProofPreview({required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => _showFullScreen(context),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE6D4BC)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: const [
+                Icon(
+                  Icons.image_search_rounded,
+                  size: 18,
+                  color: Color(0xFF8E4E16),
+                ),
+                SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    'Bukti Pembayaran',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF3A2B1F),
+                    ),
+                  ),
+                ),
+                Icon(Icons.open_in_full_rounded, size: 16),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                imageUrl,
+                height: 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  height: 92,
+                  color: const Color(0xFFFFF3E7),
+                  child: const Center(child: Text('Gagal memuat gambar')),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showFullScreen(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              child: Center(
+                child: Image.network(
+                  imageUrl,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Text(
+                    'Gagal memuat gambar',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                icon: const Icon(Icons.close, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

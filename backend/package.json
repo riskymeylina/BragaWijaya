@@ -9,7 +9,8 @@
     "db:ensure": "node src/scripts/ensureDatabase.js",
     "migrate": "npm run db:ensure && node src/scripts/migrate.js",
     "migrate:fresh": "node src/scripts/migrateFresh.js",
-    "migrate:status": "node src/scripts/migrationStatus.js"
+    "migrate:status": "node src/scripts/migrationStatus.js",
+    "consultations:reset": "node src/scripts/resetConsultations.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

@@ -11,6 +11,7 @@ import 'screens/auth/reset_password_screen.dart';
 import 'screens/home/home_page.dart';
 import 'screens/consultation/consultation_page.dart';
 import 'screens/consultation/consultation_detail_page.dart';
+import 'screens/consultation/buyer_consultation_room_page.dart';
 import 'screens/consultation/buyer_consultation_requests_page.dart';
 import 'screens/consultation/manage_consultations_page.dart';
 import 'screens/home/promo_properti_page.dart';
@@ -54,6 +55,7 @@ const Set<String> _verifiedOnlyRoutes = {
   '/buyer-address',
   '/buyer-contact',
   '/consultation',
+  '/consultation-form',
   '/consultation-detail',
   '/buyer-consultation-requests',
   '/manage-consultations',
@@ -206,6 +208,31 @@ class MyApp extends StatelessWidget {
         }
 
         if (settings.name == '/consultation') {
+          final args = settings.arguments as Map<String, dynamic>?;
+          return _buildGuardedRoute(
+            settings: settings,
+            builder: (_) {
+              final propertyId = args?['propertyId'] as int?;
+              final propertyTitle = args?['propertyTitle'] as String?;
+              if (propertyId != null || propertyTitle != null) {
+                return ConsultationPage(
+                  propertyId: propertyId,
+                  propertyTitle: propertyTitle,
+                );
+              }
+
+              final role = (AuthService().getSession()?['role'] ?? '')
+                  .toString()
+                  .toLowerCase();
+              if (role == UserRoles.staf || role == UserRoles.admin) {
+                return const ManageConsultationsPage();
+              }
+              return const BuyerConsultationRoomPage();
+            },
+          );
+        }
+
+        if (settings.name == '/consultation-form') {
           final args = settings.arguments as Map<String, dynamic>?;
           return _buildGuardedRoute(
             settings: settings,

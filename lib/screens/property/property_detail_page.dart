@@ -472,7 +472,7 @@ class _PropertyDetailContent extends StatelessWidget {
                       if (property == null) return;
                       Navigator.pushNamed(
                         context,
-                        '/consultation',
+                        '/consultation-form',
                         arguments: {
                           'propertyId': property.id,
                           'propertyTitle': property.title,
@@ -502,18 +502,7 @@ class _PropertyDetailContent extends StatelessWidget {
                 child: SizedBox(
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () {
-                      if (property == null) return;
-                      Navigator.pushNamed(
-                        context,
-                        '/purchase-form',
-                        arguments: {
-                          'propertyId': property.id,
-                          'propertyTitle': property.title,
-                          'propertyPrice': property.price,
-                        },
-                      );
-                    },
+                    onPressed: () => _showPurchaseConfirmation(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1E2B5B),
                       foregroundColor: Colors.white,
@@ -522,7 +511,7 @@ class _PropertyDetailContent extends StatelessWidget {
                       ),
                     ),
                     child: const Text(
-                      'Book Now',
+                      'Pesan',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -535,6 +524,217 @@ class _PropertyDetailContent extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _showPurchaseConfirmation(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        final width = MediaQuery.sizeOf(dialogContext).width;
+        final dialogWidth = width > 520 ? 440.0 : width - 32;
+
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
+          backgroundColor: Colors.transparent,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: dialogWidth),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x26000000),
+                    blurRadius: 28,
+                    offset: Offset(0, 14),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE8C9),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.shopping_bag_rounded,
+                      color: Color(0xFF8E4E16),
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Konfirmasi Pemesanan',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF33241A),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Apakah Anda yakin ingin memesan properti ini?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF6D5540),
+                      fontSize: 15,
+                      height: 1.45,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF6EC),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFE8CFB0)),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            property.thumbnailUrl,
+                            width: 54,
+                            height: 54,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 54,
+                              height: 54,
+                              color: const Color(0xFFEADCCB),
+                              child: const Icon(
+                                Icons.home_work_rounded,
+                                color: Color(0xFF8E4E16),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                property.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF33241A),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 14.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                propertyService.formatPrice(property.price),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF8E4E16),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isNarrow = constraints.maxWidth < 360;
+                      final cancelButton = OutlinedButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF5E3210),
+                          side: const BorderSide(color: Color(0xFFE0C4A0)),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: const Text(
+                          'Batal',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      );
+                      final confirmButton = ElevatedButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1E2B5B),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: const Text(
+                          'Pesan Sekarang',
+                          style: TextStyle(fontWeight: FontWeight.w900),
+                        ),
+                      );
+
+                      if (isNarrow) {
+                        return Column(
+                          children: [
+                            SizedBox(
+                              width: double.infinity,
+                              child: confirmButton,
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: cancelButton,
+                            ),
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: cancelButton),
+                          const SizedBox(width: 10),
+                          Expanded(child: confirmButton),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+
+    Navigator.pushNamed(
+      context,
+      '/purchase-form',
+      arguments: {
+        'propertyId': property.id,
+        'propertyTitle': property.title,
+        'propertyPrice': property.price,
+      },
     );
   }
 

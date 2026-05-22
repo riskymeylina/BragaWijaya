@@ -75,7 +75,31 @@ async function findPurchasesByBuyerId(buyerUserId) {
   return rows;
 }
 
-async function findAllPurchases({ status } = {}) {
+function addDateFilters({ conditions, params, from, to, month, year }) {
+  const dateExpression = 'DATE(COALESCE(pp.processed_at, pp.updated_at, pp.created_at))';
+
+  if (from) {
+    conditions.push(`${dateExpression} >= ?`);
+    params.push(from);
+  }
+
+  if (to) {
+    conditions.push(`${dateExpression} <= ?`);
+    params.push(to);
+  }
+
+  if (month) {
+    conditions.push('MONTH(COALESCE(pp.processed_at, pp.updated_at, pp.created_at)) = ?');
+    params.push(month);
+  }
+
+  if (year) {
+    conditions.push('YEAR(COALESCE(pp.processed_at, pp.updated_at, pp.created_at)) = ?');
+    params.push(year);
+  }
+}
+
+async function findAllPurchases({ status, from, to, month, year } = {}) {
   const params = [];
   const conditions = [];
 
@@ -83,6 +107,8 @@ async function findAllPurchases({ status } = {}) {
     conditions.push('pp.status = ?');
     params.push(status);
   }
+
+  addDateFilters({ conditions, params, from, to, month, year });
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 

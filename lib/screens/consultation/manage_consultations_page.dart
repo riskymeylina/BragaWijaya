@@ -154,7 +154,7 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F3EC),
       appBar: AppBar(
-        title: const Text('Permintaan Konsultasi'),
+        title: const Text('Chat Konsultasi Konsumen'),
         backgroundColor: const Color(0xFFF8F3EC),
         elevation: 0,
       ),
@@ -167,7 +167,7 @@ class _ManageConsultationsPageState extends State<ManageConsultationsPage> {
               children: [
                 _buildFilterChip('all', 'Semua'),
                 _buildFilterChip('pending', 'Pending'),
-                _buildFilterChip('contacted', 'Dihubungi'),
+                _buildFilterChip('contacted', 'Disetujui'),
                 _buildFilterChip('resolved', 'Selesai'),
                 _buildFilterChip('rejected', 'Ditolak'),
               ],
@@ -277,6 +277,8 @@ class _StaffConsultationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final badge = _statusBadge(consultation.status);
     final propertyTitle = consultation.propertyTitle ?? 'Konsultasi umum';
+    final preview = consultation.lastMessage ?? consultation.message;
+    final lastTime = consultation.lastMessageAt ?? consultation.createdAt;
     final canProcess =
         consultation.status != 'resolved' && consultation.status != 'rejected';
 
@@ -319,11 +321,67 @@ class _StaffConsultationCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _StatusChip(
-                  label: badge.label,
-                  background: badge.background,
-                  foreground: badge.foreground,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      _compactTime(lastTime),
+                      style: const TextStyle(
+                        color: Color(0xFF7A6552),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _StatusChip(
+                      label: badge.label,
+                      background: badge.background,
+                      foreground: badge.foreground,
+                    ),
+                    if (consultation.unreadCount > 0) ...[
+                      const SizedBox(height: 6),
+                      _UnreadBadge(count: consultation.unreadCount),
+                    ],
+                  ],
                 ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  size: 16,
+                  color: Color(0xFF8F4E1E),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    preview,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: consultation.unreadCount > 0
+                          ? const Color(0xFF2F2318)
+                          : const Color(0xFF7A6552),
+                      fontWeight: consultation.unreadCount > 0
+                          ? FontWeight.w900
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (consultation.lastMessageSenderUserId != null) ...[
+                  const SizedBox(width: 6),
+                  Icon(
+                    consultation.lastMessageReadAt == null
+                        ? Icons.done_rounded
+                        : Icons.done_all_rounded,
+                    size: 16,
+                    color: consultation.lastMessageReadAt == null
+                        ? const Color(0xFF9CA3AF)
+                        : const Color(0xFF0284C7),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 12),
@@ -352,7 +410,7 @@ class _StaffConsultationCard extends StatelessWidget {
                     FilledButton.tonal(
                       onPressed: () =>
                           onUpdateStatus(consultation, 'contacted'),
-                      child: const Text('Sudah dihubungi'),
+                      child: const Text('Terima'),
                     ),
                   FilledButton(
                     onPressed: () => onUpdateStatus(consultation, 'resolved'),
@@ -366,6 +424,43 @@ class _StaffConsultationCard extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  String _compactTime(String? value) {
+    final parsed = DateTime.tryParse(value ?? '')?.toLocal();
+    if (parsed == null) return '-';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final date = DateTime(parsed.year, parsed.month, parsed.day);
+    final diff = today.difference(date).inDays;
+    if (diff == 0) return DateFormat('HH:mm', 'id_ID').format(parsed);
+    if (diff == 1) return 'Kemarin';
+    return DateFormat('dd/MM/yy', 'id_ID').format(parsed);
+  }
+}
+
+class _UnreadBadge extends StatelessWidget {
+  final int count;
+
+  const _UnreadBadge({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xFF25D366),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        count > 99 ? '99+' : count.toString(),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
         ),
       ),
     );
@@ -509,7 +604,7 @@ class _EmptyCard extends StatelessWidget {
           ),
           SizedBox(height: 14),
           Text(
-            'Belum ada permintaan konsultasi',
+            'Belum ada chat konsultasi',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 18,
@@ -541,7 +636,7 @@ _StatusBadgeData _statusBadge(String status) {
   switch (status) {
     case 'contacted':
       return const _StatusBadgeData(
-        'Dihubungi',
+        'Disetujui',
         Color(0xFFE8F0FF),
         Color(0xFF1E4E8C),
       );

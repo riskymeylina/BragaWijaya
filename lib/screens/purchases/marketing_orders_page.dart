@@ -26,6 +26,10 @@ class _MarketingOrdersPageState extends State<MarketingOrdersPage> {
   bool _isLocaleReady = false;
   String? _errorMessage;
   List<PurchaseOrderModel> _orders = const [];
+  DateTime? _filterFrom;
+  DateTime? _filterTo;
+  int? _filterMonth;
+  int? _filterYear;
 
   @override
   void initState() {
@@ -46,7 +50,12 @@ class _MarketingOrdersPageState extends State<MarketingOrdersPage> {
       _errorMessage = null;
     });
 
-    final response = await _purchaseService.getAllOrders();
+    final response = await _purchaseService.getAllOrders(
+      from: _filterFrom,
+      to: _filterTo,
+      month: _filterMonth,
+      year: _filterYear,
+    );
     if (!mounted) return;
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -101,10 +110,11 @@ class _MarketingOrdersPageState extends State<MarketingOrdersPage> {
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
-      itemCount: _orders.length,
+      itemCount: _orders.length + 1,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final order = _orders[index];
+        if (index == 0) return _buildFilterCard();
+        final order = _orders[index - 1];
         return _OrderCard(
           order: order,
           date: _formatDate(order.createdAt),
@@ -112,6 +122,126 @@ class _MarketingOrdersPageState extends State<MarketingOrdersPage> {
         );
       },
     );
+  }
+
+  Widget _buildFilterCard() {
+    final years = List<int>.generate(8, (index) => DateTime.now().year - index);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE9D7BF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Filter Pemesanan',
+            style: TextStyle(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _pickDate(isFrom: true),
+                icon: const Icon(Icons.event_rounded),
+                label: Text(_dateOnly(_filterFrom) ?? 'Tanggal awal'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _pickDate(isFrom: false),
+                icon: const Icon(Icons.event_available_rounded),
+                label: Text(_dateOnly(_filterTo) ?? 'Tanggal akhir'),
+              ),
+              DropdownButton<int?>(
+                value: _filterMonth,
+                hint: const Text('Bulan'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Semua bulan'),
+                  ),
+                  ...List.generate(
+                    12,
+                    (index) => DropdownMenuItem<int?>(
+                      value: index + 1,
+                      child: Text(
+                        DateFormat.MMMM(
+                          'id_ID',
+                        ).format(DateTime(2024, index + 1)),
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: (value) => setState(() => _filterMonth = value),
+              ),
+              DropdownButton<int?>(
+                value: _filterYear,
+                hint: const Text('Tahun'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Semua tahun'),
+                  ),
+                  ...years.map(
+                    (year) => DropdownMenuItem<int?>(
+                      value: year,
+                      child: Text(year.toString()),
+                    ),
+                  ),
+                ],
+                onChanged: (value) => setState(() => _filterYear = value),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    _filterFrom = null;
+                    _filterTo = null;
+                    _filterMonth = null;
+                    _filterYear = null;
+                  });
+                  _loadOrders();
+                },
+                child: const Text('Reset'),
+              ),
+              const Spacer(),
+              FilledButton(
+                onPressed: _loadOrders,
+                child: const Text('Terapkan'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickDate({required bool isFrom}) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: (isFrom ? _filterFrom : _filterTo) ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (isFrom) {
+        _filterFrom = picked;
+      } else {
+        _filterTo = picked;
+      }
+    });
+  }
+
+  String? _dateOnly(DateTime? value) {
+    if (value == null) return null;
+    return DateFormat('dd MMM yyyy', 'id_ID').format(value);
   }
 }
 

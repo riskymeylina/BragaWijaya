@@ -56,18 +56,28 @@ class PurchaseService {
     }
   }
 
-  Future<ApiResponse> getAllOrders({String? status}) async {
+  Future<ApiResponse> getAllOrders({
+    String? status,
+    DateTime? from,
+    DateTime? to,
+    int? month,
+    int? year,
+  }) async {
     final token = _getToken(requireVerifiedSession: true);
     if (token == null) {
       return _unauthorizedResponse(requireVerifiedSession: true);
     }
 
     try {
-      final uri = Uri.parse('$_apiBaseUrl/orders').replace(
-        queryParameters: (status?.trim().isNotEmpty ?? false)
-            ? {'status': status!.trim()}
-            : null,
-      );
+      final params = <String, String>{};
+      if (status?.trim().isNotEmpty ?? false) params['status'] = status!.trim();
+      if (from != null) params['from'] = _date(from);
+      if (to != null) params['to'] = _date(to);
+      if (month != null) params['month'] = month.toString();
+      if (year != null) params['year'] = year.toString();
+      final uri = Uri.parse(
+        '$_apiBaseUrl/orders',
+      ).replace(queryParameters: params.isEmpty ? null : params);
       final response = await http.get(uri, headers: _headers(token));
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -202,6 +212,12 @@ class PurchaseService {
     if (ext.endsWith('.png')) return MediaType('image', 'png');
     if (ext.endsWith('.webp')) return MediaType('image', 'webp');
     return MediaType('image', 'jpeg');
+  }
+
+  String _date(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
   }
 
   String? _getToken({bool requireVerifiedSession = false}) {

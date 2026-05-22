@@ -16,58 +16,91 @@ final _rupiah = NumberFormat.currency(
   decimalDigits: 0,
 );
 
-class GlobalReportPage extends StatelessWidget {
+class GlobalReportPage extends StatefulWidget {
   const GlobalReportPage({super.key});
+
+  @override
+  State<GlobalReportPage> createState() => _GlobalReportPageState();
+}
+
+class _GlobalReportPageState extends State<GlobalReportPage> {
+  final _filter = _ReportDateFilterState();
+
+  void _applyFilter(_ReportDateFilterState value) {
+    setState(() => _filter.setFrom(value));
+  }
 
   @override
   Widget build(BuildContext context) {
     return _AsyncPage<AdminGlobalReportModel>(
+      key: ValueKey(_filter.cacheKey),
       title: 'Laporan Global',
       loader: () async {
         final service = AdminReportService();
-        final response = await service.getGlobalReport();
+        final response = await service.getGlobalReport(
+          from: _filter.from,
+          to: _filter.to,
+          month: _filter.month,
+          year: _filter.year,
+        );
         if (response.statusCode < 200 || response.statusCode >= 300)
           throw service.parseMessage(response.body);
         return service.parseGlobalReport(response.body);
       },
-      builder: (context, report, reload) => GridView.count(
+      builder: (context, report, reload) => ListView(
         padding: const EdgeInsets.all(16),
-        crossAxisCount: 2,
-        childAspectRatio: 1.25,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
         children: [
-          _MetricCard(
-            'Properti',
-            report.totalProperties.toString(),
-            Icons.home_work,
+          _ReportDateFilter(
+            value: _filter,
+            onApply: _applyFilter,
+            onReset: () => _applyFilter(_ReportDateFilterState()),
           ),
-          _MetricCard(
-            'Tersedia',
-            report.availableProperties.toString(),
-            Icons.check_circle,
-          ),
-          _MetricCard('Terjual', report.soldProperties.toString(), Icons.sell),
-          _MetricCard(
-            'Calon Pembeli',
-            report.totalBuyers.toString(),
-            Icons.groups,
-          ),
-          _MetricCard('Staf', report.totalStaff.toString(), Icons.badge),
-          _MetricCard(
-            'Transaksi',
-            report.totalTransactions.toString(),
-            Icons.receipt_long,
-          ),
-          _MetricCard(
-            'Deal',
-            report.confirmedTransactions.toString(),
-            Icons.verified,
-          ),
-          _MetricCard(
-            'Omzet',
-            _rupiah.format(report.totalRevenue),
-            Icons.payments,
+          const SizedBox(height: 14),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            childAspectRatio: 1.25,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            children: [
+              _MetricCard(
+                'Properti',
+                report.totalProperties.toString(),
+                Icons.home_work,
+              ),
+              _MetricCard(
+                'Tersedia',
+                report.availableProperties.toString(),
+                Icons.check_circle,
+              ),
+              _MetricCard(
+                'Terjual',
+                report.soldProperties.toString(),
+                Icons.sell,
+              ),
+              _MetricCard(
+                'Calon Pembeli',
+                report.totalBuyers.toString(),
+                Icons.groups,
+              ),
+              _MetricCard('Staf', report.totalStaff.toString(), Icons.badge),
+              _MetricCard(
+                'Transaksi',
+                report.totalTransactions.toString(),
+                Icons.receipt_long,
+              ),
+              _MetricCard(
+                'Deal',
+                report.confirmedTransactions.toString(),
+                Icons.verified,
+              ),
+              _MetricCard(
+                'Omzet',
+                _rupiah.format(report.totalRevenue),
+                Icons.payments,
+              ),
+            ],
           ),
         ],
       ),
@@ -213,16 +246,33 @@ class ManageStaffPage extends StatelessWidget {
   );
 }
 
-class SalesReportPage extends StatelessWidget {
+class SalesReportPage extends StatefulWidget {
   const SalesReportPage({super.key});
+
+  @override
+  State<SalesReportPage> createState() => _SalesReportPageState();
+}
+
+class _SalesReportPageState extends State<SalesReportPage> {
+  final _filter = _ReportDateFilterState();
+
+  void _applyFilter(_ReportDateFilterState value) {
+    setState(() => _filter.setFrom(value));
+  }
 
   @override
   Widget build(BuildContext context) {
     return _AsyncPage<AdminSalesReportResult>(
+      key: ValueKey(_filter.cacheKey),
       title: 'Laporan Penjualan Properti',
       loader: () async {
         final service = AdminReportService();
-        final response = await service.getSalesReport();
+        final response = await service.getSalesReport(
+          from: _filter.from,
+          to: _filter.to,
+          month: _filter.month,
+          year: _filter.year,
+        );
         if (response.statusCode < 200 || response.statusCode >= 300)
           throw service.parseMessage(response.body);
         return service.parseSalesReport(response.body);
@@ -230,6 +280,12 @@ class SalesReportPage extends StatelessWidget {
       builder: (context, report, reload) => ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _ReportDateFilter(
+            value: _filter,
+            onApply: _applyFilter,
+            onReset: () => _applyFilter(_ReportDateFilterState()),
+          ),
+          const SizedBox(height: 14),
           _MetricCard(
             'Total Penjualan',
             _rupiah.format(report.totalRevenue),
@@ -243,16 +299,33 @@ class SalesReportPage extends StatelessWidget {
   }
 }
 
-class AvailabilityReportPage extends StatelessWidget {
+class AvailabilityReportPage extends StatefulWidget {
   const AvailabilityReportPage({super.key});
+
+  @override
+  State<AvailabilityReportPage> createState() => _AvailabilityReportPageState();
+}
+
+class _AvailabilityReportPageState extends State<AvailabilityReportPage> {
+  final _filter = _ReportDateFilterState();
+
+  void _applyFilter(_ReportDateFilterState value) {
+    setState(() => _filter.setFrom(value));
+  }
 
   @override
   Widget build(BuildContext context) {
     return _AsyncPage<AdminAvailabilityReportResult>(
+      key: ValueKey(_filter.cacheKey),
       title: 'Laporan Ketersediaan Properti',
       loader: () async {
         final service = AdminReportService();
-        final response = await service.getAvailabilityReport();
+        final response = await service.getAvailabilityReport(
+          from: _filter.from,
+          to: _filter.to,
+          month: _filter.month,
+          year: _filter.year,
+        );
         if (response.statusCode < 200 || response.statusCode >= 300)
           throw service.parseMessage(response.body);
         return service.parseAvailabilityReport(response.body);
@@ -260,6 +333,12 @@ class AvailabilityReportPage extends StatelessWidget {
       builder: (context, report, reload) => ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _ReportDateFilter(
+            value: _filter,
+            onApply: _applyFilter,
+            onReset: () => _applyFilter(_ReportDateFilterState()),
+          ),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -292,26 +371,51 @@ class AvailabilityReportPage extends StatelessWidget {
   }
 }
 
-class TransactionsPage extends StatelessWidget {
+class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
+
+  @override
+  State<TransactionsPage> createState() => _TransactionsPageState();
+}
+
+class _TransactionsPageState extends State<TransactionsPage> {
+  final _filter = _ReportDateFilterState();
+
+  void _applyFilter(_ReportDateFilterState value) {
+    setState(() => _filter.setFrom(value));
+  }
 
   @override
   Widget build(BuildContext context) {
     return _AsyncPage<List<PurchaseOrderModel>>(
+      key: ValueKey(_filter.cacheKey),
       title: 'Cetak Invoice / Data Transaksi',
       loader: () async {
         final service = AdminReportService();
-        final response = await service.getTransactions();
+        final response = await service.getTransactions(
+          from: _filter.from,
+          to: _filter.to,
+          month: _filter.month,
+          year: _filter.year,
+        );
         if (response.statusCode < 200 || response.statusCode >= 300)
           throw service.parseMessage(response.body);
         return service.parseTransactions(response.body);
       },
       builder: (context, transactions, reload) => ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: transactions.length,
+        itemCount: transactions.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (context, index) =>
-            _TransactionTile(transactions[index], showInvoice: true),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return _ReportDateFilter(
+              value: _filter,
+              onApply: _applyFilter,
+              onReset: () => _applyFilter(_ReportDateFilterState()),
+            );
+          }
+          return _TransactionTile(transactions[index - 1], showInvoice: true);
+        },
       ),
     );
   }
@@ -397,8 +501,164 @@ class _UsersPageState extends State<_UsersPage> {
   }
 }
 
+class _ReportDateFilterState {
+  DateTime? from;
+  DateTime? to;
+  int? month;
+  int? year;
+
+  String get cacheKey =>
+      '${from?.toIso8601String() ?? ''}|${to?.toIso8601String() ?? ''}|${month ?? ''}|${year ?? ''}';
+
+  void setFrom(_ReportDateFilterState other) {
+    from = other.from;
+    to = other.to;
+    month = other.month;
+    year = other.year;
+  }
+}
+
+class _ReportDateFilter extends StatefulWidget {
+  const _ReportDateFilter({
+    required this.value,
+    required this.onApply,
+    required this.onReset,
+  });
+
+  final _ReportDateFilterState value;
+  final ValueChanged<_ReportDateFilterState> onApply;
+  final VoidCallback onReset;
+
+  @override
+  State<_ReportDateFilter> createState() => _ReportDateFilterStateWidget();
+}
+
+class _ReportDateFilterStateWidget extends State<_ReportDateFilter> {
+  late final _draft = _ReportDateFilterState()..setFrom(widget.value);
+  final _dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
+
+  Future<void> _pickDate({required bool isFrom}) async {
+    final initial = isFrom ? _draft.from : _draft.to;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (isFrom) {
+        _draft.from = picked;
+      } else {
+        _draft.to = picked;
+      }
+    });
+  }
+
+  String _dateLabel(DateTime? value, String fallback) {
+    if (value == null) return fallback;
+    return _dateFormat.format(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final years = List<int>.generate(8, (index) => DateTime.now().year - index);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE9D7BF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Filter Laporan',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _pickDate(isFrom: true),
+                icon: const Icon(Icons.event_rounded),
+                label: Text(_dateLabel(_draft.from, 'Tanggal awal')),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _pickDate(isFrom: false),
+                icon: const Icon(Icons.event_available_rounded),
+                label: Text(_dateLabel(_draft.to, 'Tanggal akhir')),
+              ),
+              DropdownButton<int?>(
+                value: _draft.month,
+                hint: const Text('Bulan'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Semua bulan'),
+                  ),
+                  ...List.generate(
+                    12,
+                    (index) => DropdownMenuItem<int?>(
+                      value: index + 1,
+                      child: Text(
+                        DateFormat.MMMM(
+                          'id_ID',
+                        ).format(DateTime(2024, index + 1)),
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: (value) => setState(() => _draft.month = value),
+              ),
+              DropdownButton<int?>(
+                value: _draft.year,
+                hint: const Text('Tahun'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Semua tahun'),
+                  ),
+                  ...years.map(
+                    (year) => DropdownMenuItem<int?>(
+                      value: year,
+                      child: Text(year.toString()),
+                    ),
+                  ),
+                ],
+                onChanged: (value) => setState(() => _draft.year = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: widget.onReset,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Reset'),
+              ),
+              const Spacer(),
+              FilledButton.icon(
+                onPressed: () => widget.onApply(_draft),
+                icon: const Icon(Icons.filter_alt_rounded),
+                label: const Text('Terapkan'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _AsyncPage<T> extends StatefulWidget {
   const _AsyncPage({
+    super.key,
     required this.title,
     required this.loader,
     required this.builder,
