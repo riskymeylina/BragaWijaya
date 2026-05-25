@@ -14,6 +14,7 @@
 - Border input auth juga harus mengikuti krem CTA yang sama, bukan abu-abu default tema.
 - Border input auth saat idle harus tetap terlihat abu-abu; krem hanya untuk state aktif/focus.
 - Halaman konsultasi sebaiknya bernuansa premium cream/brown dengan hero card kuat, decorative background, dan kartu section yang rapi tanpa mengubah layar lain.
+- Halaman notifikasi sebaiknya tetap menjadi layar utama yang rapi dengan banner izin inline; jangan munculkan modal push permission otomatis di atas daftar notifikasi.
 - Tab konsultasi di Home sekarang memakai panel modular terpisah; route konsultasi penuh tetap di halaman lain agar tidak membingungkan.
 - Alur konsultasi buyer sekarang harus langsung membuka route konsultasi utama; jangan tampilkan halaman perantara atau kartu konsultasi di Home.
 - Topik konsultasi buyer harus fokus ke kebutuhan calon pembeli; topik survei wajib mengarah ke halaman jadwal survei buyer yang sudah ada.

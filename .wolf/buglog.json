@@ -2,6 +2,23 @@
   "version": 1,
   "bugs": [
     {
+      "id": "bug-041",
+      "timestamp": "2026-05-25T00:00:00.000Z",
+      "error_message": "Notifications page showed an automatic push-permission modal over the empty state",
+      "file": "lib/screens/notifications/notifications_page.dart",
+      "root_cause": "The page mixed the notification list with a post-frame modal permission prompt, so the user landed in a dialog-like flow instead of a normal page.",
+      "fix": "Replaced the automatic bottom sheet with an inline permission banner inside a cream/brown notifications dashboard.",
+      "tags": [
+        "ui",
+        "ux",
+        "flutter",
+        "notifications"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-25T00:00:00.000Z"
+    },
+    {
       "id": "bug-001",
       "timestamp": "2026-04-21T14:42:55.705Z",
       "error_message": "Missing import: package:intl/date_symbol_data_local.dart, package:intl/intl.dart",

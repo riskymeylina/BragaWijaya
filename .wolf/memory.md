@@ -3,6 +3,12 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-05-25 00:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Redesigned the notifications page into an inline cream/brown dashboard and removed the automatic push-permission modal | lib/screens/notifications/notifications_page.dart | success | ~1800 |
+
 ## Session: 2026-05-22 00:00
 
 | Time | Action | File(s) | Outcome | ~Tokens |

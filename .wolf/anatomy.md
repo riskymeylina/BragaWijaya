@@ -39,6 +39,10 @@
 ## ./lib/screens/consultation/
 
 
+## ./lib/screens/notifications/
+
+- `lib/screens/notifications/notifications_page.dart` — redesigned as an inline cream/brown notification dashboard with a banner permission prompt instead of an automatic push-permission modal.
+
 ## ./lib/screens/home/
 
 

@@ -17,10 +17,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
   final NotificationService _notificationService = NotificationService();
   final TextEditingController _searchController = TextEditingController();
 
-  bool _permissionShown = false;
   bool _isLoading = true;
   bool _isLocaleReady = false;
   bool _isSearching = false;
+  bool _dismissedPermissionPrompt = false;
+  PermissionStatus? _notificationPermissionStatus;
   String? _errorMessage;
   List<NotificationModel> _notifications = const [];
 
@@ -28,9 +29,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void initState() {
     super.initState();
     _preparePage();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showPermissionSheetIfNeeded();
-    });
   }
 
   @override
@@ -47,7 +45,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
       _isLocaleReady = true;
     });
 
+    await _loadNotificationPermissionStatus();
     await _loadNotifications();
+  }
+
+  Future<void> _loadNotificationPermissionStatus() async {
+    final status = await Permission.notification.status;
+    if (!mounted) return;
+
+    setState(() {
+      _notificationPermissionStatus = status;
+      if (status.isGranted) {
+        _dismissedPermissionPrompt = false;
+      }
+    });
   }
 
   Future<void> _loadNotifications({String? search}) async {
@@ -73,6 +84,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
       _errorMessage = _notificationService.parseMessage(response.body);
       _isLoading = false;
     });
+  }
+
+  Future<void> _refreshPage() async {
+    await _loadNotificationPermissionStatus();
+    await _loadNotifications();
   }
 
   Future<void> _deleteNotification(int index) async {
@@ -120,21 +136,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
     _showNotificationDetail(selected);
   }
 
-  Future<void> _showPermissionSheetIfNeeded() async {
-    if (_permissionShown) return;
-
-    final status = await Permission.notification.status;
-    if (!mounted || status.isGranted) return;
-
-    _permissionShown = true;
-    _showPermissionSheet(context);
+  bool get _shouldShowPermissionPrompt {
+    final status = _notificationPermissionStatus;
+    if (_dismissedPermissionPrompt) return false;
+    return status == null || !status.isGranted;
   }
 
-  Future<void> _requestNotificationPermission(BuildContext sheetContext) async {
+  Future<void> _requestNotificationPermission() async {
     final status = await Permission.notification.request();
     if (!mounted) return;
 
-    Navigator.pop(sheetContext);
+    setState(() {
+      _notificationPermissionStatus = status;
+      _dismissedPermissionPrompt = status.isGranted;
+    });
 
     final messenger = ScaffoldMessenger.of(context);
     if (status.isGranted) {
@@ -161,6 +176,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
+  void _dismissPermissionPrompt() {
+    setState(() {
+      _dismissedPermissionPrompt = true;
+    });
+  }
+
   void _submitSearch(String value) {
     _loadNotifications(search: value);
   }
@@ -179,14 +200,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   String _formatDate(String? value) {
-    final raw = value?.trim();
-    if (raw == null || raw.isEmpty) return '-';
-
-    try {
-      return DateFormat('d MMMM y, HH:mm', 'id_ID').format(DateTime.parse(raw));
-    } catch (_) {
-      return raw;
-    }
+    return formatNotificationDate(value);
   }
 
   IconData _iconForType(String type) {
@@ -328,9 +342,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+      backgroundColor: isDark ? const Color(0xFF1F1A15) : const Color(0xFFFFF6EC),
       appBar: AppBar(
-        backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+        backgroundColor: isDark ? const Color(0xFF1F1A15) : const Color(0xFFFFF6EC),
         elevation: 0,
         leading: IconButton(
           icon: Icon(
@@ -360,7 +374,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 ),
               )
             : Text(
-                'Notifications',
+                'Notifikasi',
                 style: TextStyle(
                   fontFamily: 'TomatoGrotesk',
                   color: isDark ? Colors.white : Colors.black,
@@ -382,22 +396,45 @@ class _NotificationsPageState extends State<NotificationsPage> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: _loadNotifications,
-        child: _buildBody(isDark),
+        onRefresh: _refreshPage,
+        child: Stack(
+          children: [
+            const Positioned.fill(child: _NotificationsBackground()),
+            _buildBody(isDark),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildBody(bool isDark) {
-    if (!_isLocaleReady || _isLoading) {
+    if (!_isLocaleReady) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_errorMessage != null) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 120),
+    final unreadCount = _notifications.where((item) => !item.isRead).length;
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      children: [
+        _NotificationsHeroCard(
+          totalCount: _notifications.length,
+          unreadCount: unreadCount,
+          isDark: isDark,
+        ),
+        const SizedBox(height: 14),
+        if (_shouldShowPermissionPrompt) ...[
+          _PermissionPromptCard(
+            isDark: isDark,
+            onAccept: _requestNotificationPermission,
+            onDismiss: _dismissPermissionPrompt,
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (_isLoading)
+          const _InlineLoadingCard()
+        else if (_errorMessage != null)
           _EmptyState(
             icon: Icons.error_outline,
             title: 'Gagal memuat notifikasi',
@@ -405,226 +442,69 @@ class _NotificationsPageState extends State<NotificationsPage> {
             isDark: isDark,
             actionLabel: 'Coba lagi',
             onPressed: _loadNotifications,
-          ),
-        ],
-      );
-    }
-
-    if (_notifications.isEmpty) {
-      final hasSearch = _searchController.text.trim().isNotEmpty;
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 120),
+          )
+        else if (_notifications.isEmpty)
           _EmptyState(
-            icon: hasSearch
-                ? Icons.search_off
+            icon: _searchController.text.trim().isNotEmpty
+                ? Icons.search_off_rounded
                 : Icons.notifications_off_outlined,
-            title: hasSearch
+            title: _searchController.text.trim().isNotEmpty
                 ? 'Notifikasi tidak ditemukan'
-                : 'No Notifications',
-            message: hasSearch
+                : 'Belum ada notifikasi',
+            message: _searchController.text.trim().isNotEmpty
                 ? 'Coba kata kunci lain.'
-                : 'You\'re all caught up!',
+                : 'Semua pembaruan dari sistem akan muncul di sini.',
             isDark: isDark,
+          )
+        else ...[
+          _SectionHeader(
+            title: 'Terbaru',
+            subtitle:
+                unreadCount == 0 ? 'Semua notifikasi sudah dibaca' : '$unreadCount belum dibaca',
           ),
+          const SizedBox(height: 10),
+          ..._buildNotificationCards(isDark),
         ],
-      );
-    }
+      ],
+    );
+  }
 
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: _notifications.length,
-      separatorBuilder: (context, index) => Divider(
-        height: 1,
-        thickness: 1,
-        color: isDark ? Colors.grey[800] : Colors.grey[200],
-        indent: 88,
-      ),
-      itemBuilder: (context, index) {
-        final item = _notifications[index];
-        return Dismissible(
+  List<Widget> _buildNotificationCards(bool isDark) {
+    return List<Widget>.generate(_notifications.length, (index) {
+      final item = _notifications[index];
+      final isLast = index == _notifications.length - 1;
+
+      return Padding(
+        padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+        child: Dismissible(
           key: ValueKey(item.id),
           direction: DismissDirection.endToStart,
           background: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: Align(
               alignment: Alignment.centerRight,
               child: Container(
-                padding: const EdgeInsets.all(10),
+                width: 88,
                 decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFE96868),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Icon(
-                  Icons.delete_outline,
-                  color: Colors.white,
-                  size: 24,
+                child: const Center(
+                  child: Icon(Icons.delete_outline_rounded, color: Colors.white),
                 ),
               ),
             ),
           ),
           onDismissed: (_) => _deleteNotification(index),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            leading: _NotificationAvatar(
-              notification: item,
-              isDark: isDark,
-              icon: _iconForType(item.type),
-            ),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: TextStyle(
-                      fontFamily: 'TomatoGrotesk',
-                      fontWeight: item.isRead
-                          ? FontWeight.w500
-                          : FontWeight.w800,
-                      fontSize: 16,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                ),
-                if (!item.isRead)
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF0A23A),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                _formatDate(item.createdAt),
-                style: TextStyle(
-                  fontFamily: 'TomatoGrotesk',
-                  color: isDark ? Colors.grey[400] : Colors.grey[600],
-                  fontSize: 13,
-                ),
-              ),
-            ),
-            trailing: Icon(
-              Icons.chevron_right,
-              color: isDark ? Colors.grey[600] : Colors.grey[400],
-            ),
+          child: _NotificationCard(
+            notification: item,
+            isDark: isDark,
+            icon: _iconForType(item.type),
             onTap: () => _openNotification(item),
           ),
-        );
-      },
-    );
-  }
-
-  void _showPermissionSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: false,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close, color: Colors.black),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ),
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.red.shade400, width: 2),
-                  ),
-                  child: Icon(
-                    Icons.notifications_none,
-                    size: 38,
-                    color: Colors.red.shade400,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Push Notifications',
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    'Stay informed with order updates, promotional offers, and platform communications.',
-                    style: TextStyle(
-                      color: Colors.black87,
-                      fontSize: 14,
-                      height: 1.3,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 46,
-                  child: ElevatedButton(
-                    onPressed: () => _requestNotificationPermission(ctx),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFDD096),
-                      foregroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'Give Permission',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  height: 46,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      Navigator.pop(context);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.black12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      foregroundColor: Colors.black,
-                    ),
-                    child: const Text(
-                      'Later, Take Me Back',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+        ),
+      );
+    });
   }
 }
 
@@ -671,6 +551,496 @@ class _NotificationAvatar extends StatelessWidget {
     return uri.scheme == 'http' || uri.scheme == 'https'
         ? uri.toString()
         : null;
+  }
+}
+
+class _NotificationsBackground extends StatelessWidget {
+  const _NotificationsBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFF7EF), Color(0xFFFFF3E5)],
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -40,
+              right: -26,
+              child: Container(
+                width: 140,
+                height: 140,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFDD096).withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 160,
+              left: -50,
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF8B4F1F).withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationsHeroCard extends StatelessWidget {
+  final int totalCount;
+  final int unreadCount;
+  final bool isDark;
+
+  const _NotificationsHeroCard({
+    required this.totalCount,
+    required this.unreadCount,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final titleColor = isDark ? Colors.white : const Color(0xFF1F1A15);
+    final subtitleColor = isDark ? Colors.grey[300] : const Color(0xFF6A5948);
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D241D) : Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: isDark ? const Color(0xFF47392E) : const Color(0xFFE7D9C8),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F8C4E1F),
+            blurRadius: 20,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1DD),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Icon(
+                  Icons.notifications_rounded,
+                  color: Color(0xFF8C4E1F),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Notifikasi',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: titleColor,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Pembaruan pesanan, konsultasi, survei, dan promosi.',
+                      style: TextStyle(
+                        fontSize: 12.8,
+                        height: 1.35,
+                        color: subtitleColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _StatPill(
+                  label: 'Total',
+                  value: '$totalCount',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StatPill(
+                  label: 'Belum dibaca',
+                  value: '$unreadCount',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PermissionPromptCard extends StatelessWidget {
+  final bool isDark;
+  final VoidCallback onAccept;
+  final VoidCallback onDismiss;
+
+  const _PermissionPromptCard({
+    required this.isDark,
+    required this.onAccept,
+    required this.onDismiss,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final titleColor = isDark ? Colors.white : const Color(0xFF1F1A15);
+    final subtitleColor = isDark ? Colors.grey[300] : const Color(0xFF6A5948);
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D241D) : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isDark ? const Color(0xFF47392E) : const Color(0xFFE7D9C8),
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFFFFF1DD),
+              border: Border.all(color: const Color(0xFFF0A23A), width: 1.5),
+            ),
+            child: const Icon(
+              Icons.notifications_active_rounded,
+              color: Color(0xFF8C4E1F),
+              size: 32,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Aktifkan notifikasi aplikasi',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'TomatoGrotesk',
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: titleColor,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Agar Anda tidak ketinggalan update pesanan, konsultasi, survei, dan informasi platform.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'TomatoGrotesk',
+              fontSize: 13.5,
+              height: 1.4,
+              color: subtitleColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: onAccept,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFDD096),
+                foregroundColor: Colors.black,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: const Text(
+                'Aktifkan Sekarang',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: OutlinedButton(
+              onPressed: onDismiss,
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFFE2D1BD)),
+                foregroundColor: const Color(0xFF6A5948),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: const Text(
+                'Nanti',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String formatNotificationDate(String? value) {
+  final raw = value?.trim();
+  if (raw == null || raw.isEmpty) return '-';
+
+  try {
+    return DateFormat('d MMMM y, HH:mm', 'id_ID').format(DateTime.parse(raw));
+  } catch (_) {
+    return raw;
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _StatPill({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7EE),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFEBD7BE)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF1F1A15),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF6A5948),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+
+  const _SectionHeader({required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1F1A15),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF6A5948),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 48),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationCard extends StatelessWidget {
+  final NotificationModel notification;
+  final bool isDark;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _NotificationCard({
+    required this.notification,
+    required this.isDark,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isDark ? const Color(0xFF2D241D) : Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: isDark ? const Color(0xFF47392E) : const Color(0xFFE7D9C8),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _NotificationAvatar(
+                notification: notification,
+                isDark: isDark,
+                icon: icon,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notification.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'TomatoGrotesk',
+                              fontWeight: notification.isRead
+                                  ? FontWeight.w600
+                                  : FontWeight.w900,
+                              fontSize: 15.5,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                        ),
+                        if (!notification.isRead)
+                          Container(
+                            width: 8,
+                            height: 8,
+                            margin: const EdgeInsets.only(left: 8),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFF0A23A),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      notification.message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'TomatoGrotesk',
+                        fontSize: 13.3,
+                        height: 1.35,
+                        color: isDark ? Colors.grey[300] : const Color(0xFF6A5948),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 14,
+                          color: isDark ? Colors.grey[500] : Colors.grey[500],
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          formatNotificationDate(notification.createdAt),
+                          style: TextStyle(
+                            fontFamily: 'TomatoGrotesk',
+                            color: isDark ? Colors.grey[500] : Colors.grey[600],
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Spacer(),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: isDark ? Colors.grey[600] : Colors.grey[400],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineLoadingCard extends StatelessWidget {
+  const _InlineLoadingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE7D9C8)),
+      ),
+      child: const Center(child: CircularProgressIndicator()),
+    );
   }
 }
 
