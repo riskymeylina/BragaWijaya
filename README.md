@@ -48,6 +48,9 @@ This repo uses a **single-branch multi-agent workflow**.
 - Install Flutter SDK compatible with `pubspec.yaml`
 - Run dependencies for the mobile app
 - Launch the Flutter app from the repo root
+- For Android emulator use `--dart-define=PUIMEY_API_BASE_URL=http://10.0.2.2:3000`
+- For a physical phone on the same Wi-Fi, use `--dart-define=PUIMEY_API_BASE_URL=http://<IP-LAN-PC>:3000`
+- The Android debug/profile builds allow cleartext HTTP so the app can reach the local API host
 
 ### Backend API
 - Install Node.js dependencies in `backend/`

@@ -3,6 +3,16 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-05-26 00:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Added explicit API base URL override support for emulator and physical-phone development, enabled Android cleartext HTTP in debug/profile builds, and documented the run flags | lib/services/app_config.dart, android/app/src/debug/AndroidManifest.xml, android/app/src/profile/AndroidManifest.xml, README.md | success | ~1800 |
+| 00:10 | Disabled Kotlin incremental compilation for Android builds and ran a clean debug APK build to avoid Windows file_picker cache root mismatch | android/gradle.properties | verification in progress | ~1200 |
+| 00:20 | Added auth request timeouts so login/register/me calls fail fast on device instead of spinning indefinitely when the backend is slow or unreachable | lib/services/auth_service.dart | success | ~1200 |
+| 00:30 | Added a persisted in-app backend URL override and login screen dialog so physical phones can point to the PC's LAN IP without rebuilding | lib/services/app_config.dart, lib/main.dart, lib/screens/auth/login_screen.dart | success | ~1500 |
+| 00:45 | Removed the backend URL dialog and switched the physical-device host to a direct code constant so login no longer trips the Flutter assertion on device | lib/services/app_config.dart, lib/main.dart, lib/screens/auth/login_screen.dart | success | ~1200 |
+
 ## Session: 2026-05-25 00:00
 
 | Time | Action | File(s) | Outcome | ~Tokens |
@@ -1001,6 +1011,11 @@
 |------|--------|---------|---------|--------|
 
 ## Session: 2026-05-22 18:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-25 05:32
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|

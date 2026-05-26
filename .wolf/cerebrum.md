@@ -30,6 +30,12 @@
 - Auth OTP di project ini perlu memakai lebar box yang responsif dan dibungkus constraint tengah; lebar fixed enam digit membuat layout verify rusak di viewport mobile yang sempit.
 - Fitur jadwal survei di project ini mengikuti alur buyer mengajukan request, lalu marketing memproses `pending -> approved/rejected`, dan kedua halaman Flutter harus membaca list dari backend, bukan data lokal.
 - Backend CORS untuk Flutter web dev sebaiknya mengizinkan origin loopback lokal (`localhost`/`127.0.0.1`) lintas port, karena port web dev Flutter berubah-ubah dan preflight auth akan gagal bila allowlist hanya exact-match port tertentu.
+- Untuk akses dev ke emulator atau HP, backend URL Flutter sebaiknya bisa dioverride via `PUIMEY_API_BASE_URL`; build Android debug/profile juga perlu cleartext HTTP di manifest supaya request ke IP LAN tidak diblokir.
+- Untuk akses dev ke emulator atau HP, backend URL Flutter sebaiknya bisa dioverride via `PUIMEY_API_BASE_URL`; build Android debug/profile juga perlu cleartext HTTP di manifest supaya request ke IP LAN tidak diblokir.
+- Auth HTTP request di app ini sebaiknya punya timeout eksplisit; kalau backend lambat atau host salah, tanpa timeout spinner login bisa terlihat menggantung di device.
+- Auth HTTP request di app ini sebaiknya punya timeout eksplisit; kalau backend lambat atau host salah, tanpa timeout spinner login bisa terlihat menggantung di device.
+- Backend URL yang disimpan di app dan bisa diedit dari login screen mengurangi kebutuhan rebuild saat IP LAN berubah.
+- Backend host untuk physical device sekarang lebih tepat ditulis langsung di AppConfig daripada dipilih lewat dialog UI.
 - Asset properti memakai path `/uploads/properties/...` dari backend; selain membentuk URL absolut di controller, Express juga harus men-serve folder statis `backend/uploads/properties` atau browser akan mendapat `Cannot GET` meski file fisiknya ada.
 - Hero banner home menggunakan `DecorationImage` pada container utama; pakai `BoxFit.cover` bila user ingin gambar memenuhi seluruh kartu, karena `BoxFit.contain` + alignment kanan hanya menampilkan gambar kecil di sisi kanan.
 - Harga properti sekarang lebih cocok ditampilkan sebagai nominal Rupiah penuh via `intl` dibanding format nightly atau sewa singkat.

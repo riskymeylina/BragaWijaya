@@ -1863,6 +1863,106 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-05-22T00:00:00.000Z"
+    },
+    {
+      "id": "bug-113",
+      "timestamp": "2026-05-26T00:00:00.000Z",
+      "error_message": "Flutter dev build could not reliably open the backend on a phone or emulator because the API host was locked to local fallback addresses and Android debug/profile did not explicitly allow cleartext HTTP.",
+      "file": "lib/services/app_config.dart, android/app/src/debug/AndroidManifest.xml, android/app/src/profile/AndroidManifest.xml, README.md",
+      "root_cause": "The client configuration only exposed localhost and 10.0.2.2 fallbacks, which are not enough for a physical device, and the Android dev manifests did not declare cleartext HTTP for LAN IP access.",
+      "fix": "Added a PUIMEY_API_BASE_URL override for dev runs, documented emulator/phone launch flags, and enabled cleartext HTTP in the debug/profile manifests.",
+      "tags": [
+        "flutter",
+        "android",
+        "network",
+        "dev",
+        "configuration"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T00:00:00.000Z"
+    },
+    {
+      "id": "bug-114",
+      "timestamp": "2026-05-26T00:10:00.000Z",
+      "error_message": "flutter build apk --debug hit a Kotlin daemon compile failure with incremental cache root mismatch inside file_picker on Windows",
+      "file": "android/gradle.properties",
+      "root_cause": "Kotlin incremental compilation tried to reuse cached metadata across C: pub cache and D: project roots, which triggers the daemon assertion seen in the build log.",
+      "fix": "Disabled kotlin.incremental for Android builds and restarted the build from a clean Flutter cache state with flutter clean.",
+      "tags": [
+        "android",
+        "kotlin",
+        "gradle",
+        "windows",
+        "verification"
+      ],
+      "related_bugs": [
+        "bug-113"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T00:10:00.000Z"
+    },
+    {
+      "id": "bug-115",
+      "timestamp": "2026-05-26T00:20:00.000Z",
+      "error_message": "Login on the phone kept spinning instead of failing or succeeding",
+      "file": "lib/services/auth_service.dart",
+      "root_cause": "Auth HTTP calls had no timeout, so a slow or unreachable backend could leave the login future pending and the loading spinner active indefinitely.",
+      "fix": "Added a 15-second timeout to login, register, forgot-password, reset-password, and session-check requests so the UI can exit loading state reliably.",
+      "tags": [
+        "flutter",
+        "auth",
+        "network",
+        "timeout",
+        "device"
+      ],
+      "related_bugs": [
+        "bug-113",
+        "bug-114"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T00:20:00.000Z"
+    },
+    {
+      "id": "bug-116",
+      "timestamp": "2026-05-26T00:30:00.000Z",
+      "error_message": "Physical phone login still returned 'Tidak terhubung ke backend' because the app had no persisted way to switch away from the emulator-only default backend host",
+      "file": "lib/services/app_config.dart, lib/main.dart, lib/screens/auth/login_screen.dart",
+      "root_cause": "The runtime backend host was hardwired to 10.0.2.2 for non-web builds unless the user rebuilt with a dart define, which is not practical on a physical phone when the PC's LAN IP changes.",
+      "fix": "Added a persisted backend URL override, loaded it during app startup, and exposed a login-screen dialog to save the LAN IP once on the device.",
+      "tags": [
+        "flutter",
+        "auth",
+        "network",
+        "device",
+        "ux"
+      ],
+      "related_bugs": [
+        "bug-113",
+        "bug-115"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T00:30:00.000Z"
+    },
+    {
+      "id": "bug-117",
+      "timestamp": "2026-05-26T00:45:00.000Z",
+      "error_message": "Flutter showed a red screen assertion '_dependents.isEmpty' after adding the backend address dialog on the login screen",
+      "file": "lib/screens/auth/login_screen.dart, lib/services/app_config.dart, lib/main.dart",
+      "root_cause": "The runtime backend address dialog and persistence flow added extra widget-state churn on the login screen that was not needed for this app and produced a Flutter framework assertion on device.",
+      "fix": "Removed the backend address dialog and persistent override flow, then hardcoded the physical-device LAN backend host directly in AppConfig so login runs without the extra widget path.",
+      "tags": [
+        "flutter",
+        "ui",
+        "assertion",
+        "login",
+        "device"
+      ],
+      "related_bugs": [
+        "bug-116"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T00:45:00.000Z"
     }
   ]
 }

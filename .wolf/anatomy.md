@@ -8,6 +8,10 @@
 - `pubspec.yaml` — Dart/Flutter package manifest (~397 tok)
 - `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1331 tok)
 - `backend/src/services/purchaseService.js`, `backend/src/controllers/purchaseController.js`, `backend/src/controllers/reportController.js`, `lib/models/purchase_order_model.dart`, `lib/screens/purchases/widgets/payment_info_card.dart`, `lib/screens/purchases/widgets/staff_payment_summary_card.dart`, `lib/services/invoice_pdf_service.dart` — default transfer details now point to PT. Astana Karya Bandawasa with a Bank BCA note surfaced in API payloads and payment views.
+- `README.md`, `lib/services/app_config.dart`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/profile/AndroidManifest.xml` — dev run notes now cover emulator/phone API base URL handling and Android cleartext HTTP.
+- `android/gradle.properties` — disables Kotlin incremental compilation to avoid Windows file_picker cache root mismatch during debug builds.
+- `lib/services/auth_service.dart` — auth HTTP calls now use a request timeout so login and session checks fail fast instead of spinning indefinitely on a dead backend.
+- `lib/services/app_config.dart`, `lib/main.dart`, `lib/screens/auth/login_screen.dart` — physical-device backend host is hardcoded in AppConfig to avoid the login-screen backend dialog.
 
 ## ./backend/migrations/
 

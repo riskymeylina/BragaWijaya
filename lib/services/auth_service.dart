@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -64,6 +65,7 @@ class AuthService {
   static const String _sessionStorageKey = 'auth_session';
   static const String _tokenStorageKey = 'auth_token';
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+  static const Duration _requestTimeout = Duration(seconds: 15);
 
   static String get _apiBaseUrl => AppConfig.authApiBaseUrl;
   static String get _serverBaseUrl => AppConfig.serverBaseUrl;
@@ -84,7 +86,7 @@ class AuthService {
         Uri.parse('$_apiBaseUrl/login'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email.trim(), 'password': password}),
-      );
+      ).timeout(_requestTimeout);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
@@ -126,7 +128,7 @@ class AuthService {
           'phone': phone.trim(),
           'password': password,
         }),
-      );
+      ).timeout(_requestTimeout);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
@@ -155,7 +157,7 @@ class AuthService {
         Uri.parse('$_apiBaseUrl/forgot-password'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email.trim()}),
-      );
+      ).timeout(_requestTimeout);
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -179,7 +181,7 @@ class AuthService {
         Uri.parse('$_apiBaseUrl/verify-reset-code'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email.trim(), 'code': code.trim()}),
-      );
+      ).timeout(_requestTimeout);
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -213,7 +215,7 @@ class AuthService {
           'resetToken': resetToken.trim(),
           'newPassword': newPassword,
         }),
-      );
+      ).timeout(_requestTimeout);
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -330,7 +332,7 @@ class AuthService {
       final response = await http.get(
         Uri.parse('$_apiBaseUrl/me'),
         headers: {'Authorization': 'Bearer $token'},
-      );
+      ).timeout(_requestTimeout);
 
       if (response.statusCode == 401 || response.statusCode == 403) {
         await clearSession();
