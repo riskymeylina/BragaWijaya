@@ -298,6 +298,15 @@ class _PropertyResultCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      property.statusLabel,
+                      style: const TextStyle(
+                        color: Color(0xFF6B5744),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
                 ),
               ),

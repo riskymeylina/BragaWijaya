@@ -8,6 +8,8 @@
 
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 - Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
+- Saat mengganti dataset properti, user ingin status bisnis `Tersedia`, `Booking`, dan `Terjual` dipakai konsisten; properti `Terjual` tidak boleh bisa dipesan.
+- Saat mengganti dataset properti, bila ada relasi pemesanan/pembayaran yang masih bergantung ke properti lama, lebih aman mengarsipkan row lama daripada hard delete.
 - Untuk properti jual, copy dan harga harus bernuansa penjualan properti; hindari label sewa, staycation, atau harga nightly.
 - Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
 - Untuk auth UI, primary CTA mengikuti krem onboarding (`#FDD096`) dan tombol sosial harus memakai asset lokal jika ikon gambar tersedia.
@@ -37,6 +39,7 @@
 - Backend URL yang disimpan di app dan bisa diedit dari login screen mengurangi kebutuhan rebuild saat IP LAN berubah.
 - Backend host untuk physical device sekarang lebih tepat ditulis langsung di AppConfig daripada dipilih lewat dialog UI.
 - Asset properti memakai path `/uploads/properties/...` dari backend; selain membentuk URL absolut di controller, Express juga harus men-serve folder statis `backend/uploads/properties` atau browser akan mendapat `Cannot GET` meski file fisiknya ada.
+- Catalog/search/detail property surfaces should include booking/sold rows in the API, but order flows should block only sold/archived properties.
 - Hero banner home menggunakan `DecorationImage` pada container utama; pakai `BoxFit.cover` bila user ingin gambar memenuhi seluruh kartu, karena `BoxFit.contain` + alignment kanan hanya menampilkan gambar kecil di sisi kanan.
 - Harga properti sekarang lebih cocok ditampilkan sebagai nominal Rupiah penuh via `intl` dibanding format nightly atau sewa singkat.
 - Purchase flow structure: migration table `property_purchases` dengan snapshot buyer data + payment proof tracking; controller menangani CRUD roles (buyer create/upload, marketing review); Flutter form collect buyer data pre-fill dari profile, lalu navigate ke status page untuk tracking.

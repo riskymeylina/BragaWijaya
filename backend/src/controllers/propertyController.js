@@ -65,7 +65,7 @@ function validatePropertyBody(body) {
   }
 
   const status = String(body.status || 'available').trim().toLowerCase();
-  const validStatuses = new Set(['available', 'reserved', 'sold', 'archived']);
+  const validStatuses = new Set(['available', 'booking', 'sold', 'archived']);
   if (!validStatuses.has(status)) {
     throw createError('Status properti tidak valid', 400);
   }
@@ -123,6 +123,13 @@ function buildPropertyPayload(req, property) {
     buildingArea: property.building_area,
     landArea: property.land_area,
     status: property.status,
+    statusLabel: property.status === 'booking'
+      ? 'Sedang Dibooking'
+      : property.status === 'sold'
+        ? 'Terjual'
+        : property.status === 'archived'
+          ? 'Diarsipkan'
+          : 'Tersedia',
     isFeatured: Boolean(property.is_featured),
   };
 }
@@ -249,7 +256,7 @@ async function getPropertyDetail(req, res, next) {
     console.info('[property] detail request started', { propertyId });
     const property = await propertyService.findPropertyById(propertyId);
 
-    if (!property || property.status !== 'available') {
+    if (!property || property.status === 'archived') {
       console.info('[property] detail request not found', { propertyId });
       throw createError('Properti tidak ditemukan', 404);
     }

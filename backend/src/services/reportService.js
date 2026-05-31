@@ -130,6 +130,7 @@ async function getGlobalReport({ from, to, month, year } = {}) {
     `SELECT
        (SELECT COUNT(*) FROM properties) AS total_properties,
        (SELECT COUNT(*) FROM properties WHERE status = 'available') AS available_properties,
+         (SELECT COUNT(*) FROM properties WHERE status = 'booking') AS booking_properties,
        (SELECT COUNT(*) FROM properties WHERE status = 'sold') AS sold_properties,
        (SELECT COUNT(*) FROM users WHERE role = 'pembeli') AS total_buyers,
        (SELECT COUNT(*) FROM users WHERE role = 'staf') AS total_staff,

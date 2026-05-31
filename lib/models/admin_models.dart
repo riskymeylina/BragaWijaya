@@ -117,6 +117,7 @@ class AdminUserModel {
 class AdminGlobalReportModel {
   final int totalProperties;
   final int availableProperties;
+  final int bookingProperties;
   final int soldProperties;
   final int totalBuyers;
   final int totalStaff;
@@ -127,6 +128,7 @@ class AdminGlobalReportModel {
   const AdminGlobalReportModel({
     required this.totalProperties,
     required this.availableProperties,
+    required this.bookingProperties,
     required this.soldProperties,
     required this.totalBuyers,
     required this.totalStaff,
@@ -139,6 +141,7 @@ class AdminGlobalReportModel {
     return AdminGlobalReportModel(
       totalProperties: _toInt(json['total_properties']) ?? 0,
       availableProperties: _toInt(json['available_properties']) ?? 0,
+      bookingProperties: _toInt(json['booking_properties']) ?? 0,
       soldProperties: _toInt(json['sold_properties']) ?? 0,
       totalBuyers: _toInt(json['total_buyers']) ?? 0,
       totalStaff: _toInt(json['total_staff']) ?? 0,

@@ -164,7 +164,7 @@ async function createPurchase(req, res, next) {
     } = validateCreateBody(req.body);
 
     const property = await purchaseService.findPropertyForPurchase(propertyId);
-    if (!property || property.status !== 'available') {
+    if (!property || property.status === 'sold' || property.status === 'archived') {
       throw createError('Properti tidak ditemukan atau tidak tersedia untuk dibeli', 404);
     }
 

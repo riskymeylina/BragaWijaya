@@ -233,6 +233,7 @@ class _PromoHeroSection extends StatelessWidget {
       if (property.promoBadge?.isNotEmpty == true) property.promoBadge!,
       property.location,
       property.category,
+      property.statusLabel,
     ];
     return pieces.join(' • ');
   }
@@ -393,7 +394,7 @@ class _PromoTitleBlock extends StatelessWidget {
               child: _QuickFeatureCard(
                 icon: Icons.verified_rounded,
                 title: 'Status',
-                value: property.status,
+                value: property.statusLabel,
               ),
             ),
             const SizedBox(width: 10),

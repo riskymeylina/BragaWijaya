@@ -2,6 +2,26 @@
   "version": 1,
   "bugs": [
     {
+      "id": "bug-042",
+      "timestamp": "2026-05-31T00:00:00.000Z",
+      "error_message": "Property catalog and detail screens hid Booking/Terjual properties behind available-only filters",
+      "file": "backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, backend/src/controllers/purchaseController.js, backend/src/controllers/consultationController.js, backend/src/controllers/surveyController.js, lib/screens/home/promo_properti_page.dart, lib/screens/property/property_detail_page.dart, lib/screens/property/property_search_page.dart, lib/screens/admin/admin_pages.dart",
+      "root_cause": "The property API and Flutter surfaces still assumed only available properties were visible or actionable, so the new dataset status values were not surfaced consistently.",
+      "fix": "Expanded catalog/detail/search to include available, booking, and sold statuses, blocked only sold/archived from order flows, and surfaced status labels plus booking counts in the UI.",
+      "tags": [
+        "data-refresh",
+        "backend",
+        "flutter",
+        "status",
+        "property"
+      ],
+      "related_bugs": [
+        "bug-041"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-31T00:00:00.000Z"
+    },
+    {
       "id": "bug-041",
       "timestamp": "2026-05-25T00:00:00.000Z",
       "error_message": "Notifications page showed an automatic push-permission modal over the empty state",

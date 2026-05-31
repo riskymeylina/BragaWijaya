@@ -16,6 +16,7 @@ class PropertyModel {
   final int? buildingArea;
   final int? landArea;
   final String status;
+  final String statusLabel;
   final bool isFeatured;
   final List<PropertyGalleryItem> gallery;
 
@@ -37,6 +38,7 @@ class PropertyModel {
     required this.buildingArea,
     required this.landArea,
     required this.status,
+    required this.statusLabel,
     required this.isFeatured,
     required this.gallery,
   });
@@ -67,9 +69,23 @@ class PropertyModel {
       buildingArea: _toInt(json['buildingArea']),
       landArea: _toInt(json['landArea']),
       status: _toText(json['status']),
+      statusLabel: _toOptionalText(json['statusLabel']) ?? _defaultStatusLabel(_toText(json['status'])),
       isFeatured: _toBool(json['isFeatured']),
       gallery: _parseGallery(json['gallery']),
     );
+  }
+
+  static String _defaultStatusLabel(String status) {
+    switch (status.toLowerCase()) {
+      case 'booking':
+        return 'Sedang Dibooking';
+      case 'sold':
+        return 'Terjual';
+      case 'archived':
+        return 'Diarsipkan';
+      default:
+        return 'Tersedia';
+    }
   }
 
   static List<PropertyGalleryItem> _parseGallery(dynamic value) {

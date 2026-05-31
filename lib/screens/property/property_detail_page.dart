@@ -329,6 +329,8 @@ class _PropertyDetailContent extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      _StatusChip(label: property.statusLabel),
                       const SizedBox(height: 20),
                       const Text(
                         'Overview',
@@ -502,7 +504,9 @@ class _PropertyDetailContent extends StatelessWidget {
                 child: SizedBox(
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () => _showPurchaseConfirmation(context),
+                      onPressed: property.status == 'sold' || property.status == 'archived'
+                          ? null
+                          : () => _showPurchaseConfirmation(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1E2B5B),
                       foregroundColor: Colors.white,
@@ -855,6 +859,47 @@ class _PropertyDetailContent extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final isBooking = label.toLowerCase().contains('booking');
+    final isSold = label.toLowerCase().contains('jual');
+    final backgroundColor = isSold
+        ? const Color(0xFFE7D8CF)
+        : isBooking
+            ? const Color(0xFFFFE7C2)
+            : const Color(0xFFDDF0D8);
+    final textColor = isSold
+        ? const Color(0xFF7A4D3A)
+        : isBooking
+            ? const Color(0xFF8E4E16)
+            : const Color(0xFF2D6A30);
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: textColor,
+            fontWeight: FontWeight.w800,
+            fontSize: 12,
+          ),
+        ),
+      ),
     );
   }
 }

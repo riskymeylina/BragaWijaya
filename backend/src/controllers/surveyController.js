@@ -133,7 +133,7 @@ async function createSurveyRequest(req, res, next) {
     const { propertyId, requestedDate, requestedTime, notes } = validateCreateBody(req.body);
     const property = await surveyService.findPropertyById(propertyId);
 
-    if (!property || property.status !== 'available') {
+    if (!property || property.status === 'sold' || property.status === 'archived') {
       throw createError('Properti tidak ditemukan atau tidak tersedia untuk survei', 404);
     }
 

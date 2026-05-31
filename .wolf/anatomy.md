@@ -7,6 +7,7 @@
 
 - `pubspec.yaml` — Dart/Flutter package manifest (~397 tok)
 - `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1331 tok)
+- `backend/migrations/0018_replace_property_dataset.sql` — replaces the property seed with PR001-PR010, backs up existing rows, and preserves relational integrity by archiving obsolete properties instead of hard-deleting referenced rows.
 - `backend/src/services/purchaseService.js`, `backend/src/controllers/purchaseController.js`, `backend/src/controllers/reportController.js`, `lib/models/purchase_order_model.dart`, `lib/screens/purchases/widgets/payment_info_card.dart`, `lib/screens/purchases/widgets/staff_payment_summary_card.dart`, `lib/services/invoice_pdf_service.dart` — default transfer details now point to PT. Astana Karya Bandawasa with a Bank BCA note surfaced in API payloads and payment views.
 - `README.md`, `lib/services/app_config.dart`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/profile/AndroidManifest.xml` — dev run notes now cover emulator/phone API base URL handling and Android cleartext HTTP.
 - `android/gradle.properties` — disables Kotlin incremental compilation to avoid Windows file_picker cache root mismatch during debug builds.
@@ -18,6 +19,8 @@
 
 ## ./backend/src/controllers/
 
+- `backend/src/controllers/propertyController.js`, `backend/src/controllers/purchaseController.js`, `backend/src/controllers/consultationController.js`, `backend/src/controllers/surveyController.js`, `backend/src/controllers/reportController.js` — property/purchase/survey/consultation rules now treat booking as an active state, block sold/archived from ordering, and expose human-readable status labels in property payloads.
+
 
 ## ./backend/src/routes/
 
@@ -27,8 +30,12 @@
 
 ## ./backend/src/services/
 
+- `backend/src/services/propertyService.js`, `backend/src/services/reportService.js` — property queries now surface available/booking/sold rows, and global reports include booking counts.
+
 
 ## ./lib/models/
+
+- `lib/models/property_model.dart`, `lib/models/admin_models.dart` — property models now carry `statusLabel`, and admin reports parse `booking_properties` for the dashboard.
 
 
 ## ./lib/screens/auth/
@@ -49,14 +56,23 @@
 
 ## ./lib/screens/home/
 
+- `lib/screens/home/promo_properti_page.dart` — promo hero and summary cards now render the human-facing property status label instead of the raw backend code.
+
 
 ## ./lib/screens/like/
 
 
 ## ./lib/screens/property/
 
+- `lib/screens/property/property_detail_page.dart`, `lib/screens/property/property_search_page.dart` — detail and search results now show status labels and disable ordering only for sold/archived properties.
+
 
 ## ./lib/screens/surveys/
+
+
+## ./lib/screens/admin/
+
+- `lib/screens/admin/admin_pages.dart` — admin dashboard now shows booking counts and property status dropdowns use the new business labels.
 
 
 ## ./lib/services/

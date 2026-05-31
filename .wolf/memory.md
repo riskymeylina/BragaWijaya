@@ -3,6 +3,12 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-05-31 00:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:00 | Replaced the property dataset with PR001-PR010, added property_code/facilities support, exposed booking status labels, and kept old referenced properties archived to preserve purchase relations | backend/migrations/0018_replace_property_dataset.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, backend/src/controllers/purchaseController.js, backend/src/controllers/consultationController.js, backend/src/controllers/surveyController.js, backend/src/services/reportService.js, lib/models/property_model.dart, lib/screens/home/promo_properti_page.dart, lib/screens/property/property_detail_page.dart, lib/screens/property/property_search_page.dart, lib/screens/admin/admin_pages.dart | success | ~4200 |
+
 ## Session: 2026-05-26 00:00
 
 | Time | Action | File(s) | Outcome | ~Tokens |

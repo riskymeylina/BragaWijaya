@@ -19,7 +19,7 @@ async function findAllAvailableProperties({
   minPrice,
   maxPrice,
 } = {}) {
-  const conditions = [`status = 'available'`];
+  const conditions = [`status IN ('available', 'booking', 'sold')`];
   const params = [];
   const keyword = normalizeTextFilter(q);
   const categoryFilter = normalizeTextFilter(category || brand);
@@ -85,14 +85,14 @@ async function findAvailablePropertyFilters() {
   const [categoryRows] = await pool.execute(
     `SELECT DISTINCT category
      FROM properties
-     WHERE status = 'available' AND category IS NOT NULL AND category <> ''
+     WHERE status IN ('available', 'booking', 'sold') AND category IS NOT NULL AND category <> ''
      ORDER BY category ASC`,
   );
 
   const [areaRows] = await pool.execute(
     `SELECT MIN(building_area) AS min_building_area, MAX(building_area) AS max_building_area
      FROM properties
-     WHERE status = 'available'`,
+     WHERE status IN ('available', 'booking', 'sold')`,
   );
 
   const maxBuildingArea = Number(areaRows[0]?.max_building_area || 0);

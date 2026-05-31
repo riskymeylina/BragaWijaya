@@ -75,6 +75,11 @@ class _GlobalReportPageState extends State<GlobalReportPage> {
                 Icons.check_circle,
               ),
               _MetricCard(
+                'Booking',
+                report.bookingProperties.toString(),
+                Icons.hourglass_top,
+              ),
+              _MetricCard(
                 'Terjual',
                 report.soldProperties.toString(),
                 Icons.sell,
@@ -1115,10 +1120,20 @@ class _PropertyFormState extends State<_PropertyForm> {
             ),
             DropdownButtonFormField<String>(
               value: _status,
-              items: const ['available', 'reserved', 'sold', 'archived']
+              items: const ['available', 'booking', 'sold', 'archived']
                   .map(
-                    (status) =>
-                        DropdownMenuItem(value: status, child: Text(status)),
+                    (status) => DropdownMenuItem(
+                      value: status,
+                      child: Text(
+                        status == 'available'
+                            ? 'Tersedia'
+                            : status == 'booking'
+                                ? 'Booking'
+                                : status == 'sold'
+                                    ? 'Terjual'
+                                    : 'Diarsipkan',
+                      ),
+                    ),
                   )
                   .toList(),
               onChanged: (value) =>
