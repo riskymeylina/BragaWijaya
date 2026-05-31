@@ -11,7 +11,7 @@
 - `README.md`, `lib/services/app_config.dart`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/profile/AndroidManifest.xml` — dev run notes now cover emulator/phone API base URL handling and Android cleartext HTTP.
 - `android/gradle.properties` — disables Kotlin incremental compilation to avoid Windows file_picker cache root mismatch during debug builds.
 - `lib/services/auth_service.dart` — auth HTTP calls now use a request timeout so login and session checks fail fast instead of spinning indefinitely on a dead backend.
-- `lib/services/app_config.dart`, `lib/main.dart`, `lib/screens/auth/login_screen.dart` — physical-device backend host is hardcoded in AppConfig to avoid the login-screen backend dialog.
+- `lib/services/app_config.dart`, `lib/main.dart` — Android emulator uses `10.0.2.2` while physical devices use the LAN IP constant in AppConfig.
 
 ## ./backend/migrations/
 

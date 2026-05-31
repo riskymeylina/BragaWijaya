@@ -1963,6 +1963,26 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-05-26T00:45:00.000Z"
+    },
+    {
+      "id": "bug-118",
+      "timestamp": "2026-05-26T01:00:00.000Z",
+      "error_message": "Android emulator could not reach the backend after the mobile host was hardcoded to the PC LAN IP",
+      "file": "lib/services/app_config.dart, lib/main.dart",
+      "root_cause": "The mobile backend host was set to the LAN IP for physical phones only, so the emulator kept trying the wrong address instead of 10.0.2.2.",
+      "fix": "Switched AppConfig to detect emulator vs physical Android and return 10.0.2.2 for the emulator while keeping the LAN IP for real devices.",
+      "tags": [
+        "flutter",
+        "android",
+        "emulator",
+        "network",
+        "device"
+      ],
+      "related_bugs": [
+        "bug-117"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-26T01:00:00.000Z"
     }
   ]
 }

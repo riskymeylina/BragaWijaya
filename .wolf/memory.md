@@ -12,6 +12,7 @@
 | 00:20 | Added auth request timeouts so login/register/me calls fail fast on device instead of spinning indefinitely when the backend is slow or unreachable | lib/services/auth_service.dart | success | ~1200 |
 | 00:30 | Added a persisted in-app backend URL override and login screen dialog so physical phones can point to the PC's LAN IP without rebuilding | lib/services/app_config.dart, lib/main.dart, lib/screens/auth/login_screen.dart | success | ~1500 |
 | 00:45 | Removed the backend URL dialog and switched the physical-device host to a direct code constant so login no longer trips the Flutter assertion on device | lib/services/app_config.dart, lib/main.dart, lib/screens/auth/login_screen.dart | success | ~1200 |
+| 01:00 | Restored automatic host selection so Android emulator uses 10.0.2.2 while physical phones use the LAN IP constant | lib/services/app_config.dart, lib/main.dart | success | ~1300 |
 
 ## Session: 2026-05-25 00:00
 
