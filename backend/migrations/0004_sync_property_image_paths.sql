@@ -1,7 +1,7 @@
 UPDATE properties
 SET
-  thumbnail_url = '/uploads/properties/Thumnails.jpg',
-  image_url = '/uploads/properties/image-inside.jpg'
+  thumbnail_url = '/uploads/properties/splash.jpg',
+  image_url = '/uploads/properties/splash.jpg'
 WHERE slug IN (
   'royal-merit-lodge',
   'cluster-sunrise-residence',
@@ -10,6 +10,6 @@ WHERE slug IN (
   'kost-urban-living'
 )
 AND (
-  thumbnail_url <> '/uploads/properties/Thumnails.jpg'
-  OR image_url <> '/uploads/properties/image-inside.jpg'
+  thumbnail_url <> '/uploads/properties/splash.jpg'
+  OR image_url <> '/uploads/properties/splash.jpg'
 );

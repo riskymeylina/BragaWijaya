@@ -20,7 +20,8 @@ class PriceBreakdown extends StatefulWidget {
   State<PriceBreakdown> createState() => _PriceBreakdownState();
 }
 
-class _PriceBreakdownState extends State<PriceBreakdown> with SingleTickerProviderStateMixin {
+class _PriceBreakdownState extends State<PriceBreakdown>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _animation;
 
@@ -110,10 +111,7 @@ class _PriceBreakdownState extends State<PriceBreakdown> with SingleTickerProvid
     return Column(
       children: [
         // Base price
-        _buildPriceRow(
-          label: 'Harga Properti',
-          amount: widget.basePrice,
-        ),
+        _buildPriceRow(label: 'Harga Properti', amount: widget.basePrice),
 
         // Tax if exists
         if (widget.tax != null && widget.tax! > 0)
@@ -125,11 +123,10 @@ class _PriceBreakdownState extends State<PriceBreakdown> with SingleTickerProvid
 
         // Divider
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: PurchaseTheme.spacing12),
-          child: Container(
-            height: 1,
-            color: PurchaseTheme.border,
+          padding: const EdgeInsets.symmetric(
+            vertical: PurchaseTheme.spacing12,
           ),
+          child: Container(height: 1, color: PurchaseTheme.border),
         ),
 
         // Total

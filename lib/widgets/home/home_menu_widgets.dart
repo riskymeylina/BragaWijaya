@@ -31,7 +31,11 @@ class HomeSimpleTabView extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: Colors.black12),
             boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4)),
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
             ],
           ),
           child: Column(
@@ -39,12 +43,22 @@ class HomeSimpleTabView extends StatelessWidget {
             children: [
               Icon(icon, size: 56, color: Colors.black87),
               const SizedBox(height: 14),
-              Text(title, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 10),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: Colors.black54, height: 1.35),
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.black54,
+                  height: 1.35,
+                ),
               ),
               const SizedBox(height: 18),
               SizedBox(
@@ -57,7 +71,13 @@ class HomeSimpleTabView extends StatelessWidget {
                     foregroundColor: Colors.black,
                     shape: const StadiumBorder(),
                   ),
-                  child: Text(buttonLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    buttonLabel,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -125,7 +145,11 @@ class HomeProfileMenuCard extends StatelessWidget {
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 2),
                   minLeadingWidth: 24,
-                  leading: Icon(item.icon, size: 18, color: const Color(0xFF8A5525)),
+                  leading: Icon(
+                    item.icon,
+                    size: 18,
+                    color: const Color(0xFF8A5525),
+                  ),
                   title: Text(
                     item.label,
                     style: const TextStyle(
@@ -134,7 +158,10 @@ class HomeProfileMenuCard extends StatelessWidget {
                       color: Color(0xFF574332),
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFB88D65)),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Color(0xFFB88D65),
+                  ),
                   onTap: () {
                     if (item.route != null && item.route!.isNotEmpty) {
                       Navigator.pushNamed(context, item.route!);
@@ -142,11 +169,14 @@ class HomeProfileMenuCard extends StatelessWidget {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${item.label} akan dibuat bertahap.')),
+                      SnackBar(
+                        content: Text('${item.label} akan dibuat bertahap.'),
+                      ),
                     );
                   },
                 ),
-                if (index != items.length - 1) const Divider(height: 1, color: Color(0xFFF0E1CF)),
+                if (index != items.length - 1)
+                  const Divider(height: 1, color: Color(0xFFF0E1CF)),
               ],
             );
           }),
@@ -189,13 +219,17 @@ class HomeMenuDrawerItem extends StatelessWidget {
               Icon(
                 icon,
                 size: 18,
-                color: active ? const Color(0xFF8F4E1E) : const Color(0xFFFFE8CC),
+                color: active
+                    ? const Color(0xFF8F4E1E)
+                    : const Color(0xFFFFE8CC),
               ),
               const SizedBox(width: 12),
               Text(
                 label,
                 style: TextStyle(
-                  color: active ? const Color(0xFF8B4F1F) : const Color(0xFFFFE8CC),
+                  color: active
+                      ? const Color(0xFF8B4F1F)
+                      : const Color(0xFFFFE8CC),
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -237,7 +271,11 @@ class HomeProfileHeaderCard extends StatelessWidget {
           fit: BoxFit.cover,
         ),
         boxShadow: const [
-          BoxShadow(color: Color(0x26000000), blurRadius: 12, offset: Offset(0, 5)),
+          BoxShadow(
+            color: Color(0x26000000),
+            blurRadius: 12,
+            offset: Offset(0, 5),
+          ),
         ],
       ),
       child: Container(
@@ -284,7 +322,11 @@ class HomeProfileHeaderCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: Colors.white, width: 1.8),
                       ),
-                      child: const Icon(Icons.edit_rounded, size: 16, color: Color(0xFF70411A)),
+                      child: const Icon(
+                        Icons.edit_rounded,
+                        size: 16,
+                        color: Color(0xFF70411A),
+                      ),
                     ),
                   ),
                 ),
@@ -310,15 +352,23 @@ class HomeProfileHeaderCard extends StatelessWidget {
                     email,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13.4, color: Color(0xFFEFE3D8)),
+                    style: const TextStyle(
+                      fontSize: 13.4,
+                      color: Color(0xFFEFE3D8),
+                    ),
                   ),
                   const SizedBox(height: 5),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.22),
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.34),
+                      ),
                     ),
                     child: Text(
                       roleLabel,

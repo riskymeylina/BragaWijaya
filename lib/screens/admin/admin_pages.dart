@@ -1128,10 +1128,10 @@ class _PropertyFormState extends State<_PropertyForm> {
                         status == 'available'
                             ? 'Tersedia'
                             : status == 'booking'
-                                ? 'Booking'
-                                : status == 'sold'
-                                    ? 'Terjual'
-                                    : 'Diarsipkan',
+                            ? 'Booking'
+                            : status == 'sold'
+                            ? 'Terjual'
+                            : 'Diarsipkan',
                       ),
                     ),
                   )

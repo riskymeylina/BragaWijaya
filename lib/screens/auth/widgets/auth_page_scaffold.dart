@@ -44,10 +44,9 @@ class AuthPageScaffold extends StatelessWidget {
       color: Colors.black87,
       fontSize: 26,
     );
-    final subtitleStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: Colors.black54,
-      fontSize: 15,
-    );
+    final subtitleStyle = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: Colors.black54, fontSize: 15);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -62,14 +61,17 @@ class AuthPageScaffold extends StatelessWidget {
                 child: Image.asset(
                   headerImagePath,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: Colors.grey[200]),
+                  errorBuilder: (_, __, ___) =>
+                      Container(color: Colors.grey[200]),
                 ),
               ),
               Column(
                 children: [
                   SizedBox(height: height * panelTopFraction),
                   ClipRRect(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(panelRadius)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(panelRadius),
+                    ),
                     child: Container(
                       width: double.infinity,
                       color: Colors.white,
@@ -103,10 +105,7 @@ class AuthPageScaffold extends StatelessWidget {
                           const SizedBox(height: 32),
                           bodyScroll
                               ? child
-                              : SizedBox(
-                                  width: double.infinity,
-                                  child: child,
-                                ),
+                              : SizedBox(width: double.infinity, child: child),
                           if (footer != null) ...[
                             const SizedBox(height: 10),
                             footer!,
@@ -122,11 +121,15 @@ class AuthPageScaffold extends StatelessWidget {
                   top: 16,
                   left: 16,
                   child: CircleAvatar(
-                    backgroundColor: overlayButtonColor ?? Colors.white.withValues(alpha: 0.9),
+                    backgroundColor:
+                        overlayButtonColor ??
+                        Colors.white.withValues(alpha: 0.9),
                     child: IconButton(
                       icon: Icon(
                         Icons.arrow_back,
-                        color: overlayButtonColor == null ? Colors.black : Colors.white,
+                        color: overlayButtonColor == null
+                            ? Colors.black
+                            : Colors.white,
                       ),
                       onPressed: onBack ?? () => Navigator.pop(context),
                     ),

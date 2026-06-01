@@ -42,10 +42,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       };
     }
 
-    return {
-      'email': '',
-      'resetToken': '',
-    };
+    return {'email': '', 'resetToken': ''};
   }
 
   Future<void> _submitResetPassword() async {
@@ -56,24 +53,40 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final confirmPassword = _confirmController.text;
 
     if (email.isEmpty || resetToken.isEmpty) {
-      showAuthSnackBar(context, 'Sesi reset password tidak valid', isError: true);
+      showAuthSnackBar(
+        context,
+        'Sesi reset password tidak valid',
+        isError: true,
+      );
       return;
     }
 
     if (password.length < 8) {
-      showAuthSnackBar(context, 'Kata sandi baru minimal 8 karakter', isError: true);
+      showAuthSnackBar(
+        context,
+        'Kata sandi baru minimal 8 karakter',
+        isError: true,
+      );
       return;
     }
 
     if (password != confirmPassword) {
-      showAuthSnackBar(context, 'Konfirmasi kata sandi tidak sama', isError: true);
+      showAuthSnackBar(
+        context,
+        'Konfirmasi kata sandi tidak sama',
+        isError: true,
+      );
       return;
     }
 
     setState(() => _isLoading = true);
 
     try {
-      final response = await _authService.resetPassword(email, resetToken, password);
+      final response = await _authService.resetPassword(
+        email,
+        resetToken,
+        password,
+      );
       final data = jsonDecode(response.body);
       final message = (data['message'] ?? 'Reset password gagal').toString();
 
@@ -87,7 +100,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       }
     } catch (_) {
       if (!mounted) return;
-      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
+      showAuthSnackBar(
+        context,
+        'Tidak dapat terhubung ke backend',
+        isError: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -147,7 +164,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             isPassword: true,
             isPasswordVisible: _isConfirmPasswordVisible,
             onTogglePasswordVisibility: () {
-              setState(() => _isConfirmPasswordVisible = !_isConfirmPasswordVisible);
+              setState(
+                () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible,
+              );
             },
             borderRadius: 12,
             filledColor: Colors.grey.shade100,

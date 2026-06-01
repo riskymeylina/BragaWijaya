@@ -31,10 +31,7 @@ class AuthFooterLink extends StatelessWidget {
           ),
           TextSpan(
             text: actionText,
-            style: TextStyle(
-              color: _cream,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: _cream, fontWeight: FontWeight.w600),
           ),
         ],
       ),

@@ -26,7 +26,11 @@ class HomeOfficeBranchCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE8CFB0)),
         boxShadow: const [
-          BoxShadow(color: Color(0x18000000), blurRadius: 10, offset: Offset(0, 5)),
+          BoxShadow(
+            color: Color(0x18000000),
+            blurRadius: 10,
+            offset: Offset(0, 5),
+          ),
         ],
       ),
       child: Column(
@@ -41,7 +45,10 @@ class HomeOfficeBranchCard extends StatelessWidget {
                   color: const Color(0xFFFFE8C9),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.apartment_rounded, color: Color(0xFF8C4D14)),
+                child: const Icon(
+                  Icons.apartment_rounded,
+                  color: Color(0xFF8C4D14),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -49,7 +56,11 @@ class HomeOfficeBranchCard extends StatelessWidget {
                   branch.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF3A2B1F)),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF3A2B1F),
+                  ),
                 ),
               ),
             ],
@@ -58,12 +69,20 @@ class HomeOfficeBranchCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.place_rounded, size: 16, color: Color(0xFF8C4D14)),
+              const Icon(
+                Icons.place_rounded,
+                size: 16,
+                color: Color(0xFF8C4D14),
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   branch.address,
-                  style: const TextStyle(fontSize: 12.8, color: Color(0xFF6D5540), height: 1.3),
+                  style: const TextStyle(
+                    fontSize: 12.8,
+                    color: Color(0xFF6D5540),
+                    height: 1.3,
+                  ),
                 ),
               ),
             ],
@@ -71,11 +90,19 @@ class HomeOfficeBranchCard extends StatelessWidget {
           const SizedBox(height: 7),
           Row(
             children: [
-              const Icon(Icons.phone_rounded, size: 16, color: Color(0xFF8C4D14)),
+              const Icon(
+                Icons.phone_rounded,
+                size: 16,
+                color: Color(0xFF8C4D14),
+              ),
               const SizedBox(width: 6),
               Text(
                 branch.phone,
-                style: const TextStyle(fontSize: 12.8, color: Color(0xFF6D5540), fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 12.8,
+                  color: Color(0xFF6D5540),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -88,10 +115,15 @@ class HomeOfficeBranchCard extends StatelessWidget {
                 backgroundColor: const Color(0xFFF2A642),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               icon: const Icon(Icons.map_rounded, size: 18),
-              label: const Text('Buka di Maps', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: const Text(
+                'Buka di Maps',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ),
         ],
@@ -123,7 +155,11 @@ class HomePromoCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             boxShadow: const [
-              BoxShadow(color: Color(0x26000000), blurRadius: 12, offset: Offset(0, 6)),
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 12,
+                offset: Offset(0, 6),
+              ),
             ],
           ),
           child: ClipRRect(
@@ -134,7 +170,8 @@ class HomePromoCard extends StatelessWidget {
                 Image.network(
                   property.thumbnailUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: const Color(0xFFF0DCC0)),
+                  errorBuilder: (_, __, ___) =>
+                      Container(color: const Color(0xFFF0DCC0)),
                 ),
                 Container(color: Colors.black.withValues(alpha: 0.28)),
                 Padding(
@@ -153,25 +190,40 @@ class HomePromoCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        property.promoBadge?.isNotEmpty == true ? property.promoBadge! : property.shortDescription,
+                        property.promoBadge?.isNotEmpty == true
+                            ? property.promoBadge!
+                            : property.shortDescription,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFFF7E6CF), fontSize: 13),
+                        style: const TextStyle(
+                          color: Color(0xFFF7E6CF),
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 7),
                       Row(
                         children: [
-                          const Icon(Icons.place_rounded, size: 14, color: Colors.white),
+                          const Icon(
+                            Icons.place_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               property.location,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           Text(
                             priceLabel,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ],
                       ),
@@ -227,7 +279,9 @@ class HomePropertyGrid extends StatelessWidget {
               children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(13)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(13),
+                    ),
                     child: Image.network(
                       property.thumbnailUrl,
                       width: double.infinity,
@@ -235,7 +289,10 @@ class HomePropertyGrid extends StatelessWidget {
                       errorBuilder: (_, __, ___) => Container(
                         color: const Color(0xFFFFE8C5),
                         child: const Center(
-                          child: Icon(Icons.image_not_supported_rounded, color: Color(0xFF8E4E16)),
+                          child: Icon(
+                            Icons.image_not_supported_rounded,
+                            color: Color(0xFF8E4E16),
+                          ),
                         ),
                       ),
                     ),
@@ -326,11 +383,7 @@ class HomeSectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  const HomeSectionHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-  });
+  const HomeSectionHeader({super.key, required this.title, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +392,11 @@ class HomeSectionHeader extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF3A2B1F)),
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF3A2B1F),
+          ),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 8),
@@ -372,7 +429,11 @@ class HomePropertyStateCard extends StatelessWidget {
       borderSide: const BorderSide(color: Color(0xFFE8CFB0)),
       child: Column(
         children: [
-          const Icon(Icons.home_work_rounded, size: 40, color: Color(0xFF8E4E16)),
+          const Icon(
+            Icons.home_work_rounded,
+            size: 40,
+            color: Color(0xFF8E4E16),
+          ),
           const SizedBox(height: 10),
           Text(
             message,

@@ -18,10 +18,8 @@ class OnboardingScreen extends StatelessWidget {
             child: Image.asset(
               'assets/images/on boarding.jpg',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Image.asset(
-                'assets/images/2.jpg',
-                fit: BoxFit.cover,
-              ),
+              errorBuilder: (_, __, ___) =>
+                  Image.asset('assets/images/2.jpg', fit: BoxFit.cover),
             ),
           ),
 
@@ -33,8 +31,8 @@ class OnboardingScreen extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  Colors.black.withValues(alpha:0.15),
-                  Colors.black.withValues(alpha:0.45),
+                  Colors.black.withValues(alpha: 0.15),
+                  Colors.black.withValues(alpha: 0.45),
                 ],
               ),
             ),
@@ -48,10 +46,13 @@ class OnboardingScreen extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 constraints: BoxConstraints(minHeight: height * 0.40),
-                padding: EdgeInsets.fromLTRB(24, 52, 24, MediaQuery.of(context).padding.bottom + 16),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  52,
+                  24,
+                  MediaQuery.of(context).padding.bottom + 16,
                 ),
+                decoration: const BoxDecoration(color: Colors.white),
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
                   child: Column(
@@ -84,7 +85,9 @@ class OnboardingScreen extends StatelessWidget {
                         width: double.infinity,
                         height: 56,
                         child: ElevatedButton(
-                          onPressed: () => Navigator.of(context).pushReplacementNamed('/login'),
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).pushReplacementNamed('/login'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.black,
                             foregroundColor: Colors.white,

@@ -23,13 +23,15 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
     );
 
-    _logoScale = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutBack),
-    );
+    _logoScale = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutBack));
 
-    _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _logoCtrl, curve: Curves.easeIn),
-    );
+    _logoFade = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.easeIn));
 
     _loadingCtrl = AnimationController(
       duration: const Duration(milliseconds: 1400),
@@ -70,9 +72,9 @@ class _SplashScreenState extends State<SplashScreen>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha:0.20),
-                  Colors.black.withValues(alpha:0.35),
-                  Colors.black.withValues(alpha:0.55),
+                  Colors.black.withValues(alpha: 0.20),
+                  Colors.black.withValues(alpha: 0.35),
+                  Colors.black.withValues(alpha: 0.55),
                 ],
               ),
             ),
@@ -95,13 +97,19 @@ class _SplashScreenState extends State<SplashScreen>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: Colors.white,
-                              border: Border.all(color: Colors.white70, width: 2),
+                              border: Border.all(
+                                color: Colors.white70,
+                                width: 2,
+                              ),
                             ),
                             child: ClipOval(
                               child: Image.asset(
                                 'assets/images/logo.jpg',
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(Icons.home_work_rounded, color: Colors.black87),
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.home_work_rounded,
+                                  color: Colors.black87,
+                                ),
                               ),
                             ),
                           ),

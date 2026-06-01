@@ -3,11 +3,29 @@
 > Chronological action log. Hooks and AI append to this file automatically.
 > Old sessions are consolidated by the daemon weekly.
 
+## Session: 2026-06-01 08:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:14 | Made the property detail gallery asset-aware so room thumbnails and preview panels fall back to local room images when gallery metadata matches the space | lib/screens/property/property_detail_page.dart | success | ~1600 |
+| 08:20 | Tightened gallery asset selection to use explicit room-slot fallbacks so kamar tidur 1/2, ruang tamu, ruang keluarga, dapur, and kamar mandi resolve deterministically | lib/screens/property/property_detail_page.dart | success | ~900 |
+| 08:28 | Added a circular top-left back arrow overlay to the fullscreen property gallery viewer to match the requested photo-detail control | lib/screens/property/property_detail_page.dart | success | ~500 |
+| 08:40 | Polished the purchase status screen with a softer gradient background, intro banner, and refined card spacing while keeping the transaction flow unchanged | lib/screens/purchases/purchase_status_page.dart, lib/screens/purchases/purchase_detail_page.dart | success | ~1400 |
+| 08:50 | Cleaned up the purchase detail verification section by removing the raw proof URL, grouping metadata into compact chips, and making the proof preview card more readable | lib/screens/purchases/purchase_detail_page.dart | success | ~900 |
+| 09:00 | Reworked the staff purchase filter area into structured date and period fields so the transaction search controls no longer feel cramped or odd | lib/screens/purchases/manage_purchases_page.dart | success | ~1300 |
+| 09:10 | Removed the duplicated payment proof preview from the staff purchase card so the proof image now appears only once inside the payment summary card | lib/screens/purchases/manage_purchases_page.dart | success | ~300 |
+| 09:20 | Refreshed the marketing transaction recap page with a back button, hero banner, polished filter cards, and a cleaner summary layout | lib/screens/purchases/marketing_transaction_recap_page.dart | success | ~1800 |
+
 ## Session: 2026-05-31 00:00
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 00:00 | Replaced the property dataset with PR001-PR010, added property_code/facilities support, exposed booking status labels, and kept old referenced properties archived to preserve purchase relations | backend/migrations/0018_replace_property_dataset.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js, backend/src/controllers/purchaseController.js, backend/src/controllers/consultationController.js, backend/src/controllers/surveyController.js, backend/src/services/reportService.js, lib/models/property_model.dart, lib/screens/home/promo_properti_page.dart, lib/screens/property/property_detail_page.dart, lib/screens/property/property_search_page.dart, lib/screens/admin/admin_pages.dart | success | ~4200 |
+| 00:10 | Removed Villa from the home/property category set and restyled the home category cards into a cleaner three-column layout | lib/screens/home/home_page.dart, lib/widgets/home/home_category_item.dart, lib/screens/property/property_preferences_page.dart | success | ~1800 |
+| 00:20 | Added persisted backend URL settings with a live health check and enabled cleartext/internet in the main Android manifest so physical phones can reach the LAN backend more reliably | lib/services/app_config.dart, lib/screens/settings/settings_page.dart, android/app/src/main/AndroidManifest.xml | success | ~2200 |
+| 00:30 | Switched property seeds and gallery URLs to the backend-served splash.jpg asset so seeded images resolve with a file that actually exists | backend/migrations/0003_create_properties.sql, backend/migrations/0004_sync_property_image_paths.sql, backend/migrations/0005_create_property_gallery_images.sql, backend/migrations/0018_replace_property_dataset.sql, backend/uploads/properties/splash.jpg | success | ~1800 |
+| 00:40 | Added a follow-up property dataset migration to mark featured rows and seed splash-based gallery entries for PR001-PR010 so featured lists and detail views are populated | backend/migrations/0019_seed_property_featured_and_gallery.sql | success | ~1400 |
+| 00:30 | Reverted the web desktop drawer experiment and restored the previous mobile-style navigation layout at the user's request | lib/screens/home/home_page.dart, lib/screens/consultation/consultation_page.dart, lib/screens/consultation/buyer_consultation_requests_page.dart, lib/widgets/responsive_app_drawer.dart | success | ~1200 |
 
 ## Session: 2026-05-26 00:00
 
@@ -1023,6 +1041,11 @@
 |------|--------|---------|---------|--------|
 
 ## Session: 2026-05-25 05:32
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-05-31 22:23
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|

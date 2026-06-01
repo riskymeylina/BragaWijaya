@@ -82,18 +82,28 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: PurchaseTheme.checkoutBackground,
+      backgroundColor: const Color(0xFFF8F3EC),
       appBar: AppBar(
         title: const Text(
           'Status Pemesanan',
           style: PurchaseTheme.checkoutTitle,
         ),
         centerTitle: true,
-        backgroundColor: PurchaseTheme.cardBackground,
+        backgroundColor: const Color(0xFFF8F3EC),
+        surfaceTintColor: Colors.transparent,
         foregroundColor: const Color(0xFF171717),
         elevation: 0,
       ),
-      body: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFF8F3EC), Color(0xFFFDFBF8)],
+          ),
+        ),
+        child: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
+      ),
     );
   }
 
@@ -129,8 +139,10 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
+        _buildPageIntro(),
+        const SizedBox(height: 16),
         _StatusHeroCard(
           order: latestOrder,
           formatPrice: _formatPrice,
@@ -184,6 +196,74 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
       ],
     );
   }
+
+  Widget _buildPageIntro() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2E3A78), Color(0xFF1E2A5A)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1E2A5A).withOpacity(0.18),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.16),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withOpacity(0.12)),
+            ),
+            child: const Icon(
+              Icons.receipt_long_rounded,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Transaksi Anda',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFDDE4FF),
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Lihat status, unggah bukti, dan buka detail transaksi dari sini.',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    height: 1.35,
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StatusHeroCard extends StatelessWidget {
@@ -207,18 +287,41 @@ class _StatusHeroCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 24, 18, 18),
+      padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
       decoration: BoxDecoration(
         color: PurchaseTheme.cardBackground,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: PurchaseTheme.dividerColor),
-        boxShadow: PurchaseTheme.shadowsSmall,
+        border: Border.all(color: const Color(0xFFE6DACB)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF8E4E16).withOpacity(0.06),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         children: [
           Container(
-            width: 74,
-            height: 74,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: badge.background,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              badge.label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                color: badge.foreground,
+                fontFamily: 'TomatoGrotesk',
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: 70,
+            height: 70,
             decoration: const BoxDecoration(
               color: Color(0xFFEAF8EF),
               shape: BoxShape.circle,
@@ -226,10 +329,10 @@ class _StatusHeroCard extends StatelessWidget {
             child: const Icon(
               Icons.check_circle_outline_rounded,
               color: PurchaseTheme.success,
-              size: 44,
+              size: 42,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const Text(
             'Pemesanan Berhasil',
             textAlign: TextAlign.center,
@@ -252,7 +355,7 @@ class _StatusHeroCard extends StatelessWidget {
               fontFamily: 'TomatoGrotesk',
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Container(height: 1, color: PurchaseTheme.dividerColor),
           const SizedBox(height: 18),
           Row(
@@ -310,25 +413,6 @@ class _StatusHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _OrderProgressTimeline(status: order.status),
-          const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: badge.background,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              badge.label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                color: badge.foreground,
-                fontFamily: 'TomatoGrotesk',
-              ),
-            ),
-          ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -417,7 +501,7 @@ class _PurchaseStatusTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: PurchaseTheme.cardBackground,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: PurchaseTheme.dividerColor),
+            border: Border.all(color: const Color(0xFFE8DACA)),
         ),
         child: Column(
           children: [
@@ -453,26 +537,27 @@ class _PurchaseStatusTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badge.background,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    badge.label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      color: badge.foreground,
-                      fontFamily: 'TomatoGrotesk',
-                    ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: badge.background,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  badge.label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: badge.foreground,
+                    fontFamily: 'TomatoGrotesk',
                   ),
                 ),
-              ],
+              ),
             ),
             const SizedBox(height: 12),
             Row(

@@ -12,7 +12,8 @@ class BuyerAddressPage extends StatefulWidget {
 
 class _BuyerAddressPageState extends State<BuyerAddressPage> {
   final BuyerProfileService _service = BuyerProfileService();
-  final TextEditingController _recipientNameController = TextEditingController();
+  final TextEditingController _recipientNameController =
+      TextEditingController();
   final TextEditingController _provinceController = TextEditingController();
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _districtController = TextEditingController();
@@ -106,7 +107,8 @@ class _BuyerAddressPageState extends State<BuyerAddressPage> {
       return;
     }
 
-    if (address.postalCode.isNotEmpty && !RegExp(r'^\d{5}$').hasMatch(address.postalCode)) {
+    if (address.postalCode.isNotEmpty &&
+        !RegExp(r'^\d{5}$').hasMatch(address.postalCode)) {
       _showMessage('Kode pos harus 5 digit.');
       return;
     }
@@ -136,7 +138,9 @@ class _BuyerAddressPageState extends State<BuyerAddressPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -166,11 +170,19 @@ class _BuyerAddressPageState extends State<BuyerAddressPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_errorMessage!, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+                Text(
+                  _errorMessage!,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF6D5540),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _loadProfile,
-                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8E4E16)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF8E4E16),
+                  ),
                   child: const Text('Coba lagi'),
                 ),
               ],
@@ -187,26 +199,45 @@ class _BuyerAddressPageState extends State<BuyerAddressPage> {
           title: 'Alamat penerima',
           child: Text(
             'Simpan alamat utama Anda agar proses konsultasi dan transaksi properti lebih mudah ditindaklanjuti.',
-            style: TextStyle(fontSize: 14, color: Color(0xFF6D5540), height: 1.4),
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF6D5540),
+              height: 1.4,
+            ),
           ),
         ),
         const SizedBox(height: 12),
         _SectionCard(
           title: 'Informasi Penerima',
-          child: _buildTextField(controller: _recipientNameController, label: 'Nama penerima'),
+          child: _buildTextField(
+            controller: _recipientNameController,
+            label: 'Nama penerima',
+          ),
         ),
         const SizedBox(height: 12),
         _SectionCard(
           title: 'Wilayah',
           child: Column(
             children: [
-              _buildTextField(controller: _provinceController, label: 'Provinsi'),
+              _buildTextField(
+                controller: _provinceController,
+                label: 'Provinsi',
+              ),
               const SizedBox(height: 12),
-              _buildTextField(controller: _cityController, label: 'Kota / Kabupaten'),
+              _buildTextField(
+                controller: _cityController,
+                label: 'Kota / Kabupaten',
+              ),
               const SizedBox(height: 12),
-              _buildTextField(controller: _districtController, label: 'Kecamatan'),
+              _buildTextField(
+                controller: _districtController,
+                label: 'Kecamatan',
+              ),
               const SizedBox(height: 12),
-              _buildTextField(controller: _subdistrictController, label: 'Kelurahan / Desa'),
+              _buildTextField(
+                controller: _subdistrictController,
+                label: 'Kelurahan / Desa',
+              ),
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _postalCodeController,
@@ -247,15 +278,23 @@ class _BuyerAddressPageState extends State<BuyerAddressPage> {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF8E4E16),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: _isSaving
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
-                : const Text('Simpan Alamat', style: TextStyle(fontWeight: FontWeight.w700)),
+                : const Text(
+                    'Simpan Alamat',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
           ),
         ),
       ],

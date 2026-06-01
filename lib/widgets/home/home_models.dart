@@ -17,7 +17,11 @@ class HomeProfileMenuItem {
   final IconData icon;
   final String? route;
 
-  const HomeProfileMenuItem({required this.label, required this.icon, this.route});
+  const HomeProfileMenuItem({
+    required this.label,
+    required this.icon,
+    this.route,
+  });
 }
 
 class HomeCategoryData {

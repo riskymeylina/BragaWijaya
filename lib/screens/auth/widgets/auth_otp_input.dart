@@ -20,8 +20,9 @@ class AuthOtpInput extends StatelessWidget {
       builder: (context, constraints) {
         const itemCount = 6;
         const gap = 10.0;
-        final width = ((constraints.maxWidth - (gap * (itemCount - 1))) / itemCount)
-            .clamp(44.0, 54.0);
+        final width =
+            ((constraints.maxWidth - (gap * (itemCount - 1))) / itemCount)
+                .clamp(44.0, 54.0);
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,

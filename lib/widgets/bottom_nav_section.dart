@@ -62,8 +62,8 @@ class _BottomNavSectionState extends State<BottomNavSection> {
             final width = constraints.maxWidth;
             final itemWidth = width / _icons.length;
             final centerX = itemWidth * (animatedIndex + 0.5);
-            
-            const bubbleSize = 68.0; 
+
+            const bubbleSize = 68.0;
             final bubbleLeft = centerX - bubbleSize / 2;
 
             return SizedBox(
@@ -83,7 +83,7 @@ class _BottomNavSectionState extends State<BottomNavSection> {
                       ),
                     ),
                   ),
-                  
+
                   // 2. LINGKARAN AKTIF (BUBBLE) - WARNA PUTIH, IKON COKLAT
                   Positioned(
                     top: -5, // Mengambang sedikit ke atas sesuai gambar
@@ -111,7 +111,7 @@ class _BottomNavSectionState extends State<BottomNavSection> {
                       ),
                     ),
                   ),
-                  
+
                   // 3. ITEM ICON & LABEL
                   Positioned(
                     left: 0,
@@ -141,9 +141,13 @@ class _BottomNavSectionState extends State<BottomNavSection> {
                                 Text(
                                   _labels[index],
                                   style: TextStyle(
-                                    color: selected ? const Color(0xFFA76624) : const Color(0xFF9E9E9E),
+                                    color: selected
+                                        ? const Color(0xFFA76624)
+                                        : const Color(0xFF9E9E9E),
                                     fontSize: 12,
-                                    fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                                    fontWeight: selected
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -174,17 +178,17 @@ class _BottomNavBackgroundPainter extends CustomPainter {
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
-    const double cornerRadius = 0; 
+    const double cornerRadius = 0;
     const double notchRadius = 40.0; // Radius cekungan untuk mengikuti bubble
 
     final path = Path();
-    
+
     path.moveTo(0, cornerRadius);
     path.quadraticBezierTo(0, 0, cornerRadius, 0);
-    
+
     // Garis lurus sebelum cekungan
     path.lineTo(notchCenterX - notchRadius, 0);
-    
+
     // CEKUNGAN KE DALAM (NOTCH)
     path.arcToPoint(
       Offset(notchCenterX + notchRadius, 0),
@@ -203,6 +207,6 @@ class _BottomNavBackgroundPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BottomNavBackgroundPainter oldDelegate) => 
+  bool shouldRepaint(covariant _BottomNavBackgroundPainter oldDelegate) =>
       oldDelegate.notchCenterX != notchCenterX;
 }

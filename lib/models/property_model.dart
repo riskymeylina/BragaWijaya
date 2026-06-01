@@ -69,7 +69,9 @@ class PropertyModel {
       buildingArea: _toInt(json['buildingArea']),
       landArea: _toInt(json['landArea']),
       status: _toText(json['status']),
-      statusLabel: _toOptionalText(json['statusLabel']) ?? _defaultStatusLabel(_toText(json['status'])),
+      statusLabel:
+          _toOptionalText(json['statusLabel']) ??
+          _defaultStatusLabel(_toText(json['status'])),
       isFeatured: _toBool(json['isFeatured']),
       gallery: _parseGallery(json['gallery']),
     );
@@ -96,7 +98,9 @@ class PropertyModel {
     final items = <PropertyGalleryItem>[];
     for (final item in value.whereType<Map>()) {
       try {
-        items.add(PropertyGalleryItem.fromJson(Map<String, dynamic>.from(item)));
+        items.add(
+          PropertyGalleryItem.fromJson(Map<String, dynamic>.from(item)),
+        );
       } on FormatException {
         continue;
       }

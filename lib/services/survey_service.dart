@@ -33,7 +33,9 @@ class SurveyService {
 
     try {
       final uri = Uri.parse('$_apiBaseUrl/requests').replace(
-        queryParameters: status == null || status.trim().isEmpty ? null : {'status': status.trim()},
+        queryParameters: status == null || status.trim().isEmpty
+            ? null
+            : {'status': status.trim()},
       );
       final response = await http.get(uri, headers: _headers(token));
       return ApiResponse(statusCode: response.statusCode, body: response.body);
@@ -113,7 +115,9 @@ class SurveyService {
     final surveys = <SurveyRequestModel>[];
     for (final item in rawItems.whereType<Map>()) {
       try {
-        surveys.add(SurveyRequestModel.fromJson(Map<String, dynamic>.from(item)));
+        surveys.add(
+          SurveyRequestModel.fromJson(Map<String, dynamic>.from(item)),
+        );
       } on FormatException {
         continue;
       }
@@ -128,7 +132,9 @@ class SurveyService {
         throw const FormatException('Data survei tidak valid');
       }
 
-      return SurveyRequestModel.fromJson(Map<String, dynamic>.from(decoded['survey'] as Map));
+      return SurveyRequestModel.fromJson(
+        Map<String, dynamic>.from(decoded['survey'] as Map),
+      );
     } on FormatException {
       rethrow;
     } catch (_) {

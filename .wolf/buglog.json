@@ -2,6 +2,66 @@
   "version": 1,
   "bugs": [
     {
+      "id": "bug-045",
+      "timestamp": "2026-06-01T08:20:00.000Z",
+      "error_message": "Property detail gallery still showed mismatched room images after the first asset-aware pass",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "The first gallery resolver still depended on generic backend labels and could fall back to the wrong local asset for interior slots when the API used vague titles like Sudut Interior.",
+      "fix": "Replaced the loose fallback with explicit room-slot mapping so the gallery resolves tampak depan, ruang tamu, kamar tidur 1, kamar tidur 2, dapur, kamar mandi, and ruang keluarga in a deterministic order.",
+      "tags": [
+        "flutter",
+        "ui",
+        "property",
+        "assets",
+        "gallery"
+      ],
+      "related_bugs": [
+        "bug-044",
+        "bug-043"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T08:20:00.000Z"
+    },
+    {
+      "id": "bug-044",
+      "timestamp": "2026-06-01T08:14:00.000Z",
+      "error_message": "Property detail gallery showed mismatched or placeholder images instead of room-specific assets",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "Gallery thumbnails and preview panels always treated gallery sources as network images, even though the repo already had room-specific Flutter assets that matched the room labels better.",
+      "fix": "Added asset-aware gallery image resolution so room titles like ruang tamu, kamar tidur, kamar mandi, dapur, and ruang keluarga use the matching local Flutter assets while keeping backend metadata for titles and details.",
+      "tags": [
+        "flutter",
+        "ui",
+        "property",
+        "assets"
+      ],
+      "related_bugs": [
+        "bug-043",
+        "bug-042"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-06-01T08:14:00.000Z"
+    },
+    {
+      "id": "bug-043",
+      "timestamp": "2026-05-31T17:05:00.000Z",
+      "error_message": "Featured property list returned zero rows and property detail gallery was empty after the dataset refresh",
+      "file": "backend/migrations/0018_replace_property_dataset.sql, backend/migrations/0019_seed_property_featured_and_gallery.sql, backend/src/services/propertyService.js, backend/src/controllers/propertyController.js",
+      "root_cause": "The refreshed PR dataset left every row non-featured and did not seed gallery rows for the new property codes, so featured queries and detail views had no populated data.",
+      "fix": "Added a follow-up migration that marks selected PR rows as featured and inserts splash-based gallery entries for PR001-PR010 with idempotent NOT EXISTS guards.",
+      "tags": [
+        "data-refresh",
+        "migration",
+        "backend",
+        "property"
+      ],
+      "related_bugs": [
+        "bug-042"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-31T17:05:00.000Z"
+    },
+    {
       "id": "bug-042",
       "timestamp": "2026-05-31T00:00:00.000Z",
       "error_message": "Property catalog and detail screens hid Booking/Terjual properties behind available-only filters",
@@ -2003,6 +2063,65 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-05-26T01:00:00.000Z"
+    },
+    {
+      "id": "bug-118",
+      "timestamp": "2026-05-31T00:00:00.000Z",
+      "error_message": "Home category strip still showed Villa and the category buttons felt cramped",
+      "file": "lib/screens/home/home_page.dart, lib/widgets/home/home_category_item.dart, lib/screens/property/property_preferences_page.dart",
+      "root_cause": "The shared category list still included Villa and rendered as fixed-width horizontal chips, so the three main categories did not fit cleanly in the visible home section.",
+      "fix": "Removed Villa from the shared category set, switched the home section to three equal-width cards, restyled the reusable category widget, and updated the property preferences labels to Rumah/Kos/Ruko.",
+      "tags": [
+        "ui",
+        "flutter",
+        "home",
+        "categories"
+      ],
+      "related_bugs": [
+        "bug-117"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-31T00:00:00.000Z"
+    },
+    {
+      "id": "bug-119",
+      "timestamp": "2026-05-31T00:00:00.000Z",
+      "error_message": "Physical phone could not reliably connect to the backend because the API host was fixed to a single LAN IP",
+      "file": "lib/services/app_config.dart, lib/screens/settings/settings_page.dart, android/app/src/main/AndroidManifest.xml",
+      "root_cause": "The app only had static emulator/phone host defaults, so a phone on a different LAN or a changed PC IP would still hit an unreachable backend address.",
+      "fix": "Added a persisted backend URL override with a live /api/health check in Settings, normalized bare host input to HTTP URLs, and enabled internet/cleartext in the main Android manifest.",
+      "tags": [
+        "flutter",
+        "android",
+        "network",
+        "device",
+        "settings"
+      ],
+      "related_bugs": [
+        "bug-118"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-31T00:00:00.000Z"
+    },
+    {
+      "id": "bug-120",
+      "timestamp": "2026-05-31T00:00:00.000Z",
+      "error_message": "Seeded property images referenced files that were not the available splash asset",
+      "file": "backend/migrations/0003_create_properties.sql, backend/migrations/0004_sync_property_image_paths.sql, backend/migrations/0005_create_property_gallery_images.sql, backend/migrations/0018_replace_property_dataset.sql",
+      "root_cause": "The property seed and gallery migrations still pointed at old sample filenames while the actual available image to reuse was backend/uploads/properties/splash.jpg.",
+      "fix": "Updated all property and gallery seed image URLs to splash.jpg and copied the splash image into backend/uploads/properties so the URLs resolve on the server.",
+      "tags": [
+        "backend",
+        "sql",
+        "property",
+        "image",
+        "seed"
+      ],
+      "related_bugs": [
+        "bug-119"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-05-31T00:00:00.000Z"
     }
   ]
 }

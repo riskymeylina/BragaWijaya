@@ -26,7 +26,8 @@ class ReviewSummaryCard extends StatefulWidget {
   State<ReviewSummaryCard> createState() => _ReviewSummaryCardState();
 }
 
-class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTickerProviderStateMixin {
+class _ReviewSummaryCardState extends State<ReviewSummaryCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
 
@@ -39,9 +40,10 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
       vsync: this,
     );
 
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-      CurvedAnimation(parent: _slideController, curve: Curves.easeOut),
-    );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _slideController, curve: Curves.easeOut));
 
     _slideController.forward();
   }
@@ -76,10 +78,7 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: PurchaseTheme.hint,
-                ),
+                Text(label, style: PurchaseTheme.hint),
                 const SizedBox(height: PurchaseTheme.spacing4),
                 Text(
                   value,
@@ -132,7 +131,9 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
                       height: 40,
                       decoration: BoxDecoration(
                         color: PurchaseTheme.orangeBg,
-                        borderRadius: BorderRadius.circular(PurchaseTheme.radiusSmall),
+                        borderRadius: BorderRadius.circular(
+                          PurchaseTheme.radiusSmall,
+                        ),
                       ),
                       child: const Icon(
                         Icons.fact_check_rounded,
@@ -162,10 +163,7 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
               ),
 
               // Divider
-              Container(
-                height: 1,
-                color: PurchaseTheme.lightBorder,
-              ),
+              Container(height: 1, color: PurchaseTheme.lightBorder),
 
               // Content
               Padding(
@@ -188,11 +186,10 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
 
                     // Divider
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: PurchaseTheme.spacing12),
-                      child: Container(
-                        height: 1,
-                        color: PurchaseTheme.border,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: PurchaseTheme.spacing12,
                       ),
+                      child: Container(height: 1, color: PurchaseTheme.border),
                     ),
 
                     // Payment method section
@@ -204,11 +201,10 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
 
                     // Divider
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: PurchaseTheme.spacing12),
-                      child: Container(
-                        height: 1,
-                        color: PurchaseTheme.border,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: PurchaseTheme.spacing12,
                       ),
+                      child: Container(height: 1, color: PurchaseTheme.border),
                     ),
 
                     // Buyer info section
@@ -218,7 +214,8 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
                       onEdit: () => widget.onEditSection('buyer'),
                     ),
 
-                    if (widget.buyerPhone != null && widget.buyerPhone!.isNotEmpty)
+                    if (widget.buyerPhone != null &&
+                        widget.buyerPhone!.isNotEmpty)
                       Column(
                         children: [
                           const SizedBox(height: PurchaseTheme.spacing8),
@@ -230,7 +227,8 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
                         ],
                       ),
 
-                    if (widget.buyerAddress != null && widget.buyerAddress!.isNotEmpty)
+                    if (widget.buyerAddress != null &&
+                        widget.buyerAddress!.isNotEmpty)
                       Column(
                         children: [
                           const SizedBox(height: PurchaseTheme.spacing8),
@@ -244,12 +242,16 @@ class _ReviewSummaryCardState extends State<ReviewSummaryCard> with SingleTicker
 
                     // Warning section
                     Padding(
-                      padding: const EdgeInsets.only(top: PurchaseTheme.spacing16),
+                      padding: const EdgeInsets.only(
+                        top: PurchaseTheme.spacing16,
+                      ),
                       child: Container(
                         padding: const EdgeInsets.all(PurchaseTheme.spacing12),
                         decoration: BoxDecoration(
                           color: PurchaseTheme.warning.withOpacity(0.05),
-                          borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            PurchaseTheme.radiusMedium,
+                          ),
                           border: Border.all(
                             color: PurchaseTheme.warning.withOpacity(0.2),
                           ),

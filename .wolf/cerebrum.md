@@ -8,9 +8,14 @@
 
 - Gunakan URL/path backend yang dinamis untuk asset properti; jangan hardcode host seperti `10.0.2.2` di data seed atau payload persisten.
 - Saat UI properti diubah, user ingin backend + migrasi + seeder ikut disinkronkan, dan UI harus membaca data aktual dari backend (bukan hardcoded lokal).
+- Saat detail properti menampilkan gallery, user ingin gambar ruang dipetakan ke asset Flutter lokal yang sesuai ruangnya (ruang tamu, kamar tidur 1/2, kamar mandi, dapur, ruang keluarga) sambil tetap memakai data backend untuk title/subtitle/details.
+- Saat detail properti menampilkan gallery, mapping asset harus deterministik per slot ruang; jangan bergantung ke label backend yang generik karena bisa membuat kamar tidur 1/2, ruang tamu, ruang keluarga, dapur, atau kamar mandi tertukar.
+- Saat viewer gambar galeri dibuka fullscreen, user ingin tombol kembali berbentuk panah kiri bulat di kiri atas overlay.
+- Saat user minta perbaikan tampilan transaksi, fokusnya hanya UI/presentasi; jangan ubah alur bisnis atau algoritma pemesanan.
 - Saat mengganti dataset properti, user ingin status bisnis `Tersedia`, `Booking`, dan `Terjual` dipakai konsisten; properti `Terjual` tidak boleh bisa dipesan.
 - Saat mengganti dataset properti, bila ada relasi pemesanan/pembayaran yang masih bergantung ke properti lama, lebih aman mengarsipkan row lama daripada hard delete.
 - Untuk properti jual, copy dan harga harus bernuansa penjualan properti; hindari label sewa, staycation, atau harga nightly.
+- Saat user meminta gambar properti pakai gambar yang tersedia, utamakan asset backend-served splash.jpg jika itu file yang benar-benar ada di uploads.
 - Untuk semua input kata sandi di auth flow, user ingin toggle tampilkan/sembunyikan password tersedia di tiap field.
 - Untuk auth UI, primary CTA mengikuti krem onboarding (`#FDD096`) dan tombol sosial harus memakai asset lokal jika ikon gambar tersedia.
 - Border input auth juga harus mengikuti krem CTA yang sama, bukan abu-abu default tema.
@@ -28,6 +33,7 @@
 - **Project:** puimey
 - **Description:** A new Flutter project.
 - Detail properti kini membutuhkan payload `gallery` terstruktur dari backend agar modal preview dan keterangan gambar konsisten dengan data server.
+- Detail properti kini bisa memetakan payload `gallery` terstruktur ke asset lokal Flutter per ruang, sehingga thumbnail/preview tetap konsisten walau backend hanya mengirim metadata ruang.
 - Tooling migration backend mengikuti best practice dengan memusatkan parsing env DB di `backend/src/config/db.js` dan helper migration filesystem/status di `backend/src/utils/migration.js`, sementara migration SQL historis tetap immutable.
 - Auth OTP di project ini perlu memakai lebar box yang responsif dan dibungkus constraint tengah; lebar fixed enam digit membuat layout verify rusak di viewport mobile yang sempit.
 - Fitur jadwal survei di project ini mengikuti alur buyer mengajukan request, lalu marketing memproses `pending -> approved/rejected`, dan kedua halaman Flutter harus membaca list dari backend, bukan data lokal.
@@ -61,6 +67,7 @@
 - Untuk navbar modern aplikasi, user sekarang mengarah ke bar gelap rounded dengan bubble aktif putih dan ikon coklat, plus notch yang bergeser mengikuti item aktif.
 - Untuk navbar modern terakhir, user ingin versi yang compact dan minimalis seperti reference: bar gelap, bubble aktif putih kecil, ikon nonaktif abu terang, label aktif oranye/coklat, dan notch yang tidak terlalu lebar.
 - Untuk update referensi navbar terbaru, user ingin versi terang (bar putih) dengan bubble aktif putih berikon coklat/oranye dan lekukan halus yang lebih compact.
+- Untuk tampilan web desktop, jika user meminta kembali ke tampilan sebelumnya, pertahankan layout mobile/bottom navbar yang sudah ada dan jangan paksa drawer sidebar baru tanpa diminta lagi.
 - Untuk tab navbar Simpan, user kini ingin diganti menjadi Halaman Suka dengan ikon favorite, dan properti yang di-like dari detail harus otomatis muncul di halaman tersebut.
 - Untuk Halaman Suka, user ingin tampilan yang lebih umum, rapi, dan aesthetic: hero ringkas, kartu favorit yang clean, dan tidak terlalu ramai elemen dekoratif.
 - Untuk Halaman Suka, user sekarang ingin layout seperti referensi recent booking/history: kartu recent di atas, daftar history di bawah, dan tanpa CTA Jelajah Properti di dalam halaman.

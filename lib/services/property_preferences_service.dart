@@ -6,7 +6,8 @@ import '../models/property_preferences_model.dart';
 import 'auth_service.dart';
 
 class PropertyPreferencesService {
-  static String get _apiBaseUrl => '${AuthService.serverBaseUrl}/api/auth/property-preferences';
+  static String get _apiBaseUrl =>
+      '${AuthService.serverBaseUrl}/api/auth/property-preferences';
 
   Future<ApiResponse> getMyPropertyPreferences() async {
     final token = _getToken();
@@ -25,7 +26,9 @@ class PropertyPreferencesService {
     }
   }
 
-  Future<ApiResponse> updateMyPropertyPreferences(PropertyPreferencesModel preferences) async {
+  Future<ApiResponse> updateMyPropertyPreferences(
+    PropertyPreferencesModel preferences,
+  ) async {
     final token = _getToken();
     if (token == null) {
       return _unauthorizedResponse();
@@ -93,7 +96,8 @@ class PropertyPreferencesService {
 
   ApiResponse _unauthorizedResponse() {
     final session = AuthService().getSession();
-    if ((session?['sessionState'] ?? '').toString() == SessionState.cachedUnverified) {
+    if ((session?['sessionState'] ?? '').toString() ==
+        SessionState.cachedUnverified) {
       return AuthService().verificationRequiredResponse();
     }
 

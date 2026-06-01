@@ -262,33 +262,6 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  static const List<HomeOfficeBranch> _branches = [
-    HomeOfficeBranch(
-      name: 'Kantor Pusat Bandung',
-      address: 'Jl. Asia Afrika No. 120, Bandung',
-      mapQuery: 'Jl. Asia Afrika No. 120 Bandung',
-      phone: '(022) 423-1001',
-    ),
-    HomeOfficeBranch(
-      name: 'Cabang Cimahi',
-      address: 'Jl. Amir Machmud No. 302, Cimahi',
-      mapQuery: 'Jl. Amir Machmud No. 302 Cimahi',
-      phone: '(022) 665-7712',
-    ),
-    HomeOfficeBranch(
-      name: 'Cabang Sumedang',
-      address: 'Jl. Prabu Gajah Agung No. 15, Sumedang',
-      mapQuery: 'Jl. Prabu Gajah Agung No. 15 Sumedang',
-      phone: '(0261) 205-443',
-    ),
-    HomeOfficeBranch(
-      name: 'Cabang Garut',
-      address: 'Jl. Cimanuk No. 88, Garut',
-      mapQuery: 'Jl. Cimanuk No. 88 Garut',
-      phone: '(0262) 334-908',
-    ),
-  ];
-
   static const List<HomeCategoryData> _categories = [
     HomeCategoryData(
       icon: Icons.house_rounded,
@@ -307,12 +280,6 @@ class _HomePageState extends State<HomePage> {
       label: 'Ruko',
       subtitle: 'Untuk usaha',
       accent: Color(0xFFA65A18),
-    ),
-    HomeCategoryData(
-      icon: Icons.villa_rounded,
-      label: 'Villa',
-      subtitle: 'Liburan premium',
-      accent: Color(0xFF8E4E16),
     ),
   ];
 
@@ -704,20 +671,6 @@ class _HomePageState extends State<HomePage> {
         if (!mounted) return;
         Navigator.pushReplacementNamed(context, '/login');
         return;
-    }
-  }
-
-  Future<void> _openBranchMap(HomeOfficeBranch branch) async {
-    final encoded = Uri.encodeComponent(branch.mapQuery);
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$encoded',
-    );
-
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tidak bisa membuka maps untuk ${branch.name}')),
-      );
     }
   }
 
@@ -1116,30 +1069,34 @@ class _HomePageState extends State<HomePage> {
           const HomeSectionHeader(title: 'Kategori Properti'),
           const SizedBox(height: 10),
           SizedBox(
-            height: 116,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
+            height: 118,
+            child: Row(
+              children: List.generate(_categories.length, (index) {
                 final item = _categories[index];
-                return HomeCategoryItem(
-                  icon: item.icon,
-                  label: item.label,
-                  subtitle: item.subtitle,
-                  accent: item.accent,
-                  selected: _activeCategoryIndex == index,
-                  onTap: () {
-                    setState(() => _activeCategoryIndex = index);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Kategori ${item.label} dipilih'),
-                        duration: const Duration(milliseconds: 700),
-                      ),
-                    );
-                  },
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: index == _categories.length - 1 ? 0 : 10,
+                    ),
+                    child: HomeCategoryItem(
+                      icon: item.icon,
+                      label: item.label,
+                      subtitle: item.subtitle,
+                      accent: item.accent,
+                      selected: _activeCategoryIndex == index,
+                      onTap: () {
+                        setState(() => _activeCategoryIndex = index);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Kategori ${item.label} dipilih'),
+                            duration: const Duration(milliseconds: 700),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 );
-              },
+              }),
             ),
           ),
           const SizedBox(height: 14),
@@ -1202,28 +1159,6 @@ class _HomePageState extends State<HomePage> {
               }),
             ),
           ],
-          const SizedBox(height: 14),
-          const HomeSectionHeader(
-            title: 'Cabang Kantor',
-            subtitle:
-                'Pilih kantor terdekat untuk lihat alamat lengkap dan buka di maps.',
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 186,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _branches.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final branch = _branches[index];
-                return HomeOfficeBranchCard(
-                  branch: branch,
-                  onOpenMap: () => _openBranchMap(branch),
-                );
-              },
-            ),
-          ),
           const SizedBox(height: 14),
           const HomeSectionHeader(title: 'Rekomendasi Cepat'),
           const SizedBox(height: 10),
@@ -1626,7 +1561,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Waktu yang tepat untuk cari properti impian.\nPantau promo terbaru dan cabang terdekat.',
+                    'Waktu yang tepat untuk cari properti impian.\nPantau promo terbaru sekarang juga.',
                     style: TextStyle(
                       fontSize: 13.5,
                       height: 1.35,
@@ -1846,7 +1781,7 @@ class _HomePageState extends State<HomePage> {
             route: '/buyer-contact',
           ),
           HomeProfileMenuItem(
-            label: 'Preferensi Properti (Rumah/Kos/Villa)',
+            label: 'Preferensi Properti (Rumah/Kos/Ruko)',
             icon: Icons.house_rounded,
             route: '/property-preferences',
           ),
@@ -1908,67 +1843,67 @@ class _HomePageState extends State<HomePage> {
                         height: 1.05,
                       ),
                     ),
-                    SizedBox(height: 5),
+                    SizedBox(height: 6),
                     Text(
-                      'Temukan properti yang paling cocok untuk kebutuhan Anda.',
+                      'Cari rumah, kos, dan ruko yang paling cocok untukmu.',
                       style: TextStyle(
-                        color: Color(0xFF6F5A47),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        height: 1.35,
+                        color: Color(0xFF6B5847),
+                        fontSize: 13.5,
+                        height: 1.3,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: 220,
-                height: 42,
-                padding: const EdgeInsets.only(left: 12, right: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x12000000),
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _exploreSearchController,
-                        textInputAction: TextInputAction.search,
-                        onSubmitted: (value) => _openPropertySearch(
-                          query: value,
-                          title: 'Jelajah Properti',
-                        ),
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          hintText: 'Search',
-                          hintStyle: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => _openPropertySearch(
-                        query: _exploreSearchController.text,
-                        title: 'Jelajah Properti',
-                      ),
-                      icon: const Icon(
-                        Icons.search_rounded,
-                        size: 20,
-                        color: Color(0xFF2F2318),
-                      ),
-                      padding: EdgeInsets.zero,
                     ),
                   ],
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE8D0B6)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x12000000),
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _exploreSearchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (value) => _openPropertySearch(
+                      query: value,
+                      title: 'Jelajah Properti',
+                    ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      hintText: 'Cari properti',
+                      hintStyle: TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => _openPropertySearch(
+                    query: _exploreSearchController.text,
+                    title: 'Jelajah Properti',
+                  ),
+                  icon: const Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: Color(0xFF2F2318),
+                  ),
+                  padding: EdgeInsets.zero,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           SizedBox(

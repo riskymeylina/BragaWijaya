@@ -22,7 +22,8 @@ class LoginSocialButton extends StatelessWidget {
           width: 20,
           height: 20,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => const Icon(Icons.login, color: Colors.black87, size: 20),
+          errorBuilder: (_, __, ___) =>
+              const Icon(Icons.login, color: Colors.black87, size: 20),
         ),
         label: Text(
           label,

@@ -29,7 +29,10 @@ class BuyerProfileService {
     final session = await _authService.restoreSession();
     final token = (session?['token'] ?? '').toString();
     if (token.isEmpty) {
-      return const ApiResponse(statusCode: 401, body: '{"message":"Sesi tidak valid"}');
+      return const ApiResponse(
+        statusCode: 401,
+        body: '{"message":"Sesi tidak valid"}',
+      );
     }
 
     try {
@@ -57,7 +60,10 @@ class BuyerProfileService {
     final session = await _authService.restoreSession();
     final token = (session?['token'] ?? '').toString();
     if (token.isEmpty) {
-      return const ApiResponse(statusCode: 401, body: '{"message":"Sesi tidak valid"}');
+      return const ApiResponse(
+        statusCode: 401,
+        body: '{"message":"Sesi tidak valid"}',
+      );
     }
 
     try {
@@ -100,7 +106,9 @@ class BuyerProfileService {
 
     try {
       final response = await http.patch(
-        Uri.parse('${AuthService.serverBaseUrl}/api/auth/buyer-profile/address'),
+        Uri.parse(
+          '${AuthService.serverBaseUrl}/api/auth/buyer-profile/address',
+        ),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -133,7 +141,9 @@ class BuyerProfileService {
 
     try {
       final response = await http.patch(
-        Uri.parse('${AuthService.serverBaseUrl}/api/auth/buyer-profile/contact'),
+        Uri.parse(
+          '${AuthService.serverBaseUrl}/api/auth/buyer-profile/contact',
+        ),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -173,7 +183,10 @@ class BuyerProfileService {
     final json = _decodeJsonObject(body);
     final user = _decodeNullableUser(json['user']);
     if (user != null) {
-      await _authService.updateSessionUser(user, sessionState: SessionState.verified);
+      await _authService.updateSessionUser(
+        user,
+        sessionState: SessionState.verified,
+      );
     }
   }
 

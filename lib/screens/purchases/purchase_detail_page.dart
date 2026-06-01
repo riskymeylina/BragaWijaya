@@ -211,38 +211,106 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
         _SectionCard(
           title: 'Bukti & Verifikasi',
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _DetailRow(
-                label: 'Bukti pembayaran',
-                value: order.paymentProofUrl ?? '-',
-              ),
-              _DetailRow(
-                label: 'Diunggah',
-                value: _formatDate(order.paymentProofUploadedAt),
-              ),
-              _DetailRow(
-                label: 'Diproses oleh',
-                value: order.processedByName ?? '-',
-              ),
-              _DetailRow(
-                label: 'Tanggal proses',
-                value: _formatDate(order.processedAt),
-              ),
-              _DetailRow(
-                label: 'Alasan penolakan',
-                value: order.rejectionReason ?? '-',
+              _ProofMetaGrid(
+                uploadedAt: _formatDate(order.paymentProofUploadedAt),
+                processedBy: order.processedByName ?? '-',
+                processedAt: _formatDate(order.processedAt),
+                rejectionReason: order.rejectionReason,
               ),
               if (order.paymentProofUrl != null) ...[
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
-                    order.paymentProofUrl!,
-                    height: 220,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        const _ImageFallback(height: 160),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: () => _showProofFullScreen(order.paymentProofUrl!),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFBF7),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFE9D7BF)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFE8C7),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.image_search_rounded,
+                                color: Color(0xFF8F4E1E),
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Bukti Pembayaran',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w900,
+                                      color: Color(0xFF3A2B1F),
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Ketuk gambar untuk melihat detail penuh',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF8A6A48),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.open_in_full_rounded,
+                              size: 18,
+                              color: Color(0xFF8A6A48),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(
+                            order.paymentProofUrl!,
+                            height: 220,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const _ImageFallback(height: 160),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBF7),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFFE9D7BF)),
+                  ),
+                  child: const Text(
+                    'Bukti pembayaran belum diunggah.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF7A6552),
+                    ),
                   ),
                 ),
               ],
@@ -297,6 +365,42 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
       builder: (_) => _BuyerDetailSheet(
         order: order,
         total: _formatPrice(order.payableAmount),
+      ),
+    );
+  }
+
+  void _showProofFullScreen(String url) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              child: Center(
+                child: Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Text(
+                      'Gagal memuat gambar',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                onPressed: () => Navigator.pop(ctx),
+                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -649,6 +753,111 @@ class _DetailRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _ProofMetaGrid extends StatelessWidget {
+  final String uploadedAt;
+  final String processedBy;
+  final String processedAt;
+  final String? rejectionReason;
+
+  const _ProofMetaGrid({
+    required this.uploadedAt,
+    required this.processedBy,
+    required this.processedAt,
+    required this.rejectionReason,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDF8F1),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFF0E1D2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _ProofMetaChip(label: 'Diunggah', value: uploadedAt),
+              _ProofMetaChip(label: 'Diproses oleh', value: processedBy),
+              _ProofMetaChip(label: 'Tanggal proses', value: processedAt),
+            ],
+          ),
+          if ((rejectionReason ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _ProofMetaChip(
+              label: 'Alasan penolakan',
+              value: rejectionReason!,
+              fullWidth: true,
+              emphasize: true,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ProofMetaChip extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool fullWidth;
+  final bool emphasize;
+
+  const _ProofMetaChip({
+    required this.label,
+    required this.value,
+    this.fullWidth = false,
+    this.emphasize = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Container(
+      width: fullWidth ? double.infinity : null,
+      constraints: const BoxConstraints(minWidth: 140),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE8DACA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF8A6A48),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value.trim().isEmpty ? '-' : value,
+            maxLines: emphasize ? 3 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: emphasize ? 13 : 12,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF3A2B1F),
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return fullWidth ? content : IntrinsicWidth(child: content);
   }
 }
 

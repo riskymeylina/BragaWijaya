@@ -35,25 +35,25 @@ SELECT
   seed.sort_order
 FROM properties p
 JOIN (
-  SELECT 'royal-merit-lodge' AS slug, '/uploads/properties/image-inside.jpg' AS image_url, 'Kamar Tidur Utama' AS title, 'Area istirahat dengan pencahayaan alami' AS subtitle, 'Luas kamar 24 m2' AS detail_primary, 'Lemari built-in + AC' AS detail_secondary, 1 AS sort_order
+  SELECT 'royal-merit-lodge' AS slug, '/uploads/properties/splash.jpg' AS image_url, 'Kamar Tidur Utama' AS title, 'Area istirahat dengan pencahayaan alami' AS subtitle, 'Luas kamar 24 m2' AS detail_primary, 'Lemari built-in + AC' AS detail_secondary, 1 AS sort_order
   UNION ALL
-  SELECT 'royal-merit-lodge', '/uploads/properties/Thumnails.jpg', 'Kamar Mandi' AS title, 'Fasilitas sanitasi modern' AS subtitle, 'Luas kamar mandi 8 m2' AS detail_primary, 'Shower air panas + vanity' AS detail_secondary, 2 AS sort_order
+  SELECT 'royal-merit-lodge', '/uploads/properties/splash.jpg', 'Kamar Mandi' AS title, 'Fasilitas sanitasi modern' AS subtitle, 'Luas kamar mandi 8 m2' AS detail_primary, 'Shower air panas + vanity' AS detail_secondary, 2 AS sort_order
   UNION ALL
-  SELECT 'cluster-sunrise-residence', '/uploads/properties/image-inside.jpg', 'Ruang Keluarga' AS title, 'Area kumpul keluarga yang lega' AS subtitle, 'Konsep open space' AS detail_primary, 'Terhubung ke area makan' AS detail_secondary, 1 AS sort_order
+  SELECT 'cluster-sunrise-residence', '/uploads/properties/splash.jpg', 'Ruang Keluarga' AS title, 'Area kumpul keluarga yang lega' AS subtitle, 'Konsep open space' AS detail_primary, 'Terhubung ke area makan' AS detail_secondary, 1 AS sort_order
   UNION ALL
-  SELECT 'cluster-sunrise-residence', '/uploads/properties/Thumnails.jpg', 'Kamar Mandi Dalam' AS title, 'Finishing modern minimalis' AS subtitle, 'Ventilasi alami' AS detail_primary, 'Keramik anti slip' AS detail_secondary, 2 AS sort_order
+  SELECT 'cluster-sunrise-residence', '/uploads/properties/splash.jpg', 'Kamar Mandi Dalam' AS title, 'Finishing modern minimalis' AS subtitle, 'Ventilasi alami' AS detail_primary, 'Keramik anti slip' AS detail_secondary, 2 AS sort_order
   UNION ALL
-  SELECT 'villa-green-valley', '/uploads/properties/image-inside.jpg', 'Teras Panorama' AS title, 'View bukit dan taman hijau' AS subtitle, 'Cocok untuk area santai' AS detail_primary, 'Akses langsung dari living room' AS detail_secondary, 1 AS sort_order
+  SELECT 'villa-green-valley', '/uploads/properties/splash.jpg', 'Teras Panorama' AS title, 'View bukit dan taman hijau' AS subtitle, 'Cocok untuk area santai' AS detail_primary, 'Akses langsung dari living room' AS detail_secondary, 1 AS sort_order
   UNION ALL
-  SELECT 'villa-green-valley', '/uploads/properties/Thumnails.jpg', 'Master Bathroom' AS title, 'Nuansa resort privat' AS subtitle, 'Area kering dan basah terpisah' AS detail_primary, 'Dilengkapi water heater' AS detail_secondary, 2 AS sort_order
+  SELECT 'villa-green-valley', '/uploads/properties/splash.jpg', 'Master Bathroom' AS title, 'Nuansa resort privat' AS subtitle, 'Area kering dan basah terpisah' AS detail_primary, 'Dilengkapi water heater' AS detail_secondary, 2 AS sort_order
   UNION ALL
-  SELECT 'ruko-prime-bisnis', '/uploads/properties/image-inside.jpg', 'Area Usaha Lantai Dasar' AS title, 'Ruang display depan jalan utama' AS subtitle, 'Lebar muka optimal' AS detail_primary, 'Akses bongkar muat mudah' AS detail_secondary, 1 AS sort_order
+  SELECT 'ruko-prime-bisnis', '/uploads/properties/splash.jpg', 'Area Usaha Lantai Dasar' AS title, 'Ruang display depan jalan utama' AS subtitle, 'Lebar muka optimal' AS detail_primary, 'Akses bongkar muat mudah' AS detail_secondary, 1 AS sort_order
   UNION ALL
-  SELECT 'ruko-prime-bisnis', '/uploads/properties/Thumnails.jpg', 'Ruang Kantor' AS title, 'Area operasional staf' AS subtitle, 'Sirkulasi udara baik' AS detail_primary, 'Siap untuk jaringan internet' AS detail_secondary, 2 AS sort_order
+  SELECT 'ruko-prime-bisnis', '/uploads/properties/splash.jpg', 'Ruang Kantor' AS title, 'Area operasional staf' AS subtitle, 'Sirkulasi udara baik' AS detail_primary, 'Siap untuk jaringan internet' AS detail_secondary, 2 AS sort_order
   UNION ALL
-  SELECT 'kost-urban-living', '/uploads/properties/image-inside.jpg', 'Kamar Kost' AS title, 'Kamar privat untuk mahasiswa/profesional' AS subtitle, 'Luas efektif 12 m2' AS detail_primary, 'Kasur + meja kerja' AS detail_secondary, 1 AS sort_order
+  SELECT 'kost-urban-living', '/uploads/properties/splash.jpg', 'Kamar Kost' AS title, 'Kamar privat untuk mahasiswa/profesional' AS subtitle, 'Luas efektif 12 m2' AS detail_primary, 'Kasur + meja kerja' AS detail_secondary, 1 AS sort_order
   UNION ALL
-  SELECT 'kost-urban-living', '/uploads/properties/Thumnails.jpg', 'Kamar Mandi' AS title, 'Kamar mandi bersih dan fungsional' AS subtitle, 'Sistem air lancar' AS detail_primary, 'Dilengkapi exhaust fan' AS detail_secondary, 2 AS sort_order
+  SELECT 'kost-urban-living', '/uploads/properties/splash.jpg', 'Kamar Mandi' AS title, 'Kamar mandi bersih dan fungsional' AS subtitle, 'Sistem air lancar' AS detail_primary, 'Dilengkapi exhaust fan' AS detail_secondary, 2 AS sort_order
 ) AS seed
   ON seed.slug = p.slug
 WHERE NOT EXISTS (

@@ -21,7 +21,8 @@ class FormSection extends StatefulWidget {
   State<FormSection> createState() => _FormSectionState();
 }
 
-class _FormSectionState extends State<FormSection> with TickerProviderStateMixin {
+class _FormSectionState extends State<FormSection>
+    with TickerProviderStateMixin {
   late AnimationController _fadeController;
   late AnimationController _slideController;
   late Animation<double> _fadeAnimation;
@@ -41,13 +42,15 @@ class _FormSectionState extends State<FormSection> with TickerProviderStateMixin
       vsync: this,
     );
 
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
 
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-      CurvedAnimation(parent: _slideController, curve: Curves.easeOut),
-    );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.2),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _slideController, curve: Curves.easeOut));
 
     Future.delayed(const Duration(milliseconds: 100), () {
       if (mounted) {
@@ -91,7 +94,9 @@ class _FormSectionState extends State<FormSection> with TickerProviderStateMixin
                             height: 40,
                             decoration: BoxDecoration(
                               color: PurchaseTheme.orangeBg,
-                              borderRadius: BorderRadius.circular(PurchaseTheme.radiusSmall),
+                              borderRadius: BorderRadius.circular(
+                                PurchaseTheme.radiusSmall,
+                              ),
                             ),
                             child: Icon(
                               widget.icon,
@@ -123,10 +128,7 @@ class _FormSectionState extends State<FormSection> with TickerProviderStateMixin
                       ),
                     ),
                     // Divider
-                    Container(
-                      height: 1,
-                      color: PurchaseTheme.lightBorder,
-                    ),
+                    Container(height: 1, color: PurchaseTheme.lightBorder),
                     // Content
                     Container(
                       padding: const EdgeInsets.all(PurchaseTheme.spacing16),
@@ -138,8 +140,7 @@ class _FormSectionState extends State<FormSection> with TickerProviderStateMixin
             ),
           ),
         ),
-        if (widget.showDivider)
-          const SizedBox(height: PurchaseTheme.spacing16),
+        if (widget.showDivider) const SizedBox(height: PurchaseTheme.spacing16),
       ],
     );
   }

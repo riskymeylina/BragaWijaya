@@ -22,10 +22,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     6,
     (_) => TextEditingController(),
   );
-  final List<FocusNode> _digitFocusNodes = List.generate(
-    6,
-    (_) => FocusNode(),
-  );
+  final List<FocusNode> _digitFocusNodes = List.generate(6, (_) => FocusNode());
 
   bool _isLoading = false;
   bool _isResending = false;
@@ -76,7 +73,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     final code = _codeValue().trim();
 
     if (email.isEmpty) {
-      showAuthSnackBar(context, 'Email reset password tidak ditemukan', isError: true);
+      showAuthSnackBar(
+        context,
+        'Email reset password tidak ditemukan',
+        isError: true,
+      );
       return;
     }
 
@@ -108,7 +109,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       }
     } catch (_) {
       if (!mounted) return;
-      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
+      showAuthSnackBar(
+        context,
+        'Tidak dapat terhubung ke backend',
+        isError: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -119,7 +124,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   Future<void> _resendCode() async {
     final email = _resolveEmail();
     if (email.isEmpty) {
-      showAuthSnackBar(context, 'Email reset password tidak ditemukan', isError: true);
+      showAuthSnackBar(
+        context,
+        'Email reset password tidak ditemukan',
+        isError: true,
+      );
       return;
     }
 
@@ -129,10 +138,17 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       final response = await _authService.forgotPassword(email);
       final data = jsonDecode(response.body);
       if (!mounted) return;
-      showAuthSnackBar(context, (data['message'] ?? 'Kode verifikasi telah dikirim ulang').toString());
+      showAuthSnackBar(
+        context,
+        (data['message'] ?? 'Kode verifikasi telah dikirim ulang').toString(),
+      );
     } catch (_) {
       if (!mounted) return;
-      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
+      showAuthSnackBar(
+        context,
+        'Tidak dapat terhubung ke backend',
+        isError: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _isResending = false);
@@ -185,7 +201,9 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
               ),
             ),
             child: Text(
-              _isResending ? 'Mengirim ulang...' : 'Belum menerima kode? Kirim ulang',
+              _isResending
+                  ? 'Mengirim ulang...'
+                  : 'Belum menerima kode? Kirim ulang',
               textAlign: TextAlign.center,
             ),
           ),

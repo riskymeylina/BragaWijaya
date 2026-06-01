@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:photo_view/photo_view.dart';
+import 'package:photo_view/photo_view_gallery.dart';
 
 import '../../models/property_model.dart';
 import '../../services/liked_properties_store.dart';
@@ -130,22 +133,30 @@ class _PropertyDetailContent extends StatelessWidget {
   List<_GalleryItem> get _galleryItems {
     final fromApi = property.gallery
         .where((item) => item.imageUrl.trim().isNotEmpty)
+        .toList();
+
+    final mappedFromApi = fromApi
+        .asMap()
+        .entries
         .map(
-          (item) => _GalleryItem(
-            source: item.imageUrl,
-            title: item.title.isNotEmpty ? item.title : 'Gallery Properti',
-            subtitle: item.subtitle.isNotEmpty
-                ? item.subtitle
-                : 'Detail visual properti',
-            details: item.details.isNotEmpty
-                ? item.details
+          (entry) => _GalleryItem(
+            source: entry.value.imageUrl,
+            assetPath: _resolveGalleryAssetPath(
+              entry.value.title,
+              entry.value.subtitle,
+              entry.key,
+            ),
+            title: _resolveGalleryTitle(entry.value, entry.key),
+            subtitle: _resolveGallerySubtitle(entry.value),
+            details: entry.value.details.isNotEmpty
+                ? entry.value.details
                 : const ['Detail belum tersedia'],
           ),
         )
         .toList();
 
-    if (fromApi.isNotEmpty) {
-      return fromApi;
+    if (mappedFromApi.isNotEmpty) {
+      return mappedFromApi;
     }
 
     final fallbackItems = <_GalleryItem>[];
@@ -154,8 +165,9 @@ class _PropertyDetailContent extends StatelessWidget {
       fallbackItems.add(
         _GalleryItem(
           source: property.imageUrl,
-          title: 'Gambar Properti',
-          subtitle: 'Foto utama dari properti',
+          assetPath: 'assets/images/home atas.jpg',
+          title: 'Tampak Depan',
+          subtitle: 'Visual utama properti',
           details: const ['Data gallery belum diisi di backend'],
         ),
       );
@@ -165,7 +177,8 @@ class _PropertyDetailContent extends StatelessWidget {
       fallbackItems.add(
         _GalleryItem(
           source: property.thumbnailUrl,
-          title: 'Thumbnail Properti',
+          assetPath: 'assets/images/home.jpg',
+          title: 'Ruang Tamu',
           subtitle: 'Foto tambahan dari properti',
           details: const ['Silakan update data gallery pada backend'],
         ),
@@ -173,6 +186,62 @@ class _PropertyDetailContent extends StatelessWidget {
     }
 
     return fallbackItems;
+  }
+
+  void _openFullScreenGallery(BuildContext context, int initialIndex) {
+    final items = _galleryItems;
+    if (items.isEmpty) return;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          insetPadding: EdgeInsets.zero,
+          backgroundColor: Colors.black,
+          child: Stack(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                height: double.infinity,
+                child: PhotoViewGallery.builder(
+                  itemCount: items.length,
+                  pageController: PageController(initialPage: initialIndex),
+                  builder: (context, index) {
+                    final item = items[index];
+                    return PhotoViewGalleryPageOptions(
+                      imageProvider: item.imageProvider,
+                      heroAttributes: PhotoViewHeroAttributes(
+                        tag: '${item.source}-$index',
+                      ),
+                    );
+                  },
+                  backgroundDecoration: const BoxDecoration(color: Colors.black),
+                ),
+              ),
+              Positioned(
+                top: 16,
+                left: 16,
+                child: SafeArea(
+                  child: Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(),
+                    elevation: 6,
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: Color(0xFF1E2B5B),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -191,18 +260,39 @@ class _PropertyDetailContent extends StatelessWidget {
                       bottomLeft: Radius.circular(28),
                       bottomRight: Radius.circular(28),
                     ),
-                    child: Image.network(
-                      property.imageUrl,
-                      width: double.infinity,
-                      height: 340,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                    child: GestureDetector(
+                      onTap: () {
+                        if (property.imageUrl.trim().isEmpty) return;
+                        showDialog(
+                          context: context,
+                          builder: (_) => Dialog(
+                            insetPadding: EdgeInsets.zero,
+                            backgroundColor: Colors.black,
+                            child: PhotoView(
+                              imageProvider: CachedNetworkImageProvider(property.imageUrl),
+                              backgroundDecoration: const BoxDecoration(color: Colors.black),
+                            ),
+                          ),
+                        );
+                      },
+                      child: CachedNetworkImage(
+                        imageUrl: property.imageUrl,
                         width: double.infinity,
                         height: 340,
-                        color: const Color(0xFFEADCCB),
-                        child: const Icon(
-                          Icons.image_not_supported_rounded,
-                          size: 48,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => Container(
+                          width: double.infinity,
+                          height: 340,
+                          color: const Color(0xFFEADCCB),
+                        ),
+                        errorWidget: (_, __, ___) => Container(
+                          width: double.infinity,
+                          height: 340,
+                          color: const Color(0xFFEADCCB),
+                          child: const Icon(
+                            Icons.image_not_supported_rounded,
+                            size: 48,
+                          ),
                         ),
                       ),
                     ),
@@ -422,8 +512,7 @@ class _PropertyDetailContent extends StatelessWidget {
 
                             return _GalleryThumbnail(
                               item: galleryItem,
-                              onTap: () =>
-                                  _showGalleryPreview(context, galleryItem),
+                              onTap: () => _openFullScreenGallery(context, index),
                             );
                           },
                         ),
@@ -504,9 +593,11 @@ class _PropertyDetailContent extends StatelessWidget {
                 child: SizedBox(
                   height: 56,
                   child: ElevatedButton(
-                      onPressed: property.status == 'sold' || property.status == 'archived'
-                          ? null
-                          : () => _showPurchaseConfirmation(context),
+                    onPressed:
+                        property.status == 'sold' ||
+                            property.status == 'archived'
+                        ? null
+                        : () => _showPurchaseConfirmation(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1E2B5B),
                       foregroundColor: Colors.white,
@@ -610,12 +701,17 @@ class _PropertyDetailContent extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            property.thumbnailUrl,
+                          child: CachedNetworkImage(
+                            imageUrl: property.thumbnailUrl,
                             width: 54,
                             height: 54,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
+                            placeholder: (_, __) => Container(
+                              width: 54,
+                              height: 54,
+                              color: const Color(0xFFEADCCB),
+                            ),
+                            errorWidget: (_, __, ___) => Container(
                               width: 54,
                               height: 54,
                               color: const Color(0xFFEADCCB),
@@ -775,8 +871,8 @@ class _PropertyDetailContent extends StatelessWidget {
                           SizedBox(
                             width: double.infinity,
                             height: 320,
-                            child: Image.network(
-                              item.source,
+                            child: Image(
+                              image: item.imageProvider,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) =>
                                   _GalleryImageFallback(title: item.title),
@@ -875,13 +971,13 @@ class _StatusChip extends StatelessWidget {
     final backgroundColor = isSold
         ? const Color(0xFFE7D8CF)
         : isBooking
-            ? const Color(0xFFFFE7C2)
-            : const Color(0xFFDDF0D8);
+        ? const Color(0xFFFFE7C2)
+        : const Color(0xFFDDF0D8);
     final textColor = isSold
         ? const Color(0xFF7A4D3A)
         : isBooking
-            ? const Color(0xFF8E4E16)
-            : const Color(0xFF2D6A30);
+        ? const Color(0xFF8E4E16)
+        : const Color(0xFF2D6A30);
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -907,15 +1003,26 @@ class _StatusChip extends StatelessWidget {
 class _GalleryItem {
   const _GalleryItem({
     required this.source,
+    required this.assetPath,
     required this.title,
     required this.subtitle,
     required this.details,
   });
 
   final String source;
+  final String? assetPath;
   final String title;
   final String subtitle;
   final List<String> details;
+
+  ImageProvider get imageProvider {
+    final asset = assetPath;
+    if (asset != null) {
+      return AssetImage(asset);
+    }
+
+    return CachedNetworkImageProvider(source);
+  }
 }
 
 class _GalleryThumbnail extends StatelessWidget {
@@ -937,8 +1044,8 @@ class _GalleryThumbnail extends StatelessWidget {
             width: 88,
             height: 88,
             color: const Color(0xFFEAE5DD),
-            child: Image.network(
-              item.source,
+            child: Image(
+              image: item.imageProvider,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
                   const Icon(Icons.image_rounded, color: Color(0xFF8B8277)),
@@ -947,6 +1054,176 @@ class _GalleryThumbnail extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+extension _PropertyGalleryAssets on _PropertyDetailContent {
+  String _resolveGalleryTitle(PropertyGalleryItem item, int index) {
+    final normalized = '${item.title} ${item.subtitle}'.toLowerCase();
+
+    if (normalized.contains('kamar mandi')) {
+      return 'Kamar Mandi';
+    }
+
+    if (normalized.contains('dapur')) {
+      return 'Dapur';
+    }
+
+    if (normalized.contains('ruang keluarga') ||
+        normalized.contains('keluarga')) {
+      return 'Ruang Keluarga';
+    }
+
+    if (normalized.contains('ruang tamu')) {
+      return 'Ruang Tamu';
+    }
+
+    if (normalized.contains('kamar tidur')) {
+      if (normalized.contains('2') || index == 2) {
+        return 'Kamar Tidur 2';
+      }
+
+      if (normalized.contains('utama') || index == 1) {
+        return 'Kamar Tidur 1';
+      }
+
+      return 'Kamar Tidur';
+    }
+
+    if (normalized.contains('halaman') || normalized.contains('taman')) {
+      return 'Halaman';
+    }
+
+    if (normalized.contains('tampak depan') ||
+        normalized.contains('tampilan depan') ||
+        normalized.contains('eksterior')) {
+      return 'Tampak Depan';
+    }
+
+    return item.title.isNotEmpty ? item.title : 'Gallery Properti';
+  }
+
+  String _resolveGallerySubtitle(PropertyGalleryItem item) {
+    final normalized = '${item.title} ${item.subtitle}'.toLowerCase();
+
+    if (normalized.contains('kamar tidur')) {
+      return 'Area istirahat yang sesuai dengan aset ruangan';
+    }
+
+    if (normalized.contains('kamar mandi')) {
+      return 'Ruang mandi sesuai data properti';
+    }
+
+    if (normalized.contains('dapur')) {
+      return 'Area memasak sesuai data properti';
+    }
+
+    if (normalized.contains('ruang keluarga')) {
+      return 'Area kumpul keluarga yang lebih lega';
+    }
+
+    if (normalized.contains('ruang tamu')) {
+      return 'Area menerima tamu dan bersantai';
+    }
+
+    if (normalized.contains('tampak depan') ||
+        normalized.contains('tampilan depan') ||
+        normalized.contains('eksterior')) {
+      return 'Visual utama properti';
+    }
+
+    return item.subtitle.isNotEmpty ? item.subtitle : 'Detail visual properti';
+  }
+
+  String? _resolveGalleryAssetPath(
+    String title,
+    String subtitle,
+    int index,
+  ) {
+    final normalized = '$title $subtitle'.toLowerCase();
+
+    if (normalized.contains('tampak depan') ||
+        normalized.contains('tampilan depan') ||
+        normalized.contains('eksterior')) {
+      return 'assets/images/home atas.jpg';
+    }
+
+    if (normalized.contains('kamar mandi')) {
+      return 'assets/images/kamar mandi.jpg';
+    }
+
+    if (normalized.contains('dapur')) {
+      return 'assets/images/dapur.jpg';
+    }
+
+    if (normalized.contains('ruang keluarga') ||
+        normalized.contains('keluarga')) {
+      return 'assets/images/ruang eluarga.jpg';
+    }
+
+    if (normalized.contains('ruang tamu')) {
+      return 'assets/images/ruang tamu.jpg';
+    }
+
+    if (normalized.contains('halaman') || normalized.contains('taman')) {
+      return 'assets/images/home.jpg';
+    }
+
+    if (normalized.contains('kamar tidur')) {
+      if (normalized.contains('2') || index == 3 || index % 2 == 1) {
+        return 'assets/images/kamar tidur 2.jpg';
+      }
+
+      if (normalized.contains('1') || index == 2) {
+        return 'assets/images/kamar tidur 1.jpg';
+      }
+
+      if (property.bedrooms != null && property.bedrooms! > 2 && index >= 6) {
+        return 'assets/images/kamar tidur 2.jpg';
+      }
+
+      return 'assets/images/kamar tidur 1.jpg';
+    }
+
+    if (normalized.contains('interior')) {
+      switch (index) {
+        case 1:
+          return 'assets/images/ruang tamu.jpg';
+        case 2:
+          return 'assets/images/kamar tidur 1.jpg';
+        case 3:
+          return 'assets/images/kamar tidur 2.jpg';
+        case 4:
+          return 'assets/images/dapur.jpg';
+        case 5:
+          return 'assets/images/kamar mandi.jpg';
+        case 6:
+          return 'assets/images/ruang eluarga.jpg';
+        default:
+          return 'assets/images/ruang tamu.jpg';
+      }
+    }
+
+    switch (index) {
+      case 0:
+        return 'assets/images/home atas.jpg';
+      case 1:
+        return 'assets/images/ruang tamu.jpg';
+      case 2:
+        return 'assets/images/kamar tidur 1.jpg';
+      case 3:
+        return 'assets/images/kamar tidur 2.jpg';
+      case 4:
+        return 'assets/images/dapur.jpg';
+      case 5:
+        return 'assets/images/kamar mandi.jpg';
+      case 6:
+        return 'assets/images/ruang eluarga.jpg';
+      default:
+        return 'assets/images/home.jpg';
+    }
+
+    return null;
   }
 }
 

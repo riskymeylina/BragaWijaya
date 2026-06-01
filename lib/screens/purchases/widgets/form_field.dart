@@ -96,7 +96,8 @@ class _FormFieldState extends State<FormField> with TickerProviderStateMixin {
 
     if (digits.isEmpty) return '';
     if (digits.length <= 2) return digits;
-    if (digits.length <= 5) return '${digits.substring(0, 2)}${digits.substring(2)}';
+    if (digits.length <= 5)
+      return '${digits.substring(0, 2)}${digits.substring(2)}';
     if (digits.length <= 8) {
       return '${digits.substring(0, 2)} ${digits.substring(2, 5)} ${digits.substring(5)}';
     }
@@ -129,10 +130,7 @@ class _FormFieldState extends State<FormField> with TickerProviderStateMixin {
         // Label with required indicator
         Row(
           children: [
-            Text(
-              widget.label,
-              style: PurchaseTheme.body,
-            ),
+            Text(widget.label, style: PurchaseTheme.body),
             if (widget.isRequired)
               const Text(
                 '*',
@@ -178,7 +176,10 @@ class _FormFieldState extends State<FormField> with TickerProviderStateMixin {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
-              borderSide: const BorderSide(color: PurchaseTheme.cream, width: 2),
+              borderSide: const BorderSide(
+                color: PurchaseTheme.cream,
+                width: 2,
+              ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
@@ -186,7 +187,10 @@ class _FormFieldState extends State<FormField> with TickerProviderStateMixin {
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
-              borderSide: const BorderSide(color: PurchaseTheme.error, width: 2),
+              borderSide: const BorderSide(
+                color: PurchaseTheme.error,
+                width: 2,
+              ),
             ),
             suffixIcon: _isValid
                 ? ScaleTransition(
@@ -201,18 +205,18 @@ class _FormFieldState extends State<FormField> with TickerProviderStateMixin {
                     ),
                   )
                 : _errorMessage != null
-                    ? ScaleTransition(
-                        scale: _validationScale,
-                        child: FadeTransition(
-                          opacity: _validationOpacity,
-                          child: const Icon(
-                            Icons.cancel_rounded,
-                            color: PurchaseTheme.error,
-                            size: PurchaseTheme.iconStandard,
-                          ),
-                        ),
-                      )
-                    : null,
+                ? ScaleTransition(
+                    scale: _validationScale,
+                    child: FadeTransition(
+                      opacity: _validationOpacity,
+                      child: const Icon(
+                        Icons.cancel_rounded,
+                        color: PurchaseTheme.error,
+                        size: PurchaseTheme.iconStandard,
+                      ),
+                    ),
+                  )
+                : null,
           ),
         ),
 

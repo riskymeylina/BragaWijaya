@@ -35,7 +35,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (_emailController.text.isEmpty || _passController.text.isEmpty) {
-      showAuthSnackBar(context, 'Email dan Password wajib diisi', isError: true);
+      showAuthSnackBar(
+        context,
+        'Email dan Password wajib diisi',
+        isError: true,
+      );
       return;
     }
 
@@ -88,7 +92,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return AuthPageScaffold(
       headerImagePath: 'assets/images/3.jpg',
       title: 'Masuk ke Akun Penjualan Properti',
-      subtitle: 'Selamat datang kembali! Kelola penjualan properti Anda dengan mudah.',
+      subtitle:
+          'Selamat datang kembali! Kelola penjualan properti Anda dengan mudah.',
       footer: AuthFooterLink(
         prefixText: 'Belum punya akun? ',
         actionText: 'Daftar sekarang',
@@ -103,7 +108,10 @@ class _LoginScreenState extends State<LoginScreen> {
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             borderRadius: 30,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 20,
+            ),
           ),
           const SizedBox(height: 20),
           const AuthFieldLabel(text: 'Kata Sandi', isRequired: true),
@@ -116,7 +124,10 @@ class _LoginScreenState extends State<LoginScreen> {
               setState(() => _isPasswordVisible = !_isPasswordVisible);
             },
             borderRadius: 30,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 20,
+            ),
           ),
           Align(
             alignment: Alignment.centerRight,
@@ -124,10 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: () => Navigator.pushNamed(context, '/forgot'),
               child: const Text(
                 'Lupa Kata Sandi?',
-                style: TextStyle(
-                  color: Colors.black87,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.black87, fontSize: 14),
               ),
             ),
           ),

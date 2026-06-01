@@ -63,7 +63,10 @@ class LikedPropertiesSection extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF1DD),
                       borderRadius: BorderRadius.circular(999),
@@ -87,7 +90,8 @@ class LikedPropertiesSection extends StatelessWidget {
                   property: likedProperties.first,
                   propertyService: propertyService,
                   onTap: () => onOpenPropertyDetail(likedProperties.first),
-                  onUnlike: () => likedPropertiesStore.toggle(likedProperties.first),
+                  onUnlike: () =>
+                      likedPropertiesStore.toggle(likedProperties.first),
                 ),
                 const SizedBox(height: 18),
                 const Text(
@@ -219,7 +223,9 @@ class _RecentLikedCard extends StatelessWidget {
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             child: Image.network(
-              property.imageUrl.isNotEmpty ? property.imageUrl : property.thumbnailUrl,
+              property.imageUrl.isNotEmpty
+                  ? property.imageUrl
+                  : property.thumbnailUrl,
               width: double.infinity,
               height: 140,
               fit: BoxFit.cover,
@@ -306,7 +312,9 @@ class _RecentLikedCard extends StatelessWidget {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF8C4E1F),
                           side: const BorderSide(color: Color(0xFFE7D9C8)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         icon: const Icon(Icons.open_in_new_rounded, size: 18),
@@ -324,7 +332,9 @@ class _RecentLikedCard extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: const Color(0xFFF3E0CC),
                           foregroundColor: const Color(0xFF8C4E1F),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                         ),
                         icon: const Icon(Icons.favorite_rounded, size: 18),
@@ -405,7 +415,10 @@ class _LikedHistoryTile extends StatelessWidget {
                     width: 58,
                     height: 58,
                     color: const Color(0xFFEEDFCF),
-                    child: const Icon(Icons.image_not_supported_rounded, size: 20),
+                    child: const Icon(
+                      Icons.image_not_supported_rounded,
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
@@ -457,7 +470,9 @@ class _LikedHistoryTile extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     backgroundColor: const Color(0xFFF3E0CC),
                     foregroundColor: const Color(0xFF8C4E1F),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     elevation: 0,
                   ),
                   child: const Icon(Icons.favorite_rounded, size: 18),

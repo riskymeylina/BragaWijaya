@@ -115,7 +115,9 @@ class _BuyerContactPageState extends State<BuyerContactPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -145,11 +147,19 @@ class _BuyerContactPageState extends State<BuyerContactPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_errorMessage!, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+                Text(
+                  _errorMessage!,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF6D5540),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _loadProfile,
-                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8E4E16)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF8E4E16),
+                  ),
                   child: const Text('Coba lagi'),
                 ),
               ],
@@ -166,7 +176,11 @@ class _BuyerContactPageState extends State<BuyerContactPage> {
           title: 'Kontak utama',
           child: Text(
             'Gunakan data kontak aktif agar tim dapat menghubungi Anda terkait survei, konsultasi, dan proses pembelian properti.',
-            style: TextStyle(fontSize: 14, color: Color(0xFF6D5540), height: 1.4),
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF6D5540),
+              height: 1.4,
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -213,15 +227,23 @@ class _BuyerContactPageState extends State<BuyerContactPage> {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF8E4E16),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: _isSaving
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
-                : const Text('Simpan Kontak', style: TextStyle(fontWeight: FontWeight.w700)),
+                : const Text(
+                    'Simpan Kontak',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
           ),
         ),
       ],

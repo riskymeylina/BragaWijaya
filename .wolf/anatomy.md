@@ -7,9 +7,10 @@
 
 - `pubspec.yaml` — Dart/Flutter package manifest (~397 tok)
 - `todo.md` — TODO: Fitur yang Belum Terimplementasi (~1331 tok)
-- `backend/migrations/0018_replace_property_dataset.sql` — replaces the property seed with PR001-PR010, backs up existing rows, and preserves relational integrity by archiving obsolete properties instead of hard-deleting referenced rows.
+- `backend/migrations/0003_create_properties.sql`, `backend/migrations/0004_sync_property_image_paths.sql`, `backend/migrations/0005_create_property_gallery_images.sql`, `backend/migrations/0018_replace_property_dataset.sql`, `backend/uploads/properties/splash.jpg` — seeded property and gallery images now point to the backend-served splash.jpg asset so the default property imagery always resolves.
+- `backend/migrations/0019_seed_property_featured_and_gallery.sql` — follow-up dataset migration that restores featured properties and seeds splash-based gallery rows for PR001-PR010 so featured lists and detail galleries are not empty.
 - `backend/src/services/purchaseService.js`, `backend/src/controllers/purchaseController.js`, `backend/src/controllers/reportController.js`, `lib/models/purchase_order_model.dart`, `lib/screens/purchases/widgets/payment_info_card.dart`, `lib/screens/purchases/widgets/staff_payment_summary_card.dart`, `lib/services/invoice_pdf_service.dart` — default transfer details now point to PT. Astana Karya Bandawasa with a Bank BCA note surfaced in API payloads and payment views.
-- `README.md`, `lib/services/app_config.dart`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/profile/AndroidManifest.xml` — dev run notes now cover emulator/phone API base URL handling and Android cleartext HTTP.
+- `README.md`, `lib/services/app_config.dart`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/profile/AndroidManifest.xml` — dev run notes now cover emulator/phone API base URL handling and Android cleartext HTTP.
 - `android/gradle.properties` — disables Kotlin incremental compilation to avoid Windows file_picker cache root mismatch during debug builds.
 - `lib/services/auth_service.dart` — auth HTTP calls now use a request timeout so login and session checks fail fast instead of spinning indefinitely on a dead backend.
 - `lib/services/app_config.dart`, `lib/main.dart` — Android emulator uses `10.0.2.2` while physical devices use the LAN IP constant in AppConfig.
@@ -49,14 +50,20 @@
 
 ## ./lib/screens/consultation/
 
+- `lib/screens/consultation/consultation_page.dart`, `lib/screens/consultation/buyer_consultation_requests_page.dart` — consultation flows keep the original mobile bottom navigation layout.
+
 
 ## ./lib/screens/notifications/
 
 - `lib/screens/notifications/notifications_page.dart` — redesigned as an inline cream/brown notification dashboard with a banner permission prompt instead of an automatic push-permission modal.
 
+## ./lib/screens/settings/
+
+- `lib/screens/settings/settings_page.dart` — settings now expose a persisted backend URL editor with a live connectivity check for physical phones.
+
 ## ./lib/screens/home/
 
-- `lib/screens/home/promo_properti_page.dart` — promo hero and summary cards now render the human-facing property status label instead of the raw backend code.
+- `lib/screens/home/home_page.dart`, `lib/screens/home/promo_properti_page.dart` — home categories now show only Rumah/Kos/Ruko in compact equal-width cards, and the promo hero and summary cards render the human-facing property status label instead of the raw backend code.
 
 
 ## ./lib/screens/like/
@@ -64,7 +71,9 @@
 
 ## ./lib/screens/property/
 
-- `lib/screens/property/property_detail_page.dart`, `lib/screens/property/property_search_page.dart` — detail and search results now show status labels and disable ordering only for sold/archived properties.
+- `lib/screens/property/property_detail_page.dart`, `lib/screens/property/property_preferences_page.dart`, `lib/screens/property/property_search_page.dart` — detail and search results now show status labels and disable ordering only for sold/archived properties, preferences now use Rumah/Kos/Ruko categories, and the detail gallery resolves room-specific Flutter assets with deterministic room-slot fallbacks.
+- `lib/screens/purchases/purchase_status_page.dart`, `lib/screens/purchases/purchase_detail_page.dart` — purchase status/detail screens now use a softer gradient layout with a polished intro banner, refined spacing, and tappable payment-proof previews without changing the transaction flow.
+- `lib/screens/purchases/purchase_detail_page.dart` — the verification section now hides the raw proof URL and uses compact metadata chips plus a cleaner proof preview card.
 
 
 ## ./lib/screens/surveys/
@@ -77,11 +86,15 @@
 
 ## ./lib/services/
 
+- `lib/services/app_config.dart`, `lib/services/auth_service.dart` — app startup now restores an optional persisted backend URL override before falling back to emulator or LAN defaults, and auth requests still fail fast with timeouts.
+
 
 ## ./lib/widgets/
 
 
 ## ./lib/widgets/home/
+
+- `lib/widgets/home/home_category_item.dart` — home category cards now use a centered three-up cream/brown layout with stronger selected-state styling.
 
 
 ## .claude/

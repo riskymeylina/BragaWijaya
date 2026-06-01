@@ -1,14 +1,14 @@
 START TRANSACTION;
 
 ALTER TABLE properties
-  ADD COLUMN IF NOT EXISTS property_code VARCHAR(20) NULL AFTER id,
-  ADD COLUMN IF NOT EXISTS facilities TEXT NULL AFTER short_description;
+  ADD COLUMN property_code VARCHAR(20) NULL AFTER id,
+  ADD COLUMN facilities TEXT NULL AFTER short_description;
 
 CREATE TABLE IF NOT EXISTS properties_backup_20260531 LIKE properties;
 INSERT INTO properties_backup_20260531 SELECT * FROM properties;
 
-SET @thumb = '/uploads/properties/default-thumb.jpg';
-SET @image = '/uploads/properties/default.jpg';
+SET @thumb = '/uploads/properties/splash.jpg';
+SET @image = '/uploads/properties/splash.jpg';
 
 INSERT INTO properties (
   property_code,

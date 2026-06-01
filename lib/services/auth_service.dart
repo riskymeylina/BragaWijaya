@@ -82,11 +82,13 @@ class AuthService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse('$_apiBaseUrl/login'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email.trim(), 'password': password}),
-      ).timeout(_requestTimeout);
+      final response = await http
+          .post(
+            Uri.parse('$_apiBaseUrl/login'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email.trim(), 'password': password}),
+          )
+          .timeout(_requestTimeout);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
@@ -119,16 +121,18 @@ class AuthService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse('$_apiBaseUrl/register'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'name': name.trim(),
-          'email': email.trim(),
-          'phone': phone.trim(),
-          'password': password,
-        }),
-      ).timeout(_requestTimeout);
+      final response = await http
+          .post(
+            Uri.parse('$_apiBaseUrl/register'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'name': name.trim(),
+              'email': email.trim(),
+              'phone': phone.trim(),
+              'password': password,
+            }),
+          )
+          .timeout(_requestTimeout);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = _decodeJsonObject(response.body);
@@ -153,11 +157,13 @@ class AuthService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse('$_apiBaseUrl/forgot-password'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email.trim()}),
-      ).timeout(_requestTimeout);
+      final response = await http
+          .post(
+            Uri.parse('$_apiBaseUrl/forgot-password'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email.trim()}),
+          )
+          .timeout(_requestTimeout);
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -177,11 +183,13 @@ class AuthService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse('$_apiBaseUrl/verify-reset-code'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email.trim(), 'code': code.trim()}),
-      ).timeout(_requestTimeout);
+      final response = await http
+          .post(
+            Uri.parse('$_apiBaseUrl/verify-reset-code'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email.trim(), 'code': code.trim()}),
+          )
+          .timeout(_requestTimeout);
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -207,15 +215,17 @@ class AuthService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse('$_apiBaseUrl/reset-password'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email.trim(),
-          'resetToken': resetToken.trim(),
-          'newPassword': newPassword,
-        }),
-      ).timeout(_requestTimeout);
+      final response = await http
+          .post(
+            Uri.parse('$_apiBaseUrl/reset-password'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'email': email.trim(),
+              'resetToken': resetToken.trim(),
+              'newPassword': newPassword,
+            }),
+          )
+          .timeout(_requestTimeout);
 
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
@@ -329,10 +339,12 @@ class AuthService {
     };
 
     try {
-      final response = await http.get(
-        Uri.parse('$_apiBaseUrl/me'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(_requestTimeout);
+      final response = await http
+          .get(
+            Uri.parse('$_apiBaseUrl/me'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(_requestTimeout);
 
       if (response.statusCode == 401 || response.statusCode == 403) {
         await clearSession();

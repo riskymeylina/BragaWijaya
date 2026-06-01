@@ -7,11 +7,12 @@ class PropertyPreferencesPage extends StatefulWidget {
   const PropertyPreferencesPage({super.key});
 
   @override
-  State<PropertyPreferencesPage> createState() => _PropertyPreferencesPageState();
+  State<PropertyPreferencesPage> createState() =>
+      _PropertyPreferencesPageState();
 }
 
 class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
-  static const List<String> _allCategories = ['Rumah', 'Kos', 'Villa'];
+  static const List<String> _allCategories = ['Rumah', 'Kos', 'Ruko'];
   static const List<String> _indonesianCitySuggestions = [
     'Jakarta',
     'Bandung',
@@ -106,7 +107,8 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   final TextEditingController _maxPriceController = TextEditingController();
   final TextEditingController _minBedroomsController = TextEditingController();
   final TextEditingController _minBathroomsController = TextEditingController();
-  final TextEditingController _minBuildingAreaController = TextEditingController();
+  final TextEditingController _minBuildingAreaController =
+      TextEditingController();
   final TextEditingController _minLandAreaController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
@@ -167,7 +169,8 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     _maxPriceController.text = preferences.maxPrice?.toString() ?? '';
     _minBedroomsController.text = preferences.minBedrooms?.toString() ?? '';
     _minBathroomsController.text = preferences.minBathrooms?.toString() ?? '';
-    _minBuildingAreaController.text = preferences.minBuildingArea?.toString() ?? '';
+    _minBuildingAreaController.text =
+        preferences.minBuildingArea?.toString() ?? '';
     _minLandAreaController.text = preferences.minLandArea?.toString() ?? '';
     _notesController.text = preferences.notes;
   }
@@ -184,22 +187,34 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
       return;
     }
 
-    final minPrice = _parsePositiveOptionalInt(_minPriceController.text, 'Harga minimum');
+    final minPrice = _parsePositiveOptionalInt(
+      _minPriceController.text,
+      'Harga minimum',
+    );
     if (minPrice == _invalidNumberSentinel) {
       return;
     }
 
-    final maxPrice = _parsePositiveOptionalInt(_maxPriceController.text, 'Harga maksimum');
+    final maxPrice = _parsePositiveOptionalInt(
+      _maxPriceController.text,
+      'Harga maksimum',
+    );
     if (maxPrice == _invalidNumberSentinel) {
       return;
     }
 
-    final minBedrooms = _parsePositiveOptionalInt(_minBedroomsController.text, 'Minimal kamar tidur');
+    final minBedrooms = _parsePositiveOptionalInt(
+      _minBedroomsController.text,
+      'Minimal kamar tidur',
+    );
     if (minBedrooms == _invalidNumberSentinel) {
       return;
     }
 
-    final minBathrooms = _parsePositiveOptionalInt(_minBathroomsController.text, 'Minimal kamar mandi');
+    final minBathrooms = _parsePositiveOptionalInt(
+      _minBathroomsController.text,
+      'Minimal kamar mandi',
+    );
     if (minBathrooms == _invalidNumberSentinel) {
       return;
     }
@@ -212,13 +227,18 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
       return;
     }
 
-    final minLandArea = _parsePositiveOptionalInt(_minLandAreaController.text, 'Luas tanah minimum');
+    final minLandArea = _parsePositiveOptionalInt(
+      _minLandAreaController.text,
+      'Luas tanah minimum',
+    );
     if (minLandArea == _invalidNumberSentinel) {
       return;
     }
 
     if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
-      _showMessage('Harga minimum tidak boleh lebih besar dari harga maksimum.');
+      _showMessage(
+        'Harga minimum tidak boleh lebih besar dari harga maksimum.',
+      );
       return;
     }
 
@@ -280,7 +300,9 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -310,11 +332,19 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_errorMessage!, style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540))),
+                Text(
+                  _errorMessage!,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF6D5540),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _loadPreferences,
-                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8E4E16)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF8E4E16),
+                  ),
                   child: const Text('Coba lagi'),
                 ),
               ],
@@ -330,8 +360,12 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
         const _SectionCard(
           title: 'Atur preferensi pencarian',
           child: Text(
-            'Simpan filter properti agar kebutuhan rumah, kos, atau villa Anda lebih mudah dicocokkan dengan data backend.',
-            style: TextStyle(fontSize: 14, color: Color(0xFF6D5540), height: 1.4),
+            'Simpan filter properti agar kebutuhan rumah, kos, atau ruko Anda lebih mudah dicocokkan dengan data backend.',
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF6D5540),
+              height: 1.4,
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -349,7 +383,9 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
                 selectedColor: const Color(0xFFFFE4BF),
                 checkmarkColor: const Color(0xFF8E4E16),
                 labelStyle: TextStyle(
-                  color: selected ? const Color(0xFF8E4E16) : const Color(0xFF574332),
+                  color: selected
+                      ? const Color(0xFF8E4E16)
+                      : const Color(0xFF574332),
                   fontWeight: FontWeight.w700,
                 ),
                 side: const BorderSide(color: Color(0xFFE7CCAE)),
@@ -438,15 +474,23 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF8E4E16),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: _isSaving
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
-                : const Text('Simpan Preferensi', style: TextStyle(fontWeight: FontWeight.w700)),
+                : const Text(
+                    'Simpan Preferensi',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
           ),
         ),
       ],
@@ -485,28 +529,35 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
       onSelected: (selection) {
         _locationController.text = selection;
       },
-      fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
-        if (textEditingController.text != _locationController.text) {
-          textEditingController.value = TextEditingValue(
-            text: _locationController.text,
-            selection: TextSelection.collapsed(offset: _locationController.text.length),
-          );
-        }
+      fieldViewBuilder:
+          (context, textEditingController, focusNode, onFieldSubmitted) {
+            if (textEditingController.text != _locationController.text) {
+              textEditingController.value = TextEditingValue(
+                text: _locationController.text,
+                selection: TextSelection.collapsed(
+                  offset: _locationController.text.length,
+                ),
+              );
+            }
 
-        textEditingController.addListener(() {
-          _locationController.value = textEditingController.value;
-        });
+            textEditingController.addListener(() {
+              _locationController.value = textEditingController.value;
+            });
 
-        return TextField(
-          controller: textEditingController,
-          focusNode: focusNode,
-          textInputAction: TextInputAction.done,
-          decoration: _buildInputDecoration('Kota / kawasan yang diinginkan').copyWith(
-            helperText: 'Saran kota di Indonesia akan muncul saat mengetik',
-          ),
-          onSubmitted: (_) => onFieldSubmitted(),
-        );
-      },
+            return TextField(
+              controller: textEditingController,
+              focusNode: focusNode,
+              textInputAction: TextInputAction.done,
+              decoration:
+                  _buildInputDecoration(
+                    'Kota / kawasan yang diinginkan',
+                  ).copyWith(
+                    helperText:
+                        'Saran kota di Indonesia akan muncul saat mengetik',
+                  ),
+              onSubmitted: (_) => onFieldSubmitted(),
+            );
+          },
       optionsViewBuilder: (context, onSelected, options) {
         return Align(
           alignment: Alignment.topLeft,

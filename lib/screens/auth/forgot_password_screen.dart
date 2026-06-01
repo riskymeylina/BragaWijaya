@@ -41,23 +41,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       final response = await _authService.forgotPassword(email);
       final data = jsonDecode(response.body);
-      final message = (data['message'] ?? 'Permintaan reset password diproses').toString();
+      final message = (data['message'] ?? 'Permintaan reset password diproses')
+          .toString();
 
       if (!mounted) return;
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         showAuthSnackBar(context, message);
-        Navigator.pushNamed(
-          context,
-          '/verify',
-          arguments: {'email': email},
-        );
+        Navigator.pushNamed(context, '/verify', arguments: {'email': email});
       } else {
         showAuthSnackBar(context, message, isError: true);
       }
     } catch (_) {
       if (!mounted) return;
-      showAuthSnackBar(context, 'Tidak dapat terhubung ke backend', isError: true);
+      showAuthSnackBar(
+        context,
+        'Tidak dapat terhubung ke backend',
+        isError: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

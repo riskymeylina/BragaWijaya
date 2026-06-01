@@ -342,9 +342,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF1F1A15) : const Color(0xFFFFF6EC),
+      backgroundColor: isDark
+          ? const Color(0xFF1F1A15)
+          : const Color(0xFFFFF6EC),
       appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF1F1A15) : const Color(0xFFFFF6EC),
+        backgroundColor: isDark
+            ? const Color(0xFF1F1A15)
+            : const Color(0xFFFFF6EC),
         elevation: 0,
         leading: IconButton(
           icon: Icon(
@@ -459,8 +463,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
         else ...[
           _SectionHeader(
             title: 'Terbaru',
-            subtitle:
-                unreadCount == 0 ? 'Semua notifikasi sudah dibaca' : '$unreadCount belum dibaca',
+            subtitle: unreadCount == 0
+                ? 'Semua notifikasi sudah dibaca'
+                : '$unreadCount belum dibaca',
           ),
           const SizedBox(height: 10),
           ..._buildNotificationCards(isDark),
@@ -490,7 +495,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Center(
-                  child: Icon(Icons.delete_outline_rounded, color: Colors.white),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -682,17 +690,11 @@ class _NotificationsHeroCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _StatPill(
-                  label: 'Total',
-                  value: '$totalCount',
-                ),
+                child: _StatPill(label: 'Total', value: '$totalCount'),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _StatPill(
-                  label: 'Belum dibaca',
-                  value: '$unreadCount',
-                ),
+                child: _StatPill(label: 'Belum dibaca', value: '$unreadCount'),
               ),
             ],
           ),
@@ -987,7 +989,9 @@ class _NotificationCard extends StatelessWidget {
                         fontFamily: 'TomatoGrotesk',
                         fontSize: 13.3,
                         height: 1.35,
-                        color: isDark ? Colors.grey[300] : const Color(0xFF6A5948),
+                        color: isDark
+                            ? Colors.grey[300]
+                            : const Color(0xFF6A5948),
                         fontWeight: FontWeight.w500,
                       ),
                     ),

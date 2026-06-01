@@ -210,6 +210,16 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
       backgroundColor: const Color(0xFFF8F3EC),
       appBar: AppBar(
         title: const Text('Kelola Pemesanan'),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: CircleAvatar(
+            backgroundColor: Colors.white.withValues(alpha: 0.9),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: Colors.black),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+        ),
         backgroundColor: const Color(0xFFF8F3EC),
         elevation: 0,
       ),
@@ -265,74 +275,118 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
   Widget _buildDateFilterCard() {
     final years = List<int>.generate(8, (index) => DateTime.now().year - index);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFE9D7BF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F8E4E16),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Filter Tanggal',
-            style: TextStyle(fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton(
-                onPressed: () => _pickDate(isFrom: true),
-                child: Text(_dateOnly(_filterFrom) ?? 'Tanggal awal'),
-              ),
-              OutlinedButton(
-                onPressed: () => _pickDate(isFrom: false),
-                child: Text(_dateOnly(_filterTo) ?? 'Tanggal akhir'),
-              ),
-              DropdownButton<int?>(
-                value: _filterMonth,
-                hint: const Text('Bulan'),
-                items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Semua bulan'),
-                  ),
-                  ...List.generate(
-                    12,
-                    (index) => DropdownMenuItem<int?>(
-                      value: index + 1,
-                      child: Text(
-                        DateFormat.MMMM(
-                          'id_ID',
-                        ).format(DateTime(2024, index + 1)),
-                      ),
-                    ),
-                  ),
-                ],
-                onChanged: (value) => setState(() => _filterMonth = value),
-              ),
-              DropdownButton<int?>(
-                value: _filterYear,
-                hint: const Text('Tahun'),
-                items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Semua tahun'),
-                  ),
-                  ...years.map(
-                    (year) => DropdownMenuItem<int?>(
-                      value: year,
-                      child: Text(year.toString()),
-                    ),
-                  ),
-                ],
-                onChanged: (value) => setState(() => _filterYear = value),
+          Row(
+            children: const [
+              Icon(Icons.tune_rounded, size: 18, color: Color(0xFF8E4E16)),
+              SizedBox(width: 8),
+              Text(
+                'Filter Transaksi',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                  color: Color(0xFF3A2B1F),
+                ),
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          const Text(
+            'Saring data berdasarkan tanggal, bulan, dan tahun.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF8A735F),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _FilterFieldButton(
+                  icon: Icons.date_range_rounded,
+                  label: 'Tanggal awal',
+                  value: _dateOnly(_filterFrom),
+                  onPressed: () => _pickDate(isFrom: true),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _FilterFieldButton(
+                  icon: Icons.event_available_rounded,
+                  label: 'Tanggal akhir',
+                  value: _dateOnly(_filterTo),
+                  onPressed: () => _pickDate(isFrom: false),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _DropdownFilterField<int?>(
+                  icon: Icons.calendar_month_rounded,
+                  value: _filterMonth,
+                  hint: 'Semua bulan',
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Semua bulan'),
+                    ),
+                    ...List.generate(
+                      12,
+                      (index) => DropdownMenuItem<int?>(
+                        value: index + 1,
+                        child: Text(
+                          DateFormat.MMMM('id_ID').format(DateTime(2024, index + 1)),
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _filterMonth = value),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DropdownFilterField<int?>(
+                  icon: Icons.event_note_rounded,
+                  value: _filterYear,
+                  hint: 'Semua tahun',
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Semua tahun'),
+                    ),
+                    ...years.map(
+                      (year) => DropdownMenuItem<int?>(
+                        value: year,
+                        child: Text(year.toString()),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _filterYear = value),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
               TextButton(
@@ -464,7 +518,7 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       itemCount: _orders.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
@@ -481,6 +535,131 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
               : null,
         );
       },
+    );
+  }
+}
+
+class _FilterFieldButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? value;
+  final VoidCallback onPressed;
+
+  const _FilterFieldButton({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final showValue = (value ?? '').trim().isNotEmpty;
+
+    return SizedBox(
+      height: 58,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          foregroundColor: const Color(0xFF8E4E16),
+          side: const BorderSide(color: Color(0xFFD8C2A7)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: const Color(0xFFFFFCF8),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF8A735F),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    showValue ? value! : 'Pilih tanggal',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: showValue
+                          ? const Color(0xFF3A2B1F)
+                          : const Color(0xFFB29A80),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DropdownFilterField<T> extends StatelessWidget {
+  final IconData icon;
+  final T? value;
+  final String hint;
+  final List<DropdownMenuItem<T?>> items;
+  final ValueChanged<T?> onChanged;
+
+  const _DropdownFilterField({
+    required this.icon,
+    required this.value,
+    required this.hint,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFCF8),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD8C2A7)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: const Color(0xFF8E4E16)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<T?>(
+                value: value,
+                isExpanded: true,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                hint: Text(
+                  hint,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFB29A80),
+                  ),
+                ),
+                items: items,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -590,46 +769,6 @@ class _ManageOrderCard extends StatelessWidget {
               ],
             ),
           ),
-
-          // Payment proof preview
-          if (order.paymentProofUrl != null) ...[
-            const SizedBox(height: 14),
-            const Text(
-              'Bukti Pembayaran:',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF8A6A48),
-              ),
-            ),
-            const SizedBox(height: 6),
-            GestureDetector(
-              onTap: () =>
-                  _showProofFullScreen(context, order.paymentProofUrl!),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  order.paymentProofUrl!,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8F0),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'Gagal memuat gambar',
-                        style: TextStyle(color: Color(0xFFB8A090)),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
 
           // Rejection reason
           if (order.isRejected && (order.rejectionReason ?? '').isNotEmpty)

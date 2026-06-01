@@ -18,7 +18,10 @@ class AuthTextField extends StatelessWidget {
     this.maxLength,
     this.focusNode,
     this.onChanged,
-    this.contentPadding = const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    this.contentPadding = const EdgeInsets.symmetric(
+      horizontal: 16,
+      vertical: 16,
+    ),
     this.style,
     this.filledColor,
     this.enabledBorderColor,

@@ -35,7 +35,10 @@ class PropertyPreferencesModel {
   factory PropertyPreferencesModel.fromJson(Map<String, dynamic> json) {
     final rawCategories = json['preferredCategories'];
     final preferredCategories = rawCategories is List
-        ? rawCategories.map((item) => item?.toString().trim() ?? '').where((item) => item.isNotEmpty).toList()
+        ? rawCategories
+              .map((item) => item?.toString().trim() ?? '')
+              .where((item) => item.isNotEmpty)
+              .toList()
         : <String>[];
 
     return PropertyPreferencesModel(

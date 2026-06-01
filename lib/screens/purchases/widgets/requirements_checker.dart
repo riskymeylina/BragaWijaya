@@ -124,35 +124,40 @@ class _RequirementsCheckerState extends State<RequirementsChecker> {
                 _RequirementItem(
                   icon: Icons.receipt_rounded,
                   title: 'Bukti Pembayaran Lengkap',
-                  description: 'Harus menampilkan kwitansi atau konfirmasi pembayaran yang jelas',
+                  description:
+                      'Harus menampilkan kwitansi atau konfirmasi pembayaran yang jelas',
                   isRequired: true,
                 ),
                 SizedBox(height: PurchaseTheme.spacing12),
                 _RequirementItem(
                   icon: Icons.monetization_on_rounded,
                   title: 'Nominal Sesuai',
-                  description: 'Jumlah pembayaran harus sesuai dengan total pesanan properti',
+                  description:
+                      'Jumlah pembayaran harus sesuai dengan total pesanan properti',
                   isRequired: true,
                 ),
                 SizedBox(height: PurchaseTheme.spacing12),
                 _RequirementItem(
                   icon: Icons.person_rounded,
                   title: 'Nama Penerima Terlihat',
-                  description: 'Nama penerima atau rekening harus terlihat jelas di bukti pembayaran',
+                  description:
+                      'Nama penerima atau rekening harus terlihat jelas di bukti pembayaran',
                   isRequired: true,
                 ),
                 SizedBox(height: PurchaseTheme.spacing12),
                 _RequirementItem(
                   icon: Icons.access_time_rounded,
                   title: 'Tanggal dan Waktu Terlihat',
-                  description: 'Tanggal dan jam transaksi harus terlihat dengan jelas',
+                  description:
+                      'Tanggal dan jam transaksi harus terlihat dengan jelas',
                   isRequired: true,
                 ),
                 SizedBox(height: PurchaseTheme.spacing12),
                 _RequirementItem(
                   icon: Icons.image_rounded,
                   title: 'Format File',
-                  description: 'JPG, PNG, atau WEBP (transparansi PNG akan dikonversi)',
+                  description:
+                      'JPG, PNG, atau WEBP (transparansi PNG akan dikonversi)',
                   isRequired: false,
                 ),
                 SizedBox(height: PurchaseTheme.spacing12),
@@ -166,7 +171,8 @@ class _RequirementsCheckerState extends State<RequirementsChecker> {
                 _RequirementItem(
                   icon: Icons.image_rounded,
                   title: 'Kualitas Gambar',
-                  description: 'Gambar harus jelas dan tidak blur agar dapat diverifikasi',
+                  description:
+                      'Gambar harus jelas dan tidak blur agar dapat diverifikasi',
                   isRequired: true,
                 ),
               ],
@@ -184,7 +190,9 @@ class _RequirementsCheckerState extends State<RequirementsChecker> {
                 foregroundColor: PurchaseTheme.darkBrown,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
+                  borderRadius: BorderRadius.circular(
+                    PurchaseTheme.radiusMedium,
+                  ),
                 ),
               ),
               child: const Text(
