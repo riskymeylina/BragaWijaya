@@ -68,6 +68,7 @@
 - Untuk navbar modern terakhir, user ingin versi yang compact dan minimalis seperti reference: bar gelap, bubble aktif putih kecil, ikon nonaktif abu terang, label aktif oranye/coklat, dan notch yang tidak terlalu lebar.
 - Untuk update referensi navbar terbaru, user ingin versi terang (bar putih) dengan bubble aktif putih berikon coklat/oranye dan lekukan halus yang lebih compact.
 - Untuk tampilan web desktop, jika user meminta kembali ke tampilan sebelumnya, pertahankan layout mobile/bottom navbar yang sudah ada dan jangan paksa drawer sidebar baru tanpa diminta lagi.
+- Untuk tampilan web staf/admin, bottom navbar boleh disembunyikan dan navigasi dipindah ke menu button/sidebar yang sudah ada; buyer mobile tetap memakai bottom navbar.
 - Untuk tab navbar Simpan, user kini ingin diganti menjadi Halaman Suka dengan ikon favorite, dan properti yang di-like dari detail harus otomatis muncul di halaman tersebut.
 - Untuk Halaman Suka, user ingin tampilan yang lebih umum, rapi, dan aesthetic: hero ringkas, kartu favorit yang clean, dan tidak terlalu ramai elemen dekoratif.
 - Untuk Halaman Suka, user sekarang ingin layout seperti referensi recent booking/history: kartu recent di atas, daftar history di bawah, dan tanpa CTA Jelajah Properti di dalam halaman.

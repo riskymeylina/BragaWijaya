@@ -619,6 +619,8 @@ class _HomePageState extends State<HomePage> {
 
   bool get _isMarketing => _userRole == UserRoles.staf;
   bool get _isAdmin => _userRole == UserRoles.admin;
+    bool get _useSidebarNavigation =>
+      kIsWeb && (_isMarketing || _isAdmin);
 
   void _goToRoute(String route) {
     if (route == '/home') {
@@ -1002,6 +1004,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: const Color(0xFFFFF6EC),
+      // Always provide the side menu drawer so the menu button can open it.
       drawer: _buildSideMenuDrawer(),
       body: Container(
         color: Colors.transparent,
@@ -1030,10 +1033,12 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavSection(
-        currentIndex: _selectedNavIndex,
-        onTap: _handleBottomNavTap,
-      ),
+      bottomNavigationBar: _useSidebarNavigation
+          ? null
+          : BottomNavSection(
+              currentIndex: _selectedNavIndex,
+              onTap: _handleBottomNavTap,
+            ),
     );
   }
 

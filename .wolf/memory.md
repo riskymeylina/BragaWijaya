@@ -15,6 +15,7 @@
 | 09:00 | Reworked the staff purchase filter area into structured date and period fields so the transaction search controls no longer feel cramped or odd | lib/screens/purchases/manage_purchases_page.dart | success | ~1300 |
 | 09:10 | Removed the duplicated payment proof preview from the staff purchase card so the proof image now appears only once inside the payment summary card | lib/screens/purchases/manage_purchases_page.dart | success | ~300 |
 | 09:20 | Refreshed the marketing transaction recap page with a back button, hero banner, polished filter cards, and a cleaner summary layout | lib/screens/purchases/marketing_transaction_recap_page.dart | success | ~1800 |
+| 09:30 | Hid the bottom navigation bar on web for staff/admin roles so the existing side menu button becomes the main navigation entry while buyer mobile keeps the current bottom nav | lib/screens/home/home_page.dart | success | ~500 |
 
 ## Session: 2026-05-31 00:00
 
@@ -1046,6 +1047,11 @@
 |------|--------|---------|---------|--------|
 
 ## Session: 2026-05-31 22:23
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-01 10:06
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|

@@ -64,6 +64,7 @@
 ## ./lib/screens/home/
 
 - `lib/screens/home/home_page.dart`, `lib/screens/home/promo_properti_page.dart` — home categories now show only Rumah/Kos/Ruko in compact equal-width cards, and the promo hero and summary cards render the human-facing property status label instead of the raw backend code.
+- `lib/screens/home/home_page.dart` — buyer/mobile keeps the bottom nav, while staff/admin web hides it and relies on the existing menu drawer/button for the same destinations.
 
 
 ## ./lib/screens/like/
