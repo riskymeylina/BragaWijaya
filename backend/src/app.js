@@ -11,6 +11,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const adminPropertyRoutes = require('./routes/adminPropertyRoutes');
 const adminUserRoutes = require('./routes/adminUserRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const likeRoutes = require('./routes/likeRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { getAllowedCorsOrigins } = require('./config/security');
 
@@ -128,6 +129,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin/properties', adminPropertyRoutes);
 app.use('/api/admin/users', adminUserRoutes);
 app.use('/api/admin/reports', reportRoutes);
+app.use('/api/likes', likeRoutes);
 app.use(errorHandler);
 
 module.exports = app;

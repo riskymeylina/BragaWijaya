@@ -6,10 +6,15 @@ import '../models/survey_request_model.dart';
 import 'auth_service.dart';
 
 class SurveyService {
-  static String get _apiBaseUrl => '${AuthService.serverBaseUrl}/api/surveys';
+  static String get _apiBaseUrl =>
+      '${AuthService.serverBaseUrl}/api/surveys';
 
+  // ═════════════════════════════════════════════════════════════════════
+  // GET MY SURVEY REQUESTS
+  // ═════════════════════════════════════════════════════════════════════
   Future<ApiResponse> getMySurveyRequests() async {
     final token = _getToken();
+
     if (token == null) {
       return _unauthorizedResponse();
     }
@@ -19,31 +24,59 @@ class SurveyService {
         Uri.parse('$_apiBaseUrl/my-requests'),
         headers: _headers(token),
       );
-      return ApiResponse(statusCode: response.statusCode, body: response.body);
+
+      return ApiResponse(
+        statusCode: response.statusCode,
+        body: response.body,
+      );
     } catch (_) {
       return _networkErrorResponse();
     }
   }
 
-  Future<ApiResponse> getMarketingSurveyRequests({String? status}) async {
+  // ═════════════════════════════════════════════════════════════════════
+  // GET MARKETING SURVEY REQUESTS
+  // ═════════════════════════════════════════════════════════════════════
+  Future<ApiResponse> getMarketingSurveyRequests({
+    String? status,
+  }) async {
     final token = _getToken(requireVerifiedSession: true);
+
     if (token == null) {
-      return _unauthorizedResponse(requireVerifiedSession: true);
+      return _unauthorizedResponse(
+        requireVerifiedSession: true,
+      );
     }
 
     try {
-      final uri = Uri.parse('$_apiBaseUrl/requests').replace(
-        queryParameters: status == null || status.trim().isEmpty
-            ? null
-            : {'status': status.trim()},
+      final uri = Uri.parse(
+        '$_apiBaseUrl/requests',
+      ).replace(
+        queryParameters:
+            status == null || status.trim().isEmpty
+                ? null
+                : {
+                  'status': status.trim(),
+                },
       );
-      final response = await http.get(uri, headers: _headers(token));
-      return ApiResponse(statusCode: response.statusCode, body: response.body);
+
+      final response = await http.get(
+        uri,
+        headers: _headers(token),
+      );
+
+      return ApiResponse(
+        statusCode: response.statusCode,
+        body: response.body,
+      );
     } catch (_) {
       return _networkErrorResponse();
     }
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // CREATE SURVEY REQUEST
+  // ═════════════════════════════════════════════════════════════════════
   Future<ApiResponse> createSurveyRequest({
     required int propertyId,
     required String requestedDate,
@@ -51,6 +84,7 @@ class SurveyService {
     String? notes,
   }) async {
     final token = _getToken();
+
     if (token == null) {
       return _unauthorizedResponse();
     }
@@ -66,12 +100,19 @@ class SurveyService {
           'notes': notes,
         }),
       );
-      return ApiResponse(statusCode: response.statusCode, body: response.body);
+
+      return ApiResponse(
+        statusCode: response.statusCode,
+        body: response.body,
+      );
     } catch (_) {
       return _networkErrorResponse();
     }
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // UPDATE SURVEY STATUS
+  // ═════════════════════════════════════════════════════════════════════
   Future<ApiResponse> updateSurveyStatus({
     required int surveyId,
     required String status,
@@ -79,9 +120,14 @@ class SurveyService {
     String? approvedScheduleTime,
     String? rejectionReason,
   }) async {
-    final token = _getToken(requireVerifiedSession: true);
+    final token = _getToken(
+      requireVerifiedSession: true,
+    );
+
     if (token == null) {
-      return _unauthorizedResponse(requireVerifiedSession: true);
+      return _unauthorizedResponse(
+        requireVerifiedSession: true,
+      );
     }
 
     try {
@@ -95,57 +141,111 @@ class SurveyService {
           'rejectionReason': rejectionReason,
         }),
       );
-      return ApiResponse(statusCode: response.statusCode, body: response.body);
+
+      return ApiResponse(
+        statusCode: response.statusCode,
+        body: response.body,
+      );
     } catch (_) {
       return _networkErrorResponse();
     }
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // CANCEL SURVEY REQUEST
+  // ═════════════════════════════════════════════════════════════════════
+  Future<ApiResponse> cancelSurveyRequest(int surveyId) async {
+    final token = _getToken();
+
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final response = await http.patch(
+        Uri.parse('$_apiBaseUrl/$surveyId/cancel'),
+        headers: _headers(token),
+      );
+
+      return ApiResponse(
+        statusCode: response.statusCode,
+        body: response.body,
+      );
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
+  // ═════════════════════════════════════════════════════════════════════
+  // PARSE SURVEY LIST
+  // ═════════════════════════════════════════════════════════════════════
   List<SurveyRequestModel> parseSurveys(String body) {
     final decoded = jsonDecode(body);
+
     if (decoded is! Map<String, dynamic>) {
       return const [];
     }
 
     final rawItems = decoded['surveys'];
+
     if (rawItems is! List) {
       return const [];
     }
 
     final surveys = <SurveyRequestModel>[];
+
     for (final item in rawItems.whereType<Map>()) {
       try {
         surveys.add(
-          SurveyRequestModel.fromJson(Map<String, dynamic>.from(item)),
+          SurveyRequestModel.fromJson(
+            Map<String, dynamic>.from(item),
+          ),
         );
       } on FormatException {
         continue;
       }
     }
+
     return surveys;
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // PARSE SINGLE SURVEY
+  // ═════════════════════════════════════════════════════════════════════
   SurveyRequestModel parseSurvey(String body) {
     try {
       final decoded = jsonDecode(body);
-      if (decoded is! Map<String, dynamic> || decoded['survey'] is! Map) {
-        throw const FormatException('Data survei tidak valid');
+
+      if (decoded is! Map<String, dynamic> ||
+          decoded['survey'] is! Map) {
+        throw const FormatException(
+          'Data survei tidak valid',
+        );
       }
 
       return SurveyRequestModel.fromJson(
-        Map<String, dynamic>.from(decoded['survey'] as Map),
+        Map<String, dynamic>.from(
+          decoded['survey'] as Map,
+        ),
       );
     } on FormatException {
       rethrow;
     } catch (_) {
-      throw const FormatException('Data survei tidak valid');
+      throw const FormatException(
+        'Data survei tidak valid',
+      );
     }
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // PARSE MESSAGE
+  // ═════════════════════════════════════════════════════════════════════
   String parseMessage(String body) {
     try {
       final decoded = jsonDecode(body);
-      if (decoded is Map<String, dynamic> && decoded['message'] != null) {
+
+      if (decoded is Map<String, dynamic> &&
+          decoded['message'] != null) {
         return decoded['message'].toString();
       }
     } catch (_) {
@@ -155,37 +255,68 @@ class SurveyService {
     return 'Terjadi kesalahan';
   }
 
-  String? _getToken({bool requireVerifiedSession = false}) {
+  // ═════════════════════════════════════════════════════════════════════
+  // TOKEN
+  // ═════════════════════════════════════════════════════════════════════
+  String? _getToken({
+    bool requireVerifiedSession = false,
+  }) {
     final session = AuthService().getSession();
-    final state = (session?['sessionState'] ?? '').toString();
-    if (requireVerifiedSession && state != SessionState.verified) {
+
+    final state =
+        (session?['sessionState'] ?? '').toString();
+
+    if (requireVerifiedSession &&
+        state != SessionState.verified) {
       return null;
     }
 
-    final token = (session?['token'] ?? '').toString();
+    final token =
+        (session?['token'] ?? '').toString();
+
     return token.isEmpty ? null : token;
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // HEADERS
+  // ═════════════════════════════════════════════════════════════════════
   Map<String, String> _headers(String token) => {
     'Content-Type': 'application/json',
     'Authorization': 'Bearer $token',
   };
 
+  // ═════════════════════════════════════════════════════════════════════
+  // NETWORK ERROR
+  // ═════════════════════════════════════════════════════════════════════
   ApiResponse _networkErrorResponse() => ApiResponse(
     statusCode: 500,
-    body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+    body: jsonEncode({
+      'message': 'Tidak dapat terhubung ke backend',
+    }),
   );
 
-  ApiResponse _unauthorizedResponse({bool requireVerifiedSession = false}) {
+  // ═════════════════════════════════════════════════════════════════════
+  // UNAUTHORIZED
+  // ═════════════════════════════════════════════════════════════════════
+  ApiResponse _unauthorizedResponse({
+    bool requireVerifiedSession = false,
+  }) {
     final session = AuthService().getSession();
-    final state = (session?['sessionState'] ?? '').toString();
-    if (requireVerifiedSession && state == SessionState.cachedUnverified) {
-      return AuthService().verificationRequiredResponse();
+
+    final state =
+        (session?['sessionState'] ?? '').toString();
+
+    if (requireVerifiedSession &&
+        state == SessionState.cachedUnverified) {
+      return AuthService()
+          .verificationRequiredResponse();
     }
 
     return ApiResponse(
       statusCode: 401,
-      body: jsonEncode({'message': 'Sesi login tidak ditemukan'}),
+      body: jsonEncode({
+        'message': 'Sesi login tidak ditemukan',
+      }),
     );
   }
 }

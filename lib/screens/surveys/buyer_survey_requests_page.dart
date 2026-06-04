@@ -3,8 +3,13 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/survey_request_model.dart';
+import '../../services/purchase_service.dart';
 import '../../services/survey_service.dart';
+import 'survey_shared.dart';
 
+// ═════════════════════════════════════════════════════════════════════════════
+// BUYER SURVEY REQUESTS PAGE
+// ═════════════════════════════════════════════════════════════════════════════
 class BuyerSurveyRequestsPage extends StatefulWidget {
   const BuyerSurveyRequestsPage({super.key});
 
@@ -13,118 +18,413 @@ class BuyerSurveyRequestsPage extends StatefulWidget {
       _BuyerSurveyRequestsPageState();
 }
 
-class _BuyerSurveyRequestsPageState extends State<BuyerSurveyRequestsPage> {
-  final SurveyService _surveyService = SurveyService();
+class _BuyerSurveyRequestsPageState
+    extends State<BuyerSurveyRequestsPage> {
+  final SurveyService _svc = SurveyService();
 
   bool _isLoading = true;
-  bool _isLocaleReady = false;
-  String? _errorMessage;
-  List<SurveyRequestModel> _surveys = const [];
+  bool _localeReady = false;
+
+  String? _error;
+
+  List<SurveyRequestModel> _surveys =
+      const [];
 
   @override
   void initState() {
     super.initState();
-    _preparePage();
+    _boot();
   }
 
-  Future<void> _preparePage() async {
-    await initializeDateFormatting('id_ID');
-    if (!mounted) {
-      return;
-    }
+  Future<void> _boot() async {
+    await initializeDateFormatting(
+      'id_ID',
+    );
+
+    if (!mounted) return;
 
     setState(() {
-      _isLocaleReady = true;
+      _localeReady = true;
     });
 
-    await _loadSurveys();
+    await _load();
   }
 
-  Future<void> _loadSurveys() async {
+  Future<void> _load() async {
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
+      _error = null;
     });
 
-    final response = await _surveyService.getMySurveyRequests();
-    if (!mounted) {
-      return;
-    }
+    final r =
+        await _svc.getMySurveyRequests();
 
-    if (response.statusCode >= 200 && response.statusCode < 300) {
+    if (!mounted) return;
+
+    if (r.statusCode >= 200 &&
+        r.statusCode < 300) {
+      final list =
+          _svc.parseSurveys(r.body);
+
+      list.sort((a, b) {
+        try {
+          final da = DateTime.parse(
+            a.requestedDate ??
+                '2000-01-01',
+          );
+
+          final db = DateTime.parse(
+            b.requestedDate ??
+                '2000-01-01',
+          );
+
+          return db.compareTo(da);
+        } catch (_) {
+          return 0;
+        }
+      });
+
       setState(() {
-        _surveys = _surveyService.parseSurveys(response.body);
+        _surveys = list;
         _isLoading = false;
       });
-      return;
-    }
+    } else {
+      setState(() {
+        _error =
+            _svc.parseMessage(r.body);
 
-    setState(() {
-      _errorMessage = _surveyService.parseMessage(response.body);
-      _isLoading = false;
-    });
+        _isLoading = false;
+      });
+    }
   }
 
-  String _formatDate(String? value) {
-    final raw = value?.trim();
-    if (raw == null || raw.isEmpty) {
-      return '-';
-    }
-
+  // ═══════════════════════════════════════════════════════════
+  // OPEN FORM
+  // ═══════════════════════════════════════════════════════════
+  Future<void> _goToForm() async {
     try {
-      return DateFormat('EEEE, d MMMM y', 'id_ID').format(DateTime.parse(raw));
-    } catch (_) {
-      return raw;
-    }
-  }
+      final svc = PurchaseService();
 
-  String _formatTime(String? value) {
-    final raw = value?.trim();
-    if (raw == null || raw.isEmpty) {
-      return '-';
-    }
+      final resp =
+          await svc.getMyOrders();
 
-    final normalized = raw.length == 5 ? '$raw:00' : raw;
+      if (!mounted) return;
 
-    try {
-      return DateFormat(
-        'HH:mm',
-      ).format(DateFormat('HH:mm:ss').parseStrict(normalized));
-    } catch (_) {
-      return raw;
-    }
-  }
+      if (resp.statusCode >= 200 &&
+          resp.statusCode < 300) {
+        final orders =
+            svc.parseOrders(resp.body);
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F3EC),
-      appBar: AppBar(
-        title: const Text('Jadwal Survei'),
-        backgroundColor: const Color(0xFFF8F3EC),
-        elevation: 0,
-      ),
-      body: RefreshIndicator(onRefresh: _loadSurveys, child: _buildBody()),
+        if (orders.isNotEmpty) {
+          final o = orders.first;
+
+          Navigator.pushNamed(
+            context,
+            '/survey-form',
+            arguments: {
+              'propertyId':
+                  o.propertyId,
+              'propertyTitle':
+                  o.propertyTitle,
+            },
+          );
+
+          return;
+        }
+      }
+    } catch (_) {}
+
+    Navigator.pushNamed(
+      context,
+      '/survey-form',
     );
   }
 
-  Widget _buildBody() {
-    if (!_isLocaleReady || _isLoading) {
-      return const Center(child: CircularProgressIndicator());
+  // ═══════════════════════════════════════════════════════════
+  // OPEN DETAIL
+  // ═══════════════════════════════════════════════════════════
+  void _openDetail(
+    SurveyRequestModel survey,
+  ) {
+    Navigator.pushNamed(
+      context,
+      '/survey-detail',
+      arguments: {
+        'surveyId': survey.id,
+        'propertyId':
+            survey.propertyId,
+        'propertyTitle':
+            survey.propertyTitle,
+      },
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // FORMATTERS
+  // ═══════════════════════════════════════════════════════════
+  String _fmtShort(String? v) {
+    if (v == null ||
+        v.trim().isEmpty) {
+      return '-';
     }
 
-    if (_errorMessage != null) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: _MessageCard(
-              title: 'Gagal memuat jadwal survei',
-              message: _errorMessage!,
-              actionLabel: 'Coba lagi',
-              onPressed: _loadSurveys,
+    try {
+      return _localeReady
+          ? DateFormat(
+              'd MMM yyyy',
+              'id_ID',
+            ).format(
+              DateTime.parse(
+                v.trim(),
+              ),
+            )
+          : v.trim();
+    } catch (_) {
+      return v.trim();
+    }
+  }
+
+  String _fmtTime(String? v) {
+    if (v == null ||
+        v.trim().isEmpty) {
+      return '-';
+    }
+
+    final n = v.trim().length == 5
+        ? '${v.trim()}:00'
+        : v.trim();
+
+    try {
+      return '${DateFormat('HH:mm').format(DateFormat('HH:mm:ss').parseStrict(n))} WIB';
+    } catch (_) {
+      return v.trim();
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // BUILD
+  // ═══════════════════════════════════════════════════════════
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor:
+          surveyCreamBg,
+
+      floatingActionButton:
+          FloatingActionButton.extended(
+        onPressed: _goToForm,
+
+        backgroundColor:
+            surveyBrownDeep,
+
+        foregroundColor:
+            Colors.white,
+
+        elevation: 3,
+
+        shape:
+            RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.circular(
+            18,
+          ),
+        ),
+
+        icon: const Icon(
+          Icons.add_rounded,
+          size: 20,
+        ),
+
+        label: const Text(
+          'Ajukan Survei',
+          style: TextStyle(
+            fontWeight:
+                FontWeight.w900,
+            fontSize: 14,
+          ),
+        ),
+      ),
+
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ═════════ HEADER ═════════
+            Container(
+              margin:
+                  const EdgeInsets.all(
+                18,
+              ),
+
+              padding:
+                  const EdgeInsets.symmetric(
+                horizontal: 26,
+                vertical: 28,
+              ),
+
+              decoration:
+                  BoxDecoration(
+                borderRadius:
+                    BorderRadius.circular(
+                  34,
+                ),
+
+                gradient:
+                    const LinearGradient(
+                  begin:
+                      Alignment.topLeft,
+                  end: Alignment
+                      .bottomRight,
+                  colors: [
+                    Color(0xFF6E340B),
+                    Color(0xFF8D4E1B),
+                  ],
+                ),
+
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black
+                        .withOpacity(
+                      0.08,
+                    ),
+                    blurRadius: 24,
+                    offset:
+                        const Offset(
+                      0,
+                      10,
+                    ),
+                  ),
+                ],
+              ),
+
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+
+                    decoration:
+                        BoxDecoration(
+                      color: Colors.white
+                          .withOpacity(
+                        0.14,
+                      ),
+
+                      shape:
+                          BoxShape.circle,
+                    ),
+
+                    child: IconButton(
+                      onPressed: () {
+                        Navigator.maybePop(
+                          context,
+                        );
+                      },
+
+                      icon: const Icon(
+                        Icons
+                            .arrow_back_ios_new_rounded,
+                        color:
+                            Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    width: 18,
+                  ),
+
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment
+                              .start,
+
+                      children: [
+                        Text(
+                          'Pengajuan Survei',
+                          style:
+                              TextStyle(
+                            color:
+                                Colors.white,
+                            fontSize:
+                                32,
+                            fontWeight:
+                                FontWeight
+                                    .w900,
+                            letterSpacing:
+                                -0.4,
+                          ),
+                        ),
+
+                        SizedBox(
+                          height: 8,
+                        ),
+
+                        Text(
+                          'Riwayat pengajuan survei properti Anda',
+                          style:
+                              TextStyle(
+                            color:
+                                Colors.white70,
+                            fontSize:
+                                15,
+                            height:
+                                1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
+
+            // ═════════ BODY ═════════
+            Expanded(
+              child:
+                  RefreshIndicator(
+                onRefresh: _load,
+                color:
+                    surveyBrown,
+
+                child: _body(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // BODY
+  // ═══════════════════════════════════════════════════════════
+  Widget _body() {
+    if (!_localeReady ||
+        _isLoading) {
+      return const Center(
+        child:
+            CircularProgressIndicator(
+          color: surveyBrown,
+        ),
+      );
+    }
+
+    if (_error != null) {
+      return ListView(
+        physics:
+            const AlwaysScrollableScrollPhysics(),
+
+        padding:
+            const EdgeInsets.all(
+          20,
+        ),
+
+        children: [
+          _RequestsErrorCard(
+            message: _error!,
+            onRetry: _load,
           ),
         ],
       );
@@ -132,291 +432,738 @@ class _BuyerSurveyRequestsPageState extends State<BuyerSurveyRequestsPage> {
 
     if (_surveys.isEmpty) {
       return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics:
+            const AlwaysScrollableScrollPhysics(),
+
+        padding:
+            const EdgeInsets.fromLTRB(
+          18,
+          6,
+          18,
+          120,
+        ),
+
         children: const [
-          Padding(
-            padding: EdgeInsets.all(24),
-            child: _EmptyStateCard(
-              title: 'Belum ada pengajuan survei',
-              message:
-                  'Belum ada pengajuan survei. Buka detail properti lalu tekan tombol Survei untuk mengajukan jadwal.',
-            ),
-          ),
+          _RequestsEmptyCard(),
         ],
       );
     }
 
     return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: _surveys.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => _SurveyCard(
-        survey: _surveys[index],
-        formatDate: _formatDate,
-        formatTime: _formatTime,
+      physics:
+          const AlwaysScrollableScrollPhysics(),
+
+      padding:
+          const EdgeInsets.fromLTRB(
+        18,
+        6,
+        18,
+        120,
       ),
+
+      itemCount:
+          _surveys.length,
+
+      separatorBuilder:
+          (_, __) =>
+              const SizedBox(
+        height: 16,
+      ),
+
+      itemBuilder: (_, i) {
+        return _SurveyListCard(
+          survey:
+              _surveys[i],
+          fmtShort:
+              _fmtShort,
+          fmtTime:
+              _fmtTime,
+          onTap: () {
+            _openDetail(
+              _surveys[i],
+            );
+          },
+        );
+      },
     );
   }
 }
 
-class _SurveyCard extends StatelessWidget {
-  final SurveyRequestModel survey;
-  final String Function(String?) formatDate;
-  final String Function(String?) formatTime;
-
-  const _SurveyCard({
+// ═════════════════════════════════════════════════════════════════════════════
+// SURVEY LIST CARD
+// ═════════════════════════════════════════════════════════════════════════════
+class _SurveyListCard
+    extends StatelessWidget {
+  const _SurveyListCard({
     required this.survey,
-    required this.formatDate,
-    required this.formatTime,
+    required this.fmtShort,
+    required this.fmtTime,
+    required this.onTap,
   });
+
+  final SurveyRequestModel survey;
+
+  final String Function(
+    String?,
+  ) fmtShort;
+
+  final String Function(
+    String?,
+  ) fmtTime;
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final badge = _statusBadge(survey.status);
+    final status =
+        parseSurveyStatus(
+      survey.status,
+    );
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE9D7BF)),
+    final isCompleted =
+        status ==
+            SurveyStatus.completed;
+
+    return InkWell(
+      borderRadius:
+          BorderRadius.circular(
+        26,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      survey.propertyTitle,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF3A2B1F),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      survey.propertyLocation,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF7A6552),
-                      ),
-                    ),
-                  ],
-                ),
+
+      onTap: onTap,
+
+      child: Container(
+        padding:
+            const EdgeInsets.all(
+          22,
+        ),
+
+        decoration:
+            BoxDecoration(
+          color: Colors.white,
+
+          borderRadius:
+              BorderRadius.circular(
+            26,
+          ),
+
+          border: Border.all(
+            color:
+                surveyBorder,
+          ),
+
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black
+                  .withOpacity(
+                0.03,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: badge.background,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: badge.foreground,
-                  ),
-                ),
+              blurRadius: 18,
+              offset:
+                  const Offset(
+                0,
+                8,
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _DetailRow(
-            label: 'Tanggal diajukan',
-            value: formatDate(survey.requestedDate),
-          ),
-          _DetailRow(
-            label: 'Jam diajukan',
-            value: formatTime(survey.requestedTime),
-          ),
-          if ((survey.notes ?? '').isNotEmpty)
-            _DetailRow(label: 'Catatan', value: survey.notes!),
-          if (survey.isApproved || survey.isCompleted) ...[
-            _DetailRow(
-              label: 'Jadwal final',
-              value: formatDate(survey.approvedScheduleDate),
-            ),
-            _DetailRow(
-              label: 'Jam final',
-              value: formatTime(survey.approvedScheduleTime),
             ),
           ],
-          if (survey.isRejected)
-            _DetailRow(
-              label: 'Alasan ditolak',
-              value: survey.rejectionReason ?? '-',
+        ),
+
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment
+                  .start,
+
+          children: [
+            // TOP
+            Row(
+              crossAxisAlignment:
+                  CrossAxisAlignment
+                      .start,
+
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment
+                            .start,
+
+                    children: [
+                      Text(
+                        survey
+                            .propertyTitle,
+                        maxLines: 2,
+                        overflow:
+                            TextOverflow
+                                .ellipsis,
+
+                        style:
+                            const TextStyle(
+                          fontSize:
+                              18,
+                          fontWeight:
+                              FontWeight
+                                  .w900,
+                          color:
+                              surveyInk,
+                          height:
+                              1.3,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 8,
+                      ),
+
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons
+                                .location_on_outlined,
+                            size: 16,
+                            color:
+                                surveyMuted,
+                          ),
+
+                          const SizedBox(
+                            width: 6,
+                          ),
+
+                          Expanded(
+                            child: Text(
+                              survey
+                                  .propertyLocation,
+
+                              maxLines:
+                                  1,
+
+                              overflow:
+                                  TextOverflow
+                                      .ellipsis,
+
+                              style:
+                                  const TextStyle(
+                                fontSize:
+                                    13,
+                                color:
+                                    surveyMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(
+                  width: 12,
+                ),
+
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(
+                    horizontal:
+                        14,
+                    vertical: 8,
+                  ),
+
+                  decoration:
+                      BoxDecoration(
+                    color:
+                        const Color(
+                      0xFFFFE9A9,
+                    ),
+
+                    borderRadius:
+                        BorderRadius.circular(
+                      50,
+                    ),
+                  ),
+
+                  child:
+                      SurveyStatusBadge(
+                    status:
+                        status,
+                  ),
+                ),
+              ],
             ),
-        ],
+
+            const SizedBox(
+              height: 22,
+            ),
+
+            // DATE TIME
+            Row(
+              children: [
+                Expanded(
+                  child:
+                      _InfoMiniCard(
+                    icon:
+                        Icons.calendar_today_outlined,
+                    title:
+                        'Tanggal',
+                    value:
+                        fmtShort(
+                      survey
+                          .requestedDate,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(
+                  width: 14,
+                ),
+
+                Expanded(
+                  child:
+                      _InfoMiniCard(
+                    icon:
+                        Icons.access_time_rounded,
+                    title:
+                        'Jam',
+                    value:
+                        fmtTime(
+                      survey
+                          .requestedTime,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(
+              height: 18,
+            ),
+
+            Text(
+              _statusDesc(
+                status,
+              ),
+
+              style:
+                  const TextStyle(
+                fontSize: 13,
+                color:
+                    surveyMuted,
+                height: 1.5,
+              ),
+            ),
+
+            const SizedBox(
+              height: 18,
+            ),
+
+            // BUTTON
+            Row(
+              children: [
+                Expanded(
+                  child:
+                      ElevatedButton(
+                    onPressed:
+                        onTap,
+
+                    style:
+                        ElevatedButton.styleFrom(
+                      elevation:
+                          0,
+
+                      backgroundColor:
+                          surveyBrownDeep,
+
+                      foregroundColor:
+                          Colors.white,
+
+                      padding:
+                          const EdgeInsets.symmetric(
+                        vertical:
+                            16,
+                      ),
+
+                      shape:
+                          RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(
+                          16,
+                        ),
+                      ),
+                    ),
+
+                    child: Text(
+                      isCompleted
+                          ? 'Lihat Hasil'
+                          : 'Lihat Detail',
+
+                      style:
+                          const TextStyle(
+                        fontWeight:
+                            FontWeight
+                                .w800,
+                        fontSize:
+                            14,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  String _statusDesc(
+    SurveyStatus s,
+  ) =>
+      switch (s) {
+        SurveyStatus.submitted =>
+          'Pengajuan telah berhasil dikirim.',
+
+        SurveyStatus
+              .pendingConfirmation =>
+          'Menunggu konfirmasi dari staf kami.',
+
+        SurveyStatus.confirmed =>
+          'Survei telah dijadwalkan.',
+
+        SurveyStatus.ongoing =>
+          'Survei sedang berlangsung.',
+
+        SurveyStatus.completed =>
+          'Survei telah selesai.',
+
+        SurveyStatus.cancelled =>
+          'Pengajuan survei dibatalkan.',
+
+        SurveyStatus.unknown =>
+          'Status tidak diketahui.',
+      };
 }
 
-class _DetailRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _DetailRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF8A6A48),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF4E3B2C),
-              height: 1.35,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MessageCard extends StatelessWidget {
-  final String title;
-  final String message;
-  final String actionLabel;
-  final VoidCallback onPressed;
-
-  const _MessageCard({
+// ═════════════════════════════════════════════════════════════════════════════
+// INFO MINI CARD
+// ═════════════════════════════════════════════════════════════════════════════
+class _InfoMiniCard
+    extends StatelessWidget {
+  const _InfoMiniCard({
+    required this.icon,
     required this.title,
-    required this.message,
-    required this.actionLabel,
-    required this.onPressed,
+    required this.value,
   });
 
+  final IconData icon;
+  final String title;
+  final String value;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE9D7BF)),
+      padding:
+          const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 16,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+
+      decoration:
+          BoxDecoration(
+        color:
+            const Color(
+          0xFFFCF8F3,
+        ),
+
+        borderRadius:
+            BorderRadius.circular(
+          18,
+        ),
+
+        border: Border.all(
+          color:
+              const Color(
+            0xFFE6D7C7,
+          ),
+        ),
+      ),
+
+      child: Row(
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          Icon(
+            icon,
+            size: 18,
+            color:
+                const Color(
+              0xFFBF6D2A,
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540)),
+
+          const SizedBox(
+            width: 10,
           ),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: onPressed, child: Text(actionLabel)),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment
+                      .start,
+
+              children: [
+                Text(
+                  title,
+                  style:
+                      const TextStyle(
+                    fontSize:
+                        11,
+                    color:
+                        surveyMuted,
+                    fontWeight:
+                        FontWeight
+                            .w600,
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 4,
+                ),
+
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow:
+                      TextOverflow
+                          .ellipsis,
+
+                  style:
+                      const TextStyle(
+                    fontSize: 14,
+                    fontWeight:
+                        FontWeight
+                            .w900,
+                    color:
+                        surveyInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _EmptyStateCard extends StatelessWidget {
-  final String title;
-  final String message;
-
-  const _EmptyStateCard({required this.title, required this.message});
+// ═════════════════════════════════════════════════════════════════════════════
+// EMPTY CARD
+// ═════════════════════════════════════════════════════════════════════════════
+class _RequestsEmptyCard
+    extends StatelessWidget {
+  const _RequestsEmptyCard();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE9D7BF)),
+      padding:
+          const EdgeInsets.symmetric(
+        horizontal: 24,
+        vertical: 40,
       ),
+
+      decoration:
+          BoxDecoration(
+        color: Colors.white,
+
+        borderRadius:
+            BorderRadius.circular(
+          24,
+        ),
+
+        border: Border.all(
+          color:
+              surveyBorder,
+        ),
+      ),
+
+      child: Column(
+        children: [
+          Container(
+            width: 80,
+            height: 80,
+
+            decoration:
+                BoxDecoration(
+              color:
+                  surveyCream
+                      .withOpacity(
+                0.5,
+              ),
+
+              shape:
+                  BoxShape.circle,
+            ),
+
+            child: const Icon(
+              Icons
+                  .event_note_rounded,
+              size: 40,
+              color:
+                  surveyBrown,
+            ),
+          ),
+
+          const SizedBox(
+            height: 20,
+          ),
+
+          const Text(
+            'Belum Ada Pengajuan',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight:
+                  FontWeight.w900,
+              color: surveyInk,
+            ),
+          ),
+
+          const SizedBox(
+            height: 10,
+          ),
+
+          const Text(
+            'Ajukan survei properti Anda dengan menekan tombol di bawah.',
+            textAlign:
+                TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color:
+                  surveyMuted,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ERROR CARD
+// ═════════════════════════════════════════════════════════════════════════════
+class _RequestsErrorCard
+    extends StatelessWidget {
+  const _RequestsErrorCard({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding:
+          const EdgeInsets.all(
+        24,
+      ),
+
+      decoration:
+          BoxDecoration(
+        color: Colors.white,
+
+        borderRadius:
+            BorderRadius.circular(
+          24,
+        ),
+
+        border: Border.all(
+          color:
+              surveyBorder,
+        ),
+      ),
+
       child: Column(
         children: [
           const Icon(
-            Icons.event_note_rounded,
-            size: 46,
-            color: Color(0xFF8F4E1E),
+            Icons
+                .error_outline_rounded,
+            size: 54,
+            color:
+                Color(0xFFB84040),
           ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+
+          const SizedBox(
+            height: 18,
           ),
-          const SizedBox(height: 8),
+
+          const Text(
+            'Gagal Memuat Data',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight:
+                  FontWeight.w900,
+              color: surveyInk,
+            ),
+          ),
+
+          const SizedBox(
+            height: 8,
+          ),
+
           Text(
             message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: Color(0xFF6D5540)),
+            textAlign:
+                TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              color:
+                  surveyMuted,
+              height: 1.5,
+            ),
+          ),
+
+          const SizedBox(
+            height: 22,
+          ),
+
+          ElevatedButton.icon(
+            onPressed: onRetry,
+
+            icon: const Icon(
+              Icons.refresh_rounded,
+              size: 18,
+            ),
+
+            label:
+                const Text(
+              'Coba Lagi',
+            ),
+
+            style:
+                ElevatedButton.styleFrom(
+              elevation: 0,
+
+              backgroundColor:
+                  surveyBrown,
+
+              foregroundColor:
+                  Colors.white,
+
+              padding:
+                  const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 16,
+              ),
+
+              shape:
+                  RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.circular(
+                  14,
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
-  }
-}
-
-class _StatusBadgeStyle {
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  const _StatusBadgeStyle({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-}
-
-_StatusBadgeStyle _statusBadge(String status) {
-  switch (status) {
-    case 'approved':
-      return const _StatusBadgeStyle(
-        label: 'Disetujui',
-        background: Color(0xFFE6F6EC),
-        foreground: Color(0xFF1F7A45),
-      );
-    case 'completed':
-      return const _StatusBadgeStyle(
-        label: 'Selesai',
-        background: Color(0xFFE7F7ED),
-        foreground: Color(0xFF1F7A3D),
-      );
-    case 'rejected':
-      return const _StatusBadgeStyle(
-        label: 'Ditolak',
-        background: Color(0xFFFCE8E6),
-        foreground: Color(0xFFC0392B),
-      );
-    default:
-      return const _StatusBadgeStyle(
-        label: 'Pending',
-        background: Color(0xFFFFF3D9),
-        foreground: Color(0xFF9A6700),
-      );
   }
 }

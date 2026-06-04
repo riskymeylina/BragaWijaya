@@ -2122,6 +2122,118 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-05-31T00:00:00.000Z"
+    },
+    {
+      "id": "bug-127",
+      "timestamp": "2026-06-04T14:47:54.675Z",
+      "error_message": "Missing import: screens/admin/manage_buyers_page.dart, screens/admin/manage_staff_page.dart, screens/admin/global_report_page.dart, screens/admin/sales_report_page.dart",
+      "file": "lib/main.dart",
+      "root_cause": "Module(s) not imported: screens/admin/manage_buyers_page.dart, screens/admin/manage_staff_page.dart, screens/admin/global_report_page.dart, screens/admin/sales_report_page.dart",
+      "fix": "Added import(s) for screens/admin/manage_buyers_page.dart, screens/admin/manage_staff_page.dart, screens/admin/global_report_page.dart, screens/admin/sales_report_page.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-04T14:47:54.675Z"
+    },
+    {
+      "id": "bug-128",
+      "timestamp": "2026-06-04T14:50:26.146Z",
+      "error_message": "Missing import: ../../../services/auth_service.dart",
+      "file": "lib/screens/admin/manage_staff_page.dart",
+      "root_cause": "Module(s) not imported: ../../../services/auth_service.dart",
+      "fix": "Added import(s) for ../../../services/auth_service.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-04T14:50:26.146Z"
+    },
+    {
+      "id": "bug-129",
+      "timestamp": "2026-06-04T14:51:20.484Z",
+      "error_message": "Significant refactor of ",
+      "file": "lib/screens/admin/global_report_page.dart",
+      "root_cause": "9 lines replaced/restructured",
+      "fix": "Rewrote 35→23 lines (9 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-04T14:51:20.484Z"
+    },
+    {
+      "id": "bug-130",
+      "timestamp": "2026-06-04T15:08:44.223Z",
+      "error_message": "Missing import: ./routes/likeRoutes",
+      "file": "backend/src/app.js",
+      "root_cause": "Module(s) not imported: ./routes/likeRoutes",
+      "fix": "Added import(s) for ./routes/likeRoutes",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "js"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-04T15:08:44.223Z"
+    },
+    {
+      "id": "bug-131",
+      "timestamp": "2026-06-04T15:09:09.640Z",
+      "error_message": "Missing import: ../../services/like_service.dart",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "Module(s) not imported: ../../services/like_service.dart",
+      "fix": "Added import(s) for ../../services/like_service.dart",
+      "tags": [
+        "auto-detected",
+        "missing-import",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-06-04T15:09:55.599Z"
+    },
+    {
+      "id": "bug-132",
+      "timestamp": "2026-06-04T15:09:24.987Z",
+      "error_message": "Null/undefined access in ",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-04T15:09:24.987Z"
+    },
+    {
+      "id": "bug-133",
+      "timestamp": "2026-06-04T15:09:34.291Z",
+      "error_message": "Missing error handling in unknown",
+      "file": "lib/screens/property/property_detail_page.dart",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "dart"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-06-04T15:09:34.291Z"
     }
   ]
 }

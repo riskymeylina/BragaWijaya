@@ -2,14 +2,14 @@
   "version": 1,
   "created_at": "2026-04-19T16:39:32.210Z",
   "lifetime": {
-    "total_tokens_estimated": 1974520,
-    "total_reads": 997,
-    "total_writes": 521,
-    "total_sessions": 63,
+    "total_tokens_estimated": 2021287,
+    "total_reads": 1034,
+    "total_writes": 551,
+    "total_sessions": 74,
     "anatomy_hits": 361,
-    "anatomy_misses": 289,
-    "repeated_reads_blocked": 370,
-    "estimated_savings_vs_bare_cli": 1814346
+    "anatomy_misses": 320,
+    "repeated_reads_blocked": 399,
+    "estimated_savings_vs_bare_cli": 1966170
   },
   "sessions": [
     {
@@ -9491,6 +9491,446 @@
         "writes_count": 28,
         "repeated_reads_blocked": 11,
         "anatomy_lookups": 13
+      }
+    },
+    {
+      "id": "session-2026-06-04-2147",
+      "started": "2026-06-04T14:47:27.659Z",
+      "ended": "2026-06-04T14:49:31.655Z",
+      "reads": [
+        {
+          "file": "d:/Astana/.wolf/anatomy.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 5127,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_buyers_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 54,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 72,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 5127,
+        "output_tokens_estimated": 126,
+        "reads_count": 3,
+        "writes_count": 2,
+        "repeated_reads_blocked": 3,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-06-04-2147",
+      "started": "2026-06-04T14:47:27.659Z",
+      "ended": "2026-06-04T14:51:25.599Z",
+      "reads": [
+        {
+          "file": "d:/Astana/.wolf/anatomy.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 5127,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_buyers_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/services/auth_service.dart",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/models/admin_models.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 2679,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/global_report_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/backend/src/services/reportService.js",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 54,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 72,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 52,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 80,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/global_report_page.dart",
+          "tokens_estimated": 258,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 7806,
+        "output_tokens_estimated": 516,
+        "reads_count": 8,
+        "writes_count": 5,
+        "repeated_reads_blocked": 6,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-06-04-2147",
+      "started": "2026-06-04T14:47:27.659Z",
+      "ended": "2026-06-04T15:01:23.560Z",
+      "reads": [
+        {
+          "file": "d:/Astana/.wolf/anatomy.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 5127,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_buyers_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/services/auth_service.dart",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/models/admin_models.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 2679,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/global_report_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/backend/src/services/reportService.js",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/.wolf/memory.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/.wolf/cerebrum.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 54,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 72,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 52,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 80,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/global_report_page.dart",
+          "tokens_estimated": 258,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 7806,
+        "output_tokens_estimated": 516,
+        "reads_count": 10,
+        "writes_count": 5,
+        "repeated_reads_blocked": 6,
+        "anatomy_lookups": 0
+      }
+    },
+    {
+      "id": "session-2026-06-04-2147",
+      "started": "2026-06-04T14:47:27.659Z",
+      "ended": "2026-06-04T15:10:40.727Z",
+      "reads": [
+        {
+          "file": "d:/Astana/.wolf/anatomy.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 5127,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_buyers_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/services/auth_service.dart",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/models/admin_models.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 2679,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/global_report_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/backend/src/services/reportService.js",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/.wolf/memory.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/.wolf/cerebrum.md",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 12856,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/services/liked_properties_store.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/purchases/purchase_form_page.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/services/purchase_service.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/backend/src/app.js",
+          "tokens_estimated": 0,
+          "was_repeated": true,
+          "anatomy_had_description": false
+        },
+        {
+          "file": "d:/Astana/lib/screens/like/liked_properties_section.dart",
+          "tokens_estimated": 0,
+          "was_repeated": false,
+          "anatomy_had_description": false
+        }
+      ],
+      "writes": [
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 54,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/main.dart",
+          "tokens_estimated": 72,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 52,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/manage_staff_page.dart",
+          "tokens_estimated": 80,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/admin/global_report_page.dart",
+          "tokens_estimated": 258,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/backend/migrations/0020_create_user_liked_properties.sql",
+          "tokens_estimated": 184,
+          "action": "create"
+        },
+        {
+          "file": "d:/Astana/backend/src/services/likeService.js",
+          "tokens_estimated": 455,
+          "action": "create"
+        },
+        {
+          "file": "d:/Astana/backend/src/routes/likeRoutes.js",
+          "tokens_estimated": 831,
+          "action": "create"
+        },
+        {
+          "file": "d:/Astana/backend/src/app.js",
+          "tokens_estimated": 65,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/backend/src/app.js",
+          "tokens_estimated": 52,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/services/like_service.dart",
+          "tokens_estimated": 754,
+          "action": "create"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 96,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 90,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 330,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 345,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 372,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 103,
+          "action": "edit"
+        },
+        {
+          "file": "d:/Astana/lib/screens/property/property_detail_page.dart",
+          "tokens_estimated": 15,
+          "action": "edit"
+        }
+      ],
+      "totals": {
+        "input_tokens_estimated": 20662,
+        "output_tokens_estimated": 4208,
+        "reads_count": 16,
+        "writes_count": 18,
+        "repeated_reads_blocked": 14,
+        "anatomy_lookups": 0
       }
     }
   ],

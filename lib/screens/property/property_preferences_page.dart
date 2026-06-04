@@ -12,7 +12,24 @@ class PropertyPreferencesPage extends StatefulWidget {
 }
 
 class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
-  static const List<String> _allCategories = ['Rumah', 'Kos', 'Ruko'];
+  static const List<_PropertyTypeInfo> _propertyTypes = [
+    _PropertyTypeInfo(
+      label: 'Rumah',
+      description: 'Tempat tinggal nyaman untuk keluarga',
+      icon: Icons.home_rounded,
+    ),
+    _PropertyTypeInfo(
+      label: 'Kos',
+      description: 'Investasi kos menguntungkan',
+      icon: Icons.apartment_rounded,
+    ),
+    _PropertyTypeInfo(
+      label: 'Ruko',
+      description: 'Cocok untuk usaha dan investasi',
+      icon: Icons.storefront_rounded,
+    ),
+  ];
+
   static const List<String> _indonesianCitySuggestions = [
     'Jakarta',
     'Bandung',
@@ -99,23 +116,21 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     'Kabupaten Maros',
     'Kabupaten Gowa',
   ];
-  static const int _invalidNumberSentinel = -1;
 
   final PropertyPreferencesService _service = PropertyPreferencesService();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _minPriceController = TextEditingController();
-  final TextEditingController _maxPriceController = TextEditingController();
-  final TextEditingController _minBedroomsController = TextEditingController();
-  final TextEditingController _minBathroomsController = TextEditingController();
-  final TextEditingController _minBuildingAreaController =
-      TextEditingController();
-  final TextEditingController _minLandAreaController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
   bool _isLoading = true;
   bool _isSaving = false;
   String? _errorMessage;
   List<String> _selectedCategories = [];
+  List<String> _selectedFacilities = [
+    'Carport / Garage',
+    'Taman',
+    'Keamanan 24 Jam',
+  ];
+  RangeValues _priceRange = const RangeValues(200000000, 800000000);
 
   @override
   void initState() {
@@ -126,12 +141,6 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   @override
   void dispose() {
     _locationController.dispose();
-    _minPriceController.dispose();
-    _maxPriceController.dispose();
-    _minBedroomsController.dispose();
-    _minBathroomsController.dispose();
-    _minBuildingAreaController.dispose();
-    _minLandAreaController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -143,9 +152,7 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     });
 
     final response = await _service.getMyPropertyPreferences();
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       final preferences = _service.parsePreferences(response.body);
@@ -165,14 +172,16 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   void _applyPreferences(PropertyPreferencesModel preferences) {
     _selectedCategories = List<String>.from(preferences.preferredCategories);
     _locationController.text = preferences.preferredLocation;
-    _minPriceController.text = preferences.minPrice?.toString() ?? '';
-    _maxPriceController.text = preferences.maxPrice?.toString() ?? '';
-    _minBedroomsController.text = preferences.minBedrooms?.toString() ?? '';
-    _minBathroomsController.text = preferences.minBathrooms?.toString() ?? '';
-    _minBuildingAreaController.text =
-        preferences.minBuildingArea?.toString() ?? '';
-    _minLandAreaController.text = preferences.minLandArea?.toString() ?? '';
     _notesController.text = preferences.notes;
+
+    final priceStart = preferences.minPrice?.toDouble() ?? _priceRange.start;
+    final priceEnd = preferences.maxPrice?.toDouble() ?? _priceRange.end;
+    setState(() {
+      _priceRange = RangeValues(
+        priceStart.clamp(0, 1000000000),
+        priceEnd.clamp(priceStart, 1000000000),
+      );
+    });
   }
 
   Future<void> _savePreferences() async {
@@ -187,70 +196,15 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
       return;
     }
 
-    final minPrice = _parsePositiveOptionalInt(
-      _minPriceController.text,
-      'Harga minimum',
-    );
-    if (minPrice == _invalidNumberSentinel) {
-      return;
-    }
-
-    final maxPrice = _parsePositiveOptionalInt(
-      _maxPriceController.text,
-      'Harga maksimum',
-    );
-    if (maxPrice == _invalidNumberSentinel) {
-      return;
-    }
-
-    final minBedrooms = _parsePositiveOptionalInt(
-      _minBedroomsController.text,
-      'Minimal kamar tidur',
-    );
-    if (minBedrooms == _invalidNumberSentinel) {
-      return;
-    }
-
-    final minBathrooms = _parsePositiveOptionalInt(
-      _minBathroomsController.text,
-      'Minimal kamar mandi',
-    );
-    if (minBathrooms == _invalidNumberSentinel) {
-      return;
-    }
-
-    final minBuildingArea = _parsePositiveOptionalInt(
-      _minBuildingAreaController.text,
-      'Luas bangunan minimum',
-    );
-    if (minBuildingArea == _invalidNumberSentinel) {
-      return;
-    }
-
-    final minLandArea = _parsePositiveOptionalInt(
-      _minLandAreaController.text,
-      'Luas tanah minimum',
-    );
-    if (minLandArea == _invalidNumberSentinel) {
-      return;
-    }
-
-    if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
-      _showMessage(
-        'Harga minimum tidak boleh lebih besar dari harga maksimum.',
-      );
-      return;
-    }
-
     final preferences = PropertyPreferencesModel(
       preferredCategories: _selectedCategories,
       preferredLocation: preferredLocation,
-      minPrice: minPrice,
-      maxPrice: maxPrice,
-      minBedrooms: minBedrooms,
-      minBathrooms: minBathrooms,
-      minBuildingArea: minBuildingArea,
-      minLandArea: minLandArea,
+      minPrice: _priceRange.start.round(),
+      maxPrice: _priceRange.end.round(),
+      minBedrooms: null,
+      minBathrooms: null,
+      minBuildingArea: null,
+      minLandArea: null,
       notes: _notesController.text.trim(),
     );
 
@@ -259,9 +213,7 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     });
 
     final response = await _service.updateMyPropertyPreferences(preferences);
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     setState(() {
       _isSaving = false;
@@ -272,21 +224,6 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
       _applyPreferences(_service.parsePreferences(response.body));
       setState(() {});
     }
-  }
-
-  int? _parsePositiveOptionalInt(String value, String fieldLabel) {
-    final normalized = value.trim();
-    if (normalized.isEmpty) {
-      return null;
-    }
-
-    final parsed = int.tryParse(normalized);
-    if (parsed == null || parsed <= 0) {
-      _showMessage('$fieldLabel harus lebih dari 0.');
-      return _invalidNumberSentinel;
-    }
-
-    return parsed;
   }
 
   void _toggleCategory(String category) {
@@ -300,9 +237,9 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -358,9 +295,9 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         const _SectionCard(
-          title: 'Atur preferensi pencarian',
+          title: 'Mengapa atur preferensi?',
           child: Text(
-            'Simpan filter properti agar kebutuhan rumah, kos, atau ruko Anda lebih mudah dicocokkan dengan data backend.',
+            'Kami akan memberikan rekomendasi properti yang lebih relevan sesuai preferensi yang Anda pilih.',
             style: TextStyle(
               fontSize: 14,
               color: Color(0xFF6D5540),
@@ -372,95 +309,157 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
         _SectionCard(
           title: 'Jenis Properti',
           child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _allCategories.map((category) {
-              final selected = _selectedCategories.contains(category);
-              return FilterChip(
-                selected: selected,
-                label: Text(category),
-                onSelected: (_) => _toggleCategory(category),
-                selectedColor: const Color(0xFFFFE4BF),
-                checkmarkColor: const Color(0xFF8E4E16),
-                labelStyle: TextStyle(
-                  color: selected
-                      ? const Color(0xFF8E4E16)
-                      : const Color(0xFF574332),
-                  fontWeight: FontWeight.w700,
+            spacing: 12,
+            runSpacing: 12,
+            children: _propertyTypes.map((type) {
+              final selected = _selectedCategories.contains(type.label);
+              return GestureDetector(
+                onTap: () => _toggleCategory(type.label),
+                child: Container(
+                  width: MediaQuery.of(context).size.width / 2 - 26,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: selected ? const Color(0xFFFFF1E2) : Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: selected
+                          ? const Color(0xFF8E4E16)
+                          : const Color(0xFFE9D7BF),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        type.icon,
+                        color: selected
+                            ? const Color(0xFF8E4E16)
+                            : const Color(0xFF7D6D5F),
+                        size: 24,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        type.label,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: selected
+                              ? const Color(0xFF8E4E16)
+                              : const Color(0xFF3E2E20),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        type.description,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF7D6D5F),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                side: const BorderSide(color: Color(0xFFE7CCAE)),
               );
             }).toList(),
           ),
         ),
         const SizedBox(height: 12),
         _SectionCard(
-          title: 'Lokasi Diminati',
-          child: _buildLocationAutocomplete(),
+          title: 'Lokasi Favorit',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildLocationField(),
+              if (_locationController.text.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    Chip(
+                      backgroundColor: const Color(0xFFFFF1E2),
+                      label: Text(_locationController.text),
+                      avatar: const Icon(
+                        Icons.location_on_rounded,
+                        size: 18,
+                        color: Color(0xFF8E4E16),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         _SectionCard(
-          title: 'Rentang Harga Properti',
+          title: 'Rentang Harga',
           child: Column(
             children: [
-              _buildTextField(
-                controller: _minPriceController,
-                label: 'Harga minimum',
-                keyboardType: TextInputType.number,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildPriceLabel('Rp ${(_priceRange.start / 1000000).round()} jt'),
+                  _buildPriceLabel('Rp ${(_priceRange.end / 1000000).round()} jt'),
+                ],
               ),
-              const SizedBox(height: 12),
-              _buildTextField(
-                controller: _maxPriceController,
-                label: 'Harga maksimum',
-                keyboardType: TextInputType.number,
+              const SizedBox(height: 16),
+              RangeSlider(
+                values: _priceRange,
+                min: 0,
+                max: 1000000000,
+                divisions: 10,
+                labels: RangeLabels(
+                  'Rp ${(_priceRange.start / 1000000).round()}jt',
+                  'Rp ${(_priceRange.end / 1000000).round()}jt',
+                ),
+                activeColor: const Color(0xFF8E4E16),
+                inactiveColor: const Color(0xFFE7D3B8),
+                onChanged: (values) {
+                  setState(() {
+                    _priceRange = RangeValues(values.start, values.end);
+                  });
+                },
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  Text('Rp 0'),
+                  Text('Rp 250 jt'),
+                  Text('Rp 500 jt'),
+                  Text('Rp 750 jt'),
+                  Text('Rp 1 M+'),
+                ],
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
         _SectionCard(
-          title: 'Kebutuhan Ruangan',
-          child: Column(
+          title: 'Fasilitas yang Diinginkan',
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
             children: [
-              _buildTextField(
-                controller: _minBedroomsController,
-                label: 'Minimal kamar tidur',
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 12),
-              _buildTextField(
-                controller: _minBathroomsController,
-                label: 'Minimal kamar mandi',
-                keyboardType: TextInputType.number,
-              ),
-            ],
+              'Carport / Garage',
+              'Taman',
+              'Keamanan 24 Jam',
+              'Kolam Renang',
+              'Balkon',
+              'AC',
+              'Dapur',
+              'Ruang Kerja',
+              'Lift',
+            ].map(_buildSelectableChip).toList(),
           ),
         ),
         const SizedBox(height: 12),
         _SectionCard(
-          title: 'Luas Minimum',
-          child: Column(
-            children: [
-              _buildTextField(
-                controller: _minBuildingAreaController,
-                label: 'Luas bangunan minimum (m²)',
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 12),
-              _buildTextField(
-                controller: _minLandAreaController,
-                label: 'Luas tanah minimum (m²)',
-                keyboardType: TextInputType.number,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _SectionCard(
-          title: 'Catatan Tambahan',
+          title: 'Catatan Tambahan (Opsional)',
           child: _buildTextField(
             controller: _notesController,
-            label: 'Kebutuhan tambahan',
+            label: 'Tulis catatan Anda di sini...',
             keyboardType: TextInputType.multiline,
             minLines: 3,
             maxLines: 5,
@@ -497,23 +496,7 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     );
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required TextInputType keyboardType,
-    int minLines = 1,
-    int maxLines = 1,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      minLines: minLines,
-      maxLines: maxLines,
-      decoration: _buildInputDecoration(label),
-    );
-  }
-
-  Widget _buildLocationAutocomplete() {
+  Widget _buildLocationField() {
     return Autocomplete<String>(
       initialValue: TextEditingValue(text: _locationController.text),
       optionsBuilder: (textEditingValue) {
@@ -527,37 +510,33 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
         );
       },
       onSelected: (selection) {
-        _locationController.text = selection;
+        setState(() {
+          _locationController.text = selection;
+        });
       },
       fieldViewBuilder:
           (context, textEditingController, focusNode, onFieldSubmitted) {
-            if (textEditingController.text != _locationController.text) {
-              textEditingController.value = TextEditingValue(
-                text: _locationController.text,
-                selection: TextSelection.collapsed(
-                  offset: _locationController.text.length,
-                ),
-              );
-            }
+        if (textEditingController.text != _locationController.text) {
+          textEditingController.value = TextEditingValue(
+            text: _locationController.text,
+            selection: TextSelection.collapsed(
+              offset: _locationController.text.length,
+            ),
+          );
+        }
 
-            textEditingController.addListener(() {
-              _locationController.value = textEditingController.value;
-            });
+        textEditingController.addListener(() {
+          _locationController.value = textEditingController.value;
+        });
 
-            return TextField(
-              controller: textEditingController,
-              focusNode: focusNode,
-              textInputAction: TextInputAction.done,
-              decoration:
-                  _buildInputDecoration(
-                    'Kota / kawasan yang diinginkan',
-                  ).copyWith(
-                    helperText:
-                        'Saran kota di Indonesia akan muncul saat mengetik',
-                  ),
-              onSubmitted: (_) => onFieldSubmitted(),
-            );
-          },
+        return TextField(
+          controller: textEditingController,
+          focusNode: focusNode,
+          textInputAction: TextInputAction.done,
+          decoration: _buildInputDecoration('Kota / kawasan yang diinginkan'),
+          onSubmitted: (_) => onFieldSubmitted(),
+        );
+      },
       optionsViewBuilder: (context, onSelected, options) {
         return Align(
           alignment: Alignment.topLeft,
@@ -583,6 +562,57 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildSelectableChip(String label) {
+    final selected = _selectedFacilities.contains(label);
+    return FilterChip(
+      selected: selected,
+      label: Text(label),
+      onSelected: (_) {
+        setState(() {
+          if (selected) {
+            _selectedFacilities.remove(label);
+          } else {
+            _selectedFacilities.add(label);
+          }
+        });
+      },
+      selectedColor: const Color(0xFFFFE4BF),
+      backgroundColor: Colors.white,
+      labelStyle: TextStyle(
+        color: selected ? const Color(0xFF8E4E16) : const Color(0xFF5A4736),
+        fontWeight: FontWeight.w700,
+      ),
+      side: const BorderSide(color: Color(0xFFE7CCAE)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+  }
+
+  Widget _buildPriceLabel(String value) {
+    return Text(
+      value,
+      style: const TextStyle(
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF3A2B1F),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required TextInputType keyboardType,
+    int minLines = 1,
+    int maxLines = 1,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      minLines: minLines,
+      maxLines: maxLines,
+      decoration: _buildInputDecoration(label),
     );
   }
 
@@ -639,4 +669,16 @@ class _SectionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PropertyTypeInfo {
+  final String label;
+  final String description;
+  final IconData icon;
+
+  const _PropertyTypeInfo({
+    required this.label,
+    required this.description,
+    required this.icon,
+  });
 }

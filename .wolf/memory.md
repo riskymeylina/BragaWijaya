@@ -1055,3 +1055,77 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+## Session: 2026-06-01 11:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-01 12:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-01 12:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-02 19:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-04 11:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-04 11:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-04 12:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-04 20:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-04 20:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-06-04 21:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:47 | Edited lib/main.dart | 4→4 lines | ~51 |
+| 21:48 | Edited lib/main.dart | 4→4 lines | ~67 |
+| 21:49 | Session end: 2 writes across 1 files (main.dart) | 3 reads | ~5253 tok |
+| 21:50 | Edited lib/screens/admin/manage_staff_page.dart | added 1 import(s) | ~49 |
+| 21:50 | Edited lib/screens/admin/manage_staff_page.dart | 13→11 lines | ~75 |
+| 21:51 | Edited lib/screens/admin/global_report_page.dart | reduced (-12 lines) | ~241 |
+| 21:51 | Session end: 5 writes across 3 files (main.dart, manage_staff_page.dart, global_report_page.dart) | 8 reads | ~8322 tok |
+| 22:01 | Session end: 5 writes across 3 files (main.dart, manage_staff_page.dart, global_report_page.dart) | 10 reads | ~8322 tok |
+| 22:07 | Created backend/migrations/0020_create_user_liked_properties.sql | — | ~172 |
+| 22:07 | Created backend/src/services/likeService.js | — | ~455 |
+| 22:08 | Created backend/src/routes/likeRoutes.js | — | ~831 |
+| 22:08 | Edited backend/src/app.js | 3→4 lines | ~65 |
+| 22:08 | Edited backend/src/app.js | 3→4 lines | ~52 |
+| 22:09 | Created lib/services/like_service.dart | — | ~704 |
+| 22:09 | Edited lib/screens/property/property_detail_page.dart | 8→8 lines | ~90 |
+| 22:09 | Edited lib/screens/property/property_detail_page.dart | 9→9 lines | ~84 |
+| 22:09 | Edited lib/screens/property/property_detail_page.dart | added nullish coalescing | ~308 |
+| 22:09 | Edited lib/screens/property/property_detail_page.dart | added error handling | ~322 |
+| 22:09 | Edited lib/screens/property/property_detail_page.dart | modified if() | ~347 |
+| 22:09 | Edited lib/screens/property/property_detail_page.dart | added 1 import(s) | ~96 |
+| 22:10 | Edited lib/screens/property/property_detail_page.dart | 4→1 lines | ~14 |
+| 22:10 | Session end: 18 writes across 9 files (main.dart, manage_staff_page.dart, global_report_page.dart, 0020_create_user_liked_properties.sql, likeService.js) | 16 reads | ~24870 tok |
+| 22:11 | Edited lib/services/like_service.dart | modified _getToken() | ~46 |
+| 22:11 | Created lib/screens/like/liked_properties_section.dart | — | ~2593 |

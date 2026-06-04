@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import 'dart:convert';
 
 import '../../models/property_model.dart';
-import '../../services/liked_properties_store.dart';
+import '../../services/like_service.dart';
 import '../../services/property_service.dart';
 
 class PropertyDetailPage extends StatefulWidget {
@@ -18,13 +19,13 @@ class PropertyDetailPage extends StatefulWidget {
 
 class _PropertyDetailPageState extends State<PropertyDetailPage> {
   final PropertyService _propertyService = PropertyService();
-  final LikedPropertiesStore _likedPropertiesStore =
-      LikedPropertiesStore.instance;
+  final LikeService _likeService = LikeService();
 
   PropertyModel? _property;
   String? _errorMessage;
   bool _isLoading = true;
   bool _isLiked = false;
+  bool _isLikeLoading = false;
 
   @override
   void initState() {
@@ -51,9 +52,20 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
       }
 
       final property = _propertyService.parsePropertyDetail(response.body);
+
+      // Check if property is liked from backend
+      final likeResponse = await _likeService.isPropertyLiked(property.id);
+      bool isLiked = false;
+      if (likeResponse.statusCode == 200) {
+        try {
+          final decoded = _decode(likeResponse.body);
+          isLiked = decoded['liked'] as bool? ?? false;
+        } catch (_) {}
+      }
+
       setState(() {
         _property = property;
-        _isLiked = _likedPropertiesStore.isLiked(property.id);
+        _isLiked = isLiked;
         _isLoading = false;
       });
     } catch (_) {
@@ -64,28 +76,50 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     }
   }
 
-  void _toggleLike() {
+  void _toggleLike() async {
     final property = _property;
-    if (property == null) {
+    if (property == null || _isLikeLoading) {
       return;
     }
 
-    final liked = _likedPropertiesStore.toggle(property);
-    if (!mounted) {
-      return;
-    }
+    setState(() => _isLikeLoading = true);
 
-    setState(() => _isLiked = liked);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          liked
-              ? '${property.title} ditambahkan ke Halaman Suka'
-              : '${property.title} dihapus dari Halaman Suka',
-        ),
-      ),
-    );
+    try {
+      final response = _isLiked
+          ? await _likeService.unlikeProperty(property.id)
+          : await _likeService.likeProperty(property.id);
+
+      if (!mounted) return;
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        setState(() => _isLiked = !_isLiked);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _isLiked
+                  ? '${property.title} ditambahkan ke Halaman Suka'
+                  : '${property.title} dihapus dari Halaman Suka',
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gagal menyimpan preferensi')),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal menyimpan preferensi')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLikeLoading = false);
+      }
+    }
   }
+
+  dynamic _decode(String body) => jsonDecode(body);
 
   @override
   Widget build(BuildContext context) {
@@ -551,40 +585,6 @@ class _PropertyDetailContent extends StatelessWidget {
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
                     color: const Color(0xFF1E2B5B),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (property == null) return;
-                      Navigator.pushNamed(
-                        context,
-                        '/consultation-form',
-                        arguments: {
-                          'propertyId': property.id,
-                          'propertyTitle': property.title,
-                        },
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFDD096),
-                      foregroundColor: const Color(0xFF5E3210),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
-                    child: const Text(
-                      'Konsultasi',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
                   ),
                 ),
               ),

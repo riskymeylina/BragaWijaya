@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'dart:async';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
@@ -29,6 +30,8 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
   XFile? _selectedImage;
   bool _isUploading = false;
   bool _isLocaleReady = false;
+  Duration _timeLeft = Duration.zero;
+  Timer? _countdownTimer;
 
   @override
   void initState() {
@@ -36,10 +39,151 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
     _preparePage();
   }
 
+  Widget _buildTimeline() {
+    final steps = ['Pesanan Dibuat', 'Menunggu Pembayaran', 'Upload Bukti Pembayaran', 'Verifikasi Marketing', 'Dikonfirmasi Admin'];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: PurchaseTheme.cardBackground, borderRadius: BorderRadius.circular(PurchaseTheme.radiusXL), border: Border.all(color: PurchaseTheme.dividerColor)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: steps.map((s) => Expanded(child: Column(children: [const Icon(Icons.check_circle, color: Color(0xFF1F7A45)), const SizedBox(height: 6), Text(s, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))],))).toList(),
+      ),
+    );
+  }
+
+  Widget _buildCountdownCard() {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final hours = two(_timeLeft.inHours.remainder(100));
+    final minutes = two(_timeLeft.inMinutes.remainder(60));
+    final seconds = two(_timeLeft.inSeconds.remainder(60));
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(PurchaseTheme.spacing16),
+      decoration: BoxDecoration(color: const Color(0xFFFFF7EF), borderRadius: BorderRadius.circular(PurchaseTheme.radiusLarge), border: Border.all(color: const Color(0xFFF1D9B9))),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Text('Selesaikan pembayaran sebelum waktu habis!', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                SizedBox(height: 6),
+                Text('Sisa waktu pembayaran:', style: TextStyle(fontSize: 12, color: Color(0xFF6D5540))),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0xFFFCF0E6), borderRadius: BorderRadius.circular(8)),
+            child: Row(children: [Text(hours, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFC0392B))), const SizedBox(width: 6), Text(':', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)), const SizedBox(width: 6), Text(minutes, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFC0392B))), const SizedBox(width: 6), Text(':', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)), const SizedBox(width: 6), Text(seconds, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFFC0392B)))],),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderSummaryDetailed() {
+    return Container(
+      decoration: PurchaseTheme.cardDecoration(),
+      padding: const EdgeInsets.all(PurchaseTheme.spacing18),
+      child: Row(
+        children: [
+          Container(
+            width: 120,
+            height: 90,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.grey.shade200, image: widget.order.propertyThumbnailUrl != null ? DecorationImage(image: NetworkImage(widget.order.propertyThumbnailUrl!), fit: BoxFit.cover) : null),
+          ),
+          const SizedBox(width: PurchaseTheme.spacing16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.order.propertyTitle, style: PurchaseTheme.heading2),
+                const SizedBox(height: PurchaseTheme.spacing8),
+                Text(widget.order.propertyLocation, style: PurchaseTheme.bodySecondary),
+                const SizedBox(height: PurchaseTheme.spacing12),
+                Row(children: [Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: PurchaseTheme.lightBorder)), child: const Text('Tipe 120')), const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: PurchaseTheme.lightBorder)), child: const Text('2 Lantai')), const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: PurchaseTheme.lightBorder)), child: const Text('120 m²'))]),
+              ],
+            ),
+          ),
+          const SizedBox(width: PurchaseTheme.spacing16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('No. Pemesanan', style: PurchaseTheme.hint),
+              const SizedBox(height: 6),
+              Text('INV/${widget.order.id.toString().padLeft(6, '0')}', style: PurchaseTheme.body),
+              const SizedBox(height: PurchaseTheme.spacing12),
+              Text('Tanggal Pemesanan', style: PurchaseTheme.hint),
+              const SizedBox(height: 6),
+              Text(_formatDate(widget.order.createdAt), style: PurchaseTheme.body),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentInfo() {
+    return Container(
+      decoration: PurchaseTheme.cardDecoration(),
+      padding: const EdgeInsets.all(PurchaseTheme.spacing18),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Total yang harus dibayar', style: PurchaseTheme.hint),
+              const SizedBox(height: PurchaseTheme.spacing8),
+              Text(_formatPrice(widget.order.payableAmount), style: PurchaseTheme.priceStyle()),
+              const SizedBox(height: PurchaseTheme.spacing12),
+              Text('Metode Pembayaran', style: PurchaseTheme.hint),
+              const SizedBox(height: PurchaseTheme.spacing6),
+              Text(widget.order.paymentMethod, style: PurchaseTheme.body),
+              const SizedBox(height: PurchaseTheme.spacing8),
+              Text(widget.order.paymentAccountNumber ?? '-', style: PurchaseTheme.body),
+            ]),
+          ),
+          const SizedBox(width: PurchaseTheme.spacing16),
+          Container(
+            width: 200,
+            padding: const EdgeInsets.all(PurchaseTheme.spacing12),
+            decoration: BoxDecoration(color: const Color(0xFFFFF4E9), borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium), border: Border.all(color: PurchaseTheme.lightBorder)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Atas Nama', style: PurchaseTheme.hint),
+              const SizedBox(height: PurchaseTheme.spacing6),
+              Text(widget.order.paymentAccountName ?? '-', style: PurchaseTheme.body),
+              const SizedBox(height: PurchaseTheme.spacing12),
+              Row(children: [const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF8E4E16)), const SizedBox(width: 8), Expanded(child: Text('Pastikan nominal transfer sesuai\nTransfer dengan nominal yang berbeda akan memperlambat proses verifikasi.', style: PurchaseTheme.hint))])
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _preparePage() async {
     await initializeDateFormatting('id_ID');
     if (!mounted) return;
+    _startCountdown();
     setState(() => _isLocaleReady = true);
+  }
+
+  void _startCountdown() {
+    final due = DateTime.tryParse(widget.order.paymentDueAt ?? '');
+    if (due == null) return;
+    _updateTimeLeft(due);
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      _updateTimeLeft(due);
+    });
+  }
+
+  void _updateTimeLeft(DateTime due) {
+    final now = DateTime.now().toUtc();
+    final left = due.toUtc().difference(now);
+    setState(() => _timeLeft = left.isNegative ? Duration.zero : left);
   }
 
   String _formatPrice(double price) {
@@ -149,6 +293,12 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
   }
 
   @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: PurchaseTheme.background,
@@ -176,186 +326,164 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Order Summary Header
+                  _buildTimeline(),
+                  const SizedBox(height: PurchaseTheme.spacing16),
+                  _buildCountdownCard(),
+                  const SizedBox(height: PurchaseTheme.spacing20),
+                  _buildOrderSummaryDetailed(),
+                  const SizedBox(height: PurchaseTheme.spacing20),
+                  _buildPaymentInfo(),
+                  const SizedBox(height: PurchaseTheme.spacing20),
                   Container(
                     decoration: PurchaseTheme.cardDecoration(),
-                    padding: const EdgeInsets.all(PurchaseTheme.spacing16),
+                    padding: const EdgeInsets.all(PurchaseTheme.spacing18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: PurchaseTheme.orangeBg,
-                                borderRadius: BorderRadius.circular(
-                                  PurchaseTheme.radiusSmall,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.shopping_cart_rounded,
-                                color: PurchaseTheme.brown,
-                                size: PurchaseTheme.iconMedium,
-                              ),
-                            ),
-                            const SizedBox(width: PurchaseTheme.spacing12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Ringkasan Pesanan',
-                                    style: PurchaseTheme.heading2,
-                                  ),
-                                  const SizedBox(
-                                    height: PurchaseTheme.spacing4,
-                                  ),
-                                  Text(
-                                    widget.order.propertyTitle,
-                                    style: PurchaseTheme.bodySecondary,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: PurchaseTheme.spacing16),
-                        PaymentInfoCard(
-                          order: widget.order,
-                          formatPrice: _formatPrice,
-                          formatDate: _formatDate,
-                          statusLabel: _statusLabel,
-                          compact: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: PurchaseTheme.spacing24),
-
-                  // 2. Payment Proof Requirements
-                  RequirementsChecker(showOnOpen: true),
-
-                  const SizedBox(height: PurchaseTheme.spacing24),
-
-                  // 3. Upload Area
-                  Container(
-                    decoration: PurchaseTheme.cardDecoration(),
-                    padding: const EdgeInsets.all(PurchaseTheme.spacing16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Unggah Bukti Pembayaran',
-                          style: PurchaseTheme.heading2,
-                        ),
-                        const SizedBox(height: PurchaseTheme.spacing4),
-                        Text(
-                          'Pilih bukti pembayaran dari galeri atau ambil foto',
-                          style: PurchaseTheme.bodySecondary,
-                        ),
+                        Text('Upload Bukti Transfer', style: PurchaseTheme.heading2),
+                        const SizedBox(height: PurchaseTheme.spacing8),
+                        Text('Klik untuk upload bukti pembayaran\nFormat JPG, JPEG, PNG, PDF (Maks. 5MB)', style: PurchaseTheme.hint),
                         const SizedBox(height: PurchaseTheme.spacing16),
                         if (_selectedImage != null)
                           PaymentProofPreview(
                             imageFile: _selectedImage!,
-                            onRemove: () =>
-                                setState(() => _selectedImage = null),
-                            onReplace: () {
-                              // Show image picker
-                              showModalBottomSheet(
-                                context: context,
-                                builder: (context) => Container(
-                                  padding: const EdgeInsets.all(
-                                    PurchaseTheme.spacing16,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      ListTile(
-                                        leading: const Icon(
-                                          Icons.photo_library_rounded,
-                                        ),
-                                        title: const Text('Galeri'),
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                          _replaceImage(ImageSource.gallery);
-                                        },
-                                      ),
-                                      ListTile(
-                                        leading: const Icon(
-                                          Icons.camera_alt_rounded,
-                                        ),
-                                        title: const Text('Kamera'),
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                          _replaceImage(ImageSource.camera);
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                            onRemove: () => setState(() => _selectedImage = null),
+                            onReplace: () => _replaceImage(ImageSource.gallery),
                           )
                         else
                           UploadArea(
-                            onImageSelected: (image) {
-                              setState(() => _selectedImage = image);
-                            },
-                            onImageRemoved: () {
-                              setState(() => _selectedImage = null);
-                            },
+                            onImageSelected: (image) => setState(() => _selectedImage = image),
+                            onImageRemoved: () => setState(() => _selectedImage = null),
                           ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: PurchaseTheme.spacing24),
+                  const SizedBox(height: PurchaseTheme.spacing20),
 
-                  // 4. Submit Button
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF5F7FF),
+                      borderRadius: BorderRadius.circular(PurchaseTheme.radiusLarge),
+                    ),
+                    padding: const EdgeInsets.all(PurchaseTheme.spacing16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Tips agar bukti pembayaran mudah diverifikasi', style: PurchaseTheme.subheading),
+                        const SizedBox(height: PurchaseTheme.spacing8),
+                        const Text('\u2022 Pastikan bukti transfer terlihat jelas dan tidak buram'),
+                        const SizedBox(height: PurchaseTheme.spacing4),
+                        const Text('\u2022 Pastikan nominal transfer terlihat jelas'),
+                        const SizedBox(height: PurchaseTheme.spacing4),
+                        const Text('\u2022 Pastikan tanggal dan waktu transfer terlihat jelas'),
+                        const SizedBox(height: PurchaseTheme.spacing4),
+                        const Text('\u2022 Jangan crop bukti transfer'),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: PurchaseTheme.spacing20),
+
                   SizedBox(
                     width: double.infinity,
                     height: PurchaseTheme.buttonHeight,
-                    child: ElevatedButton(
-                      onPressed: (_isUploading || _selectedImage == null)
-                          ? null
-                          : _upload,
+                    child: ElevatedButton.icon(
+                      onPressed: (_isUploading || _selectedImage == null) ? null : _upload,
+                      icon: const Icon(Icons.upload_file_rounded),
+                      label: const Text('Kirim Bukti Pembayaran'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: PurchaseTheme.navy,
+                        backgroundColor: PurchaseTheme.brown,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.grey.shade300,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            PurchaseTheme.radiusLarge,
-                          ),
-                        ),
-                        elevation: 4,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PurchaseTheme.radiusLarge)),
+                        elevation: 2,
                       ),
-                      child: _isUploading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                          : const Text(
-                              'Unggah Bukti Pembayaran',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                fontFamily: 'TomatoGrotesk',
-                              ),
-                            ),
+                    ),
+                  ),
+                  const SizedBox(height: PurchaseTheme.spacing12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: PurchaseTheme.buttonHeight,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Batalkan'),
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PurchaseTheme.radiusLarge)),
+                        side: const BorderSide(color: Color(0xFFEAD6C0)),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildOrderSummary() {
+    return Container(
+      decoration: PurchaseTheme.cardDecoration(),
+      padding: const EdgeInsets.all(PurchaseTheme.spacing18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: PurchaseTheme.orangeBg,
+                  borderRadius: BorderRadius.circular(PurchaseTheme.radiusLarge),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.receipt_long_rounded,
+                  color: PurchaseTheme.brown,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: PurchaseTheme.spacing14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Ringkasan Pesanan',
+                      style: PurchaseTheme.heading2,
+                    ),
+                    const SizedBox(height: PurchaseTheme.spacing4),
+                    Text(
+                      widget.order.propertyTitle,
+                      style: PurchaseTheme.bodySecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: PurchaseTheme.spacing18),
+          Row(
+            children: [
+              Expanded(
+                child: _buildOrderField(
+                  'No. Pemesanan',
+                  'INV/${widget.order.id.toString().padLeft(6, '0')}',
+                ),
+              ),
+              const SizedBox(width: PurchaseTheme.spacing16),
+              Expanded(
+                child: _buildOrderField(
+                  'Tanggal Pemesanan',
+                  _formatDate(widget.order.createdAt),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: PurchaseTheme.spacing14),
+          _buildOrderField('Status', _statusLabel(widget.order.status)),
+        ],
+      ),
     );
   }
 

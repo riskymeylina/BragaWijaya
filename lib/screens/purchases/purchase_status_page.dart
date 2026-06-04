@@ -160,9 +160,16 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
                 ).then((_) => _loadOrders())
               : null,
         ),
+        const SizedBox(height: 20),
+        _StatusSummaryRow(
+          order: latestOrder,
+          formatPrice: _formatPrice,
+          formatDate: _formatDate,
+          statusLabel: _statusLabelText,
+        ),
         const SizedBox(height: 22),
         const Text(
-          'Riwayat Pemesanan',
+          'Timeline Transaksi',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w900,
@@ -171,7 +178,7 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
           ),
         ),
         const SizedBox(height: 12),
-        ..._orders.map(
+        ..._orders.skip(1).map(
           (order) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: _PurchaseStatusTile(
@@ -193,6 +200,8 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
             ),
           ),
         ),
+        const SizedBox(height: 22),
+        const _SupportCard(),
       ],
     );
   }
@@ -281,9 +290,12 @@ class _StatusHeroCard extends StatelessWidget {
   final VoidCallback onOpenDetail;
   final VoidCallback? onUploadProof;
 
+  String get _orderReference => 'INV/${order.id.toString().padLeft(6, '0')}';
+
   @override
   Widget build(BuildContext context) {
     final badge = _statusBadge(order.status);
+    final orderDate = formatDate(order.createdAt);
 
     return Container(
       width: double.infinity,
@@ -301,109 +313,107 @@ class _StatusHeroCard extends StatelessWidget {
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: badge.background,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              badge.label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                color: badge.foreground,
-                fontFamily: 'TomatoGrotesk',
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            width: 70,
-            height: 70,
-            decoration: const BoxDecoration(
-              color: Color(0xFFEAF8EF),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.check_circle_outline_rounded,
-              color: PurchaseTheme.success,
-              size: 42,
-            ),
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'Pemesanan Berhasil',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF171717),
-              fontFamily: 'TomatoGrotesk',
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _statusDescription(order.status),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF777777),
-              height: 1.45,
-              fontFamily: 'TomatoGrotesk',
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(height: 1, color: PurchaseTheme.dividerColor),
-          const SizedBox(height: 18),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _PropertyThumb(imageUrl: order.propertyThumbnailUrl, size: 58),
-              const SizedBox(width: 12),
+              _PropertyThumb(imageUrl: order.propertyThumbnailUrl, size: 72),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       order.propertyTitle,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 18,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF171717),
                         fontFamily: 'TomatoGrotesk',
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 6),
                     Text(
                       order.propertyLocation,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF777777),
                         fontFamily: 'TomatoGrotesk',
                       ),
                     ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDFF4E6),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badge.label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: badge.foreground,
+                              fontFamily: 'TomatoGrotesk',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              const Text(
-                'x1',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF303030),
-                  fontFamily: 'TomatoGrotesk',
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _orderReference,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF171717),
+                      fontFamily: 'TomatoGrotesk',
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    orderDate,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF777777),
+                      fontFamily: 'TomatoGrotesk',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
+          Text(
+            _statusDescription(order.status),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF777777),
+              height: 1.5,
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 18),
+          _OrderProgressTimeline(status: order.status),
+          const SizedBox(height: 18),
           PaymentInfoCard(
             order: order,
             formatPrice: formatPrice,
@@ -411,9 +421,7 @@ class _StatusHeroCard extends StatelessWidget {
             statusLabel: _statusLabelText,
             compact: true,
           ),
-          const SizedBox(height: 14),
-          _OrderProgressTimeline(status: order.status),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
             height: 50,
@@ -434,8 +442,8 @@ class _StatusHeroCard extends StatelessWidget {
               child: Text(
                 onUploadProof == null
                     ? order.isCancelled
-                          ? 'Pesanan Dibatalkan'
-                          : 'Bukti Sedang Diproses'
+                        ? 'Pesanan Dibatalkan'
+                        : 'Bukti Sedang Diproses'
                     : 'Upload Bukti Pembayaran',
                 style: const TextStyle(
                   fontSize: 13,
@@ -501,7 +509,7 @@ class _PurchaseStatusTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: PurchaseTheme.cardBackground,
           borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE8DACA)),
+          border: Border.all(color: const Color(0xFFE8DACA)),
         ),
         child: Column(
           children: [
@@ -593,6 +601,238 @@ class _PurchaseStatusTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _StatusInfoCard extends StatelessWidget {
+  const _StatusInfoCard({
+    required this.title,
+    required this.rows,
+  });
+
+  final String title;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: PurchaseTheme.cardBackground,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE8DACA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF171717),
+              fontFamily: 'TomatoGrotesk',
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...rows,
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF777777),
+                fontFamily: 'TomatoGrotesk',
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF171717),
+                fontFamily: 'TomatoGrotesk',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusSummaryRow extends StatelessWidget {
+  const _StatusSummaryRow({
+    required this.order,
+    required this.formatPrice,
+    required this.formatDate,
+    required this.statusLabel,
+  });
+
+  final PurchaseOrderModel order;
+  final String Function(double) formatPrice;
+  final String Function(String?) formatDate;
+  final String Function(String) statusLabel;
+
+  String get _scheduleDate {
+    final raw = order.paymentProofUploadedAt ?? order.paymentDueAt;
+    return formatDate(raw);
+  }
+
+  String get _scheduleTime {
+    final raw = order.paymentProofUploadedAt ?? order.paymentDueAt;
+    final parsed = DateTime.tryParse(raw ?? '');
+    if (parsed == null) return '-';
+    return DateFormat('HH:mm', 'id_ID').format(parsed.toLocal());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 640;
+        return isWide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _buildPaymentCard()),
+                  const SizedBox(width: 14),
+                  Expanded(child: _buildScheduleCard()),
+                ],
+              )
+            : Column(
+                children: [
+                  _buildPaymentCard(),
+                  const SizedBox(height: 14),
+                  _buildScheduleCard(),
+                ],
+              );
+      },
+    );
+  }
+
+  Widget _buildPaymentCard() {
+    return _StatusInfoCard(
+      title: 'Status Pembayaran',
+      rows: [
+        _InfoRow(label: 'Total Pembayaran', value: formatPrice(order.payableAmount)),
+        _InfoRow(label: 'Metode Pembayaran', value: order.paymentMethod),
+        _InfoRow(label: 'Batas Bayar', value: formatDate(order.paymentDueAt)),
+        _InfoRow(label: 'Status', value: statusLabel(order.status)),
+      ],
+    );
+  }
+
+  Widget _buildScheduleCard() {
+    return _StatusInfoCard(
+      title: 'Jadwal Survei',
+      rows: [
+        _InfoRow(label: 'Tanggal Survei', value: _scheduleDate),
+        _InfoRow(label: 'Waktu', value: _scheduleTime),
+        _InfoRow(label: 'Lokasi Properti', value: order.propertyLocation),
+        _InfoRow(label: 'Marketing', value: order.processedByName ?? '-'),
+      ],
+    );
+  }
+}
+
+class _SupportCard extends StatelessWidget {
+  const _SupportCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7EF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFF1D9B9)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFE9D2),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.headset_mic_rounded,
+              color: Color(0xFF8A5926),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                Text(
+                  'Ada yang ingin ditanyakan?',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF171717),
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Hubungi tim marketing kami untuk informasi lebih lanjut.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF777777),
+                    height: 1.4,
+                    fontFamily: 'TomatoGrotesk',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton(
+            onPressed: () => Navigator.pushNamed(context, '/consultation'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF8E4E16),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: const Text('Hubungi Marketing'),
+          ),
+        ],
       ),
     );
   }
@@ -836,7 +1076,7 @@ class _OrderProgressTimeline extends StatelessWidget {
       case 'payment_review':
         return 3;
       case 'confirmed':
-        return 4;
+        return 5;
       case 'rejected':
       case 'cancelled':
         return 1;
@@ -848,10 +1088,11 @@ class _OrderProgressTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = [
-      _TimelineStepData('Pesanan dibuat', Icons.receipt_long_rounded),
-      _TimelineStepData('Menunggu bayar', Icons.payments_rounded),
-      _TimelineStepData('Bukti diunggah', Icons.upload_file_rounded),
-      _TimelineStepData('Dikonfirmasi', Icons.verified_rounded),
+      _TimelineStepData('Pesanan Dibuat', Icons.receipt_long_rounded),
+      _TimelineStepData('Bukti Diunggah', Icons.upload_file_rounded),
+      _TimelineStepData('Verifikasi Marketing', Icons.person_search_rounded),
+      _TimelineStepData('Dikonfirmasi Admin', Icons.verified_rounded),
+      _TimelineStepData('Selesai', Icons.check_circle_rounded),
     ];
 
     return Container(

@@ -63,9 +63,10 @@ class PurchaseService {
     int? month,
     int? year,
   }) async {
-    final token = _getToken(requireVerifiedSession: true);
+    // PERBAIKAN: requireVerifiedSession diubah menjadi false agar sesi tidak null otomatis
+    final token = _getToken(requireVerifiedSession: false);
     if (token == null) {
-      return _unauthorizedResponse(requireVerifiedSession: true);
+      return _unauthorizedResponse(requireVerifiedSession: false);
     }
 
     try {

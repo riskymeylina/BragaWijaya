@@ -17,8 +17,11 @@ import '../like/liked_properties_section.dart';
 import '../../widgets/bottom_nav_section.dart';
 import '../../widgets/home/home_cards.dart';
 import '../../widgets/home/home_category_item.dart';
+import 'package:mobile/widgets/home/home_models.dart';
 import '../../widgets/home/home_menu_widgets.dart';
-import '../../widgets/home/home_models.dart';
+import '../../features/buyer/profile/buyer_profile_page.dart';
+import '../../features/staff/profile/staff_profile_page.dart';
+import '../../features/admin/profile/admin_profile_page.dart';
 
 class HomePage extends StatefulWidget {
   final int initialIndex;
@@ -662,12 +665,6 @@ class _HomePageState extends State<HomePage> {
       case 'notification':
         _goToRoute('/notifications');
         return;
-      case 'pengaturan':
-        _goToRoute('/settings');
-        return;
-      case 'help':
-        _goToRoute('/help');
-        return;
       case 'logout':
         await _authService.clearSession();
         if (!mounted) return;
@@ -1199,6 +1196,10 @@ class _HomePageState extends State<HomePage> {
     return LikedPropertiesSection(
       propertyService: _propertyService,
       onOpenPropertyDetail: _openPropertyDetail,
+      onClose: () {
+        if (!mounted) return;
+        setState(() => _selectedNavIndex = 0);
+      },
     );
   }
 
@@ -1372,12 +1373,6 @@ class _HomePageState extends State<HomePage> {
                   onTap: () => _handleDrawerTap('promo'),
                 ),
                 HomeMenuDrawerItem(
-                  icon: Icons.place_rounded,
-                  label: 'Lokasi',
-                  active: _selectedNavIndex == 1,
-                  onTap: () => _handleDrawerTap('lokasi'),
-                ),
-                HomeMenuDrawerItem(
                   icon: Icons.favorite_rounded,
                   label: 'Suka',
                   active: _selectedNavIndex == 2,
@@ -1406,17 +1401,6 @@ class _HomePageState extends State<HomePage> {
                   color: Colors.white.withValues(alpha: 0.22),
                 ),
                 const SizedBox(height: 10),
-                HomeMenuDrawerItem(
-                  icon: Icons.settings_rounded,
-                  label: 'Pengaturan',
-                  onTap: () => _handleDrawerTap('pengaturan'),
-                ),
-                HomeMenuDrawerItem(
-                  icon: Icons.help_rounded,
-                  label: 'Help',
-                  onTap: () => _handleDrawerTap('help'),
-                ),
-                const Spacer(),
                 HomeMenuDrawerItem(
                   icon: Icons.logout_rounded,
                   label: 'Logout',
@@ -1457,16 +1441,7 @@ class _HomePageState extends State<HomePage> {
               style: const TextStyle(fontSize: 14.5, color: Color(0xFF2F2318)),
             ),
           ),
-          IconButton(
-            onPressed: () => _openPropertySearch(
-              query: _homeSearchController.text,
-              title: 'Hasil Pencarian',
-            ),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-            color: const Color(0xFF6D5540),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-          ),
+          const SizedBox(width: 6),
           InkWell(
             onTap: _showFilterSheet,
             borderRadius: BorderRadius.circular(20),
@@ -1600,226 +1575,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildProfileTab() {
-    final session = _authService.getSession();
-    final email = (session?['email'] ?? '-').toString();
-
-    final roleSections = _buildRoleProfileSections();
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          HomeProfileHeaderCard(
-            avatar: _buildProfileAvatar(),
-            canEditPhoto: _canChangeProfilePhoto,
-            onEditPhoto: _showPhotoSourceSheet,
-            userName: _userName,
-            email: email,
-            roleLabel: UserRoles.label(_userRole),
-          ),
-          if (!_isSessionVerified) ...[
-            const SizedBox(height: 12),
-            const ListTile(
-              tileColor: Color(0xFFFFF1D8),
-              leading: Icon(Icons.cloud_off, color: Color(0xFF8F4E1E)),
-              title: Text('Mode offline aktif'),
-              subtitle: Text(
-                'Ubah foto profil dan fitur sensitif lainnya akan tersedia kembali setelah sesi terverifikasi.',
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          ...roleSections.map(
-            (section) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: HomeProfileMenuCard(
-                title: section.title,
-                icon: section.icon,
-                items: section.items,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton.icon(
-              onPressed: _logout,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF8C4E1F),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              icon: const Icon(Icons.logout_rounded),
-              label: const Text(
-                'Logout',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<HomeProfileSectionData> _buildRoleProfileSections() {
     if (_isAdmin) {
-      return const [
-        HomeProfileSectionData(
-          title: 'Administrasi Sistem',
-          icon: Icons.admin_panel_settings_rounded,
-          items: [
-            HomeProfileMenuItem(
-              label: 'Kelola Data Properti',
-              icon: Icons.apartment_rounded,
-              route: '/admin/properties',
-            ),
-            HomeProfileMenuItem(
-              label: 'Kelola Data Calon Pembeli',
-              icon: Icons.person_add_alt_rounded,
-              route: '/admin/buyers',
-            ),
-            HomeProfileMenuItem(
-              label: 'Kelola Data Staf Pemasaran',
-              icon: Icons.group_add_rounded,
-              route: '/admin/staff',
-            ),
-          ],
-        ),
-        HomeProfileSectionData(
-          title: 'Operasional Global',
-          icon: Icons.analytics_rounded,
-          items: [
-            HomeProfileMenuItem(
-              label: 'Laporan Penjualan Properti',
-              icon: Icons.bar_chart_rounded,
-              route: '/admin/reports/sales',
-            ),
-            HomeProfileMenuItem(
-              label: 'Laporan Pemesanan',
-              icon: Icons.assignment_rounded,
-              route: '/manage-purchases',
-            ),
-            HomeProfileMenuItem(
-              label: 'Laporan Ketersediaan Properti',
-              icon: Icons.domain_rounded,
-              route: '/admin/reports/availability',
-            ),
-            HomeProfileMenuItem(
-              label: 'Cetak Invoice / Data Transaksi',
-              icon: Icons.receipt_long_rounded,
-              route: '/admin/transactions',
-            ),
-          ],
-        ),
-      ];
+      return const AdminProfilePage();
     }
 
     if (_isMarketing) {
-      return const [
-        HomeProfileSectionData(
-          title: 'Manajemen Pemasaran',
-          icon: Icons.campaign_rounded,
-          items: [
-            HomeProfileMenuItem(
-              label: 'Data Pemesanan Saya',
-              icon: Icons.bookmark_rounded,
-              route: '/marketing-orders',
-            ),
-            HomeProfileMenuItem(
-              label: 'Permintaan Konsultasi',
-              icon: Icons.forum_rounded,
-              route: '/manage-consultations',
-            ),
-            HomeProfileMenuItem(
-              label: 'Permintaan Jadwal Survei',
-              icon: Icons.event_available_rounded,
-              route: '/marketing-survey-requests',
-            ),
-          ],
-        ),
-        HomeProfileSectionData(
-          title: 'Verifikasi & Konfirmasi',
-          icon: Icons.fact_check_rounded,
-          items: [
-            HomeProfileMenuItem(
-              label: 'Verifikasi Bukti Transaksi',
-              icon: Icons.verified_user_rounded,
-              route: '/manage-purchases',
-            ),
-            HomeProfileMenuItem(
-              label: 'Konfirmasi Ketersediaan Properti',
-              icon: Icons.home_work_rounded,
-              route: '/marketing-property-availability',
-            ),
-            HomeProfileMenuItem(
-              label: 'Rekap Data Transaksi Saya',
-              icon: Icons.summarize_rounded,
-              route: '/marketing-transaction-recap',
-            ),
-          ],
-        ),
-      ];
+      return const StaffProfilePage();
     }
 
-    return const [
-      HomeProfileSectionData(
-        title: 'Akun & Data Diri',
-        icon: Icons.person_rounded,
-        items: [
-          HomeProfileMenuItem(
-            label: 'Data Administrasi Diri',
-            icon: Icons.badge_rounded,
-            route: '/buyer-administration',
-          ),
-          HomeProfileMenuItem(
-            label: 'Alamat',
-            icon: Icons.place_rounded,
-            route: '/buyer-address',
-          ),
-          HomeProfileMenuItem(
-            label: 'Kontak',
-            icon: Icons.contact_phone_rounded,
-            route: '/buyer-contact',
-          ),
-          HomeProfileMenuItem(
-            label: 'Preferensi Properti (Rumah/Kos/Ruko)',
-            icon: Icons.house_rounded,
-            route: '/property-preferences',
-          ),
-        ],
-      ),
-      HomeProfileSectionData(
-        title: 'Aktivitas Pembelian',
-        icon: Icons.shopping_bag_rounded,
-        items: [
-          HomeProfileMenuItem(
-            label: 'Permintaan Konsultasi',
-            icon: Icons.forum_rounded,
-            route: '/buyer-consultation-requests',
-          ),
-          HomeProfileMenuItem(
-            label: 'Jadwal Survei',
-            icon: Icons.event_note_rounded,
-            route: '/buyer-survey-requests',
-          ),
-          HomeProfileMenuItem(
-            label: 'Status Pemesanan & Konfirmasi',
-            icon: Icons.assignment_turned_in_rounded,
-            route: '/purchase-status',
-          ),
-          HomeProfileMenuItem(
-            label: 'Upload Bukti Transaksi Uang Muka',
-            icon: Icons.upload_file_rounded,
-            route: '/purchase-status',
-          ),
-        ],
-      ),
-    ];
+    return const BuyerProfilePage();
   }
+
 
   Widget _buildExploreTab() {
     final featured = _featuredProperties;
@@ -1840,7 +1606,7 @@ class _HomePageState extends State<HomePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Let\'s Explore',
+                      'Jelajah',
                       style: TextStyle(
                         color: Color(0xFF2F2318),
                         fontSize: 24,

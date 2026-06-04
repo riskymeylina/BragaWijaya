@@ -97,6 +97,11 @@ class PurchaseOrderModel {
     );
   }
 
+  // Getter alias untuk TransactionsPage & SalesReportPage
+  String? get buyerName => buyerNameSnapshot.isNotEmpty ? buyerNameSnapshot : null;
+  String? get invoiceNumber => 'INV-$id';
+  double? get totalPrice => paymentAmount > 0 ? paymentAmount : propertyPrice;
+
   bool get isPendingPayment => status == 'pending_payment';
   bool get isPaymentUploaded => status == 'payment_uploaded';
   bool get isPaymentReview => status == 'payment_review';

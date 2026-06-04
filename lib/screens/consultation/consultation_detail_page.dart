@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -121,70 +122,20 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
     );
     if (picked == null || !mounted) return;
 
-    setState(() => _isUploadingMedia = true);
-    final response = await _consultationService.sendConsultationMedia(
-      consultationId: widget.consultationId,
-      mediaFile: picked,
-      message: _chatController.text.trim(),
-    );
-    if (!mounted) return;
-    setState(() => _isUploadingMedia = false);
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_consultationService.parseMessage(response.body)),
-        ),
-      );
-      return;
-    }
-
-    _chatController.clear();
-    await _loadMessages();
+    await _showImagePreviewAndSend(picked);
   }
 
   Future<void> _pickAndSendFile({FileType type = FileType.any}) async {
     if (_isUploadingMedia) return;
     final result = await FilePicker.pickFiles(
-      type: type,
+      type: FileType.custom,
       withData: true,
-      allowedExtensions: type == FileType.custom
-          ? const [
-              'pdf',
-              'jpg',
-              'jpeg',
-              'png',
-              'webp',
-              'mp3',
-              'm4a',
-              'wav',
-              'webm',
-            ]
-          : null,
+      allowedExtensions: const ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
     );
     final file = result?.files.single;
     if (file == null || !mounted) return;
 
-    setState(() => _isUploadingMedia = true);
-    final response = await _consultationService.sendConsultationPickedFile(
-      consultationId: widget.consultationId,
-      file: file,
-      message: _chatController.text.trim(),
-    );
-    if (!mounted) return;
-    setState(() => _isUploadingMedia = false);
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_consultationService.parseMessage(response.body)),
-        ),
-      );
-      return;
-    }
-
-    _chatController.clear();
-    await _loadMessages();
+    await _showFilePreviewAndSend(file);
   }
 
   void _showAttachmentSheet() {
@@ -207,14 +158,6 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
                 },
               ),
               _AttachmentAction(
-                icon: Icons.keyboard_voice_rounded,
-                label: 'Voice/Audio',
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickAndSendFile(type: FileType.audio);
-                },
-              ),
-              _AttachmentAction(
                 icon: Icons.attach_file_rounded,
                 label: 'File',
                 onTap: () {
@@ -227,6 +170,121 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _showImagePreviewAndSend(XFile picked) async {
+    final file = File(picked.path);
+    final size = await file.length();
+    const maxSize = 10 * 1024 * 1024; // 10 MB
+    if (size > maxSize) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ukuran gambar melebihi 10MB.')),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.file(file, fit: BoxFit.contain),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+                  const SizedBox(width: 8),
+                  FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Kirim')),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _isUploadingMedia = true);
+    final response = await _consultationService.sendConsultationMedia(
+      consultationId: widget.consultationId,
+      mediaFile: picked,
+      message: _chatController.text.trim(),
+    );
+    if (!mounted) return;
+    setState(() => _isUploadingMedia = false);
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_consultationService.parseMessage(response.body))),
+      );
+      return;
+    }
+
+    _chatController.clear();
+    await _loadMessages();
+  }
+
+  Future<void> _showFilePreviewAndSend(PlatformFile file) async {
+    final size = file.size;
+    const maxSize = 10 * 1024 * 1024; // 10 MB
+    if (size > maxSize) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ukuran file melebihi 10MB.')),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(file.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text('${(file.size / 1024).toStringAsFixed(1)} KB'),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+                  const SizedBox(width: 8),
+                  FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Kirim')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _isUploadingMedia = true);
+    final response = await _consultationService.sendConsultationPickedFile(
+      consultationId: widget.consultationId,
+      file: file,
+      message: _chatController.text.trim(),
+    );
+    if (!mounted) return;
+    setState(() => _isUploadingMedia = false);
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_consultationService.parseMessage(response.body))),
+      );
+      return;
+    }
+
+    _chatController.clear();
+    await _loadMessages();
   }
 
   Future<void> _sendMessage() async {
@@ -283,22 +341,7 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
     }
   }
 
-  Future<void> _openVideoCall(ConsultationRequestModel consultation) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _ConsultationVideoCallPage(
-          peerName: _chatPeerName(consultation),
-          peerSubtitle: _currentUserRole == UserRoles.pembeli
-              ? 'Staf siap membantu'
-              : 'Konsumen aktif',
-          peerRoleLabel: _currentUserRole == UserRoles.pembeli
-              ? 'Staf'
-              : 'Konsumen',
-        ),
-      ),
-    );
-  }
+  // video/call features removed: chat focuses on messaging only
 
   String _formatDate(String? value) {
     final parsed = DateTime.tryParse(value ?? '');
@@ -359,11 +402,9 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
             _ChatHeader(
               name: _chatPeerName(consultation),
               subtitle: _currentUserRole == UserRoles.pembeli
-                  ? 'Staf siap membantu'
-                  : 'Konsumen aktif',
+                  ? 'Customer Service'
+                  : 'Staf',
               onBack: () => Navigator.maybePop(context),
-              onVideoCall: () => _openVideoCall(consultation),
-              onWhatsApp: () => _openWhatsApp(consultation),
             ),
             Expanded(
               child: RefreshIndicator(
@@ -400,6 +441,7 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
               isSending: _isSendingMessage,
               isUploading: _isUploadingMedia,
               onAttach: _showAttachmentSheet,
+              onCamera: _pickAndSendImage,
               onSend: _sendMessage,
             ),
           ],
@@ -686,351 +728,7 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
   }
 }
 
-class _ConsultationVideoCallPage extends StatefulWidget {
-  final String peerName;
-  final String peerSubtitle;
-  final String peerRoleLabel;
 
-  const _ConsultationVideoCallPage({
-    required this.peerName,
-    required this.peerSubtitle,
-    required this.peerRoleLabel,
-  });
-
-  @override
-  State<_ConsultationVideoCallPage> createState() =>
-      _ConsultationVideoCallPageState();
-}
-
-class _ConsultationVideoCallPageState
-    extends State<_ConsultationVideoCallPage> {
-  late final Timer _timer;
-  int _seconds = 0;
-  bool _micEnabled = true;
-  bool _cameraEnabled = true;
-  bool _speakerEnabled = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() => _seconds++);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  String get _duration {
-    final minutes = (_seconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (_seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF8F4E1E),
-      body: SafeArea(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFB16B33), Color(0xFF6F3818)],
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.all(22),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            color: const Color(0xFFFFF7ED),
-                            icon: const Icon(Icons.arrow_back_rounded),
-                          ),
-                          const Spacer(),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.circle,
-                                  color: Color(0xFF65D38C),
-                                  size: 8,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _duration,
-                                  style: const TextStyle(
-                                    color: Color(0xFFFFF7ED),
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      CircleAvatar(
-                        radius: 54,
-                        backgroundColor: const Color(0xFFE0A05D),
-                        child: Text(
-                          widget.peerName.trim().isEmpty
-                              ? '?'
-                              : widget.peerName.trim()[0].toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 42,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        widget.peerName,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFFFFF7ED),
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          widget.peerRoleLabel,
-                          style: const TextStyle(
-                            color: Color(0xFFFFF7ED),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _OnlineStatusChip(isOnline: true),
-                      const Spacer(),
-                      Align(
-                        alignment: Alignment.bottomRight,
-                        child: Container(
-                          width: 112,
-                          height: 154,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFAE8D1),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.16),
-                                blurRadius: 16,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: _cameraEnabled
-                              ? const Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.person_rounded,
-                                      size: 42,
-                                      color: Color(0xFF8F4E1E),
-                                    ),
-                                    SizedBox(height: 6),
-                                    Text(
-                                      'Anda',
-                                      style: TextStyle(
-                                        color: Color(0xFF8F4E1E),
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : const Icon(
-                                  Icons.videocam_off_rounded,
-                                  color: Color(0xFF8F4E1E),
-                                  size: 36,
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _CallControlButton(
-                            icon: _micEnabled
-                                ? Icons.mic_rounded
-                                : Icons.mic_off_rounded,
-                            active: _micEnabled,
-                            onTap: () => setState(() {
-                              _micEnabled = !_micEnabled;
-                            }),
-                          ),
-                          const SizedBox(width: 14),
-                          _CallControlButton(
-                            icon: _cameraEnabled
-                                ? Icons.videocam_rounded
-                                : Icons.videocam_off_rounded,
-                            active: _cameraEnabled,
-                            onTap: () => setState(() {
-                              _cameraEnabled = !_cameraEnabled;
-                            }),
-                          ),
-                          const SizedBox(width: 14),
-                          _CallControlButton(
-                            icon: _speakerEnabled
-                                ? Icons.volume_up_rounded
-                                : Icons.volume_off_rounded,
-                            active: _speakerEnabled,
-                            onTap: () => setState(() {
-                              _speakerEnabled = !_speakerEnabled;
-                            }),
-                          ),
-                          const SizedBox(width: 14),
-                          _CallControlButton(
-                            icon: Icons.call_end_rounded,
-                            danger: true,
-                            onTap: () => Navigator.pop(context),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CallControlButton extends StatelessWidget {
-  final IconData icon;
-  final bool active;
-  final bool danger;
-  final VoidCallback onTap;
-
-  const _CallControlButton({
-    required this.icon,
-    required this.onTap,
-    this.active = true,
-    this.danger = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final background = danger
-        ? const Color(0xFFE14B3B)
-        : active
-        ? const Color(0xFFFFF7ED)
-        : Colors.white.withValues(alpha: 0.22);
-    final foreground = danger
-        ? Colors.white
-        : active
-        ? const Color(0xFF8F4E1E)
-        : const Color(0xFFFFF7ED);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-        child: Icon(icon, color: foreground, size: 24),
-      ),
-    );
-  }
-}
-
-class _OnlineStatusChip extends StatelessWidget {
-  final bool isOnline;
-
-  const _OnlineStatusChip({required this.isOnline});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: isOnline
-            ? const Color(0xFF2E7D32).withValues(alpha: 0.22)
-            : Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: isOnline
-              ? const Color(0xFF65D38C).withValues(alpha: 0.5)
-              : Colors.white.withValues(alpha: 0.22),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isOnline
-                  ? const Color(0xFF65D38C)
-                  : const Color(0xFFAA9E92),
-              boxShadow: isOnline
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF65D38C).withValues(alpha: 0.55),
-                        blurRadius: 8,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            isOnline ? 'Aktif' : 'Offline',
-            style: TextStyle(
-              color: isOnline
-                  ? const Color(0xFF65D38C)
-                  : const Color(0xFFAA9E92),
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _ChatDateDivider extends StatelessWidget {
   final String label;
@@ -1064,115 +762,72 @@ class _ChatHeader extends StatelessWidget {
   final String name;
   final String subtitle;
   final VoidCallback onBack;
-  final VoidCallback onVideoCall;
-  final VoidCallback onWhatsApp;
 
   const _ChatHeader({
     required this.name,
     required this.subtitle,
     required this.onBack,
-    required this.onVideoCall,
-    required this.onWhatsApp,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 62,
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 2, right: 92, top: 7),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: IconButton(
-                    onPressed: onBack,
-                    padding: EdgeInsets.zero,
-                    iconSize: 16,
-                    color: const Color(0xFFFFF7ED),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                  ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Row(
+          children: [
+            IconButton(
+              onPressed: onBack,
+              padding: EdgeInsets.zero,
+              iconSize: 20,
+              color: const Color(0xFFFFF7ED),
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: const Color(0xFFE0A05D),
+              child: Text(
+                name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
                 ),
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: const Color(0xFFE0A05D),
-                  child: Text(
-                    name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
+                      color: Color(0xFFFFF7ED),
+                      fontSize: 14,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFFFF7ED),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: const Color(
-                            0xFFFFF7ED,
-                          ).withValues(alpha: 0.62),
-                          fontSize: 8,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            right: 0,
-            top: 0,
-            child: Container(
-              width: 86,
-              height: 54,
-              padding: const EdgeInsets.fromLTRB(10, 9, 9, 10),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFF7ED),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(28),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  _HeaderIconButton(
-                    icon: Icons.videocam_rounded,
-                    onPressed: onVideoCall,
-                  ),
-                  const SizedBox(width: 6),
-                  _HeaderIconButton(
-                    icon: Icons.call_rounded,
-                    onPressed: onWhatsApp,
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: const Color(0xFFFFF7ED).withOpacity(0.75),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1244,6 +899,7 @@ class _ChatInputBar extends StatelessWidget {
   final bool isSending;
   final bool isUploading;
   final VoidCallback onAttach;
+  final VoidCallback onCamera;
   final VoidCallback onSend;
 
   const _ChatInputBar({
@@ -1251,6 +907,7 @@ class _ChatInputBar extends StatelessWidget {
     required this.isSending,
     required this.isUploading,
     required this.onAttach,
+    required this.onCamera,
     required this.onSend,
   });
 
@@ -1265,12 +922,13 @@ class _ChatInputBar extends StatelessWidget {
       ),
       child: Row(
         children: [
+          // Attachment (file)
           InkWell(
             onTap: isUploading ? null : onAttach,
             borderRadius: BorderRadius.circular(999),
             child: Container(
-              width: 28,
-              height: 28,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFFD9C5AF)),
@@ -1278,8 +936,8 @@ class _ChatInputBar extends StatelessWidget {
               child: isUploading
                   ? const Center(
                       child: SizedBox(
-                        width: 12,
-                        height: 12,
+                        width: 14,
+                        height: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 1.5,
                           color: Color(0xFF8F4E1E),
@@ -1287,43 +945,64 @@ class _ChatInputBar extends StatelessWidget {
                       ),
                     )
                   : const Icon(
-                      Icons.add_rounded,
+                      Icons.attach_file_rounded,
                       color: Color(0xFF8F4E1E),
-                      size: 14,
+                      size: 18,
                     ),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
+
+          // Message input
           Expanded(
             child: TextField(
               controller: controller,
               minLines: 1,
-              maxLines: 3,
+              maxLines: 4,
               textInputAction: TextInputAction.newline,
-              style: const TextStyle(color: Color(0xFF4E3B2C), fontSize: 10),
+              style: const TextStyle(color: Color(0xFF4E3B2C), fontSize: 14),
               cursorColor: const Color(0xFF8F4E1E),
               decoration: InputDecoration(
-                hintText: 'Tulis pesan...',
+                hintText: 'Tulis pesan... ',
                 hintStyle: TextStyle(
-                  color: const Color(0xFF8F4E1E).withValues(alpha: 0.45),
-                  fontSize: 10,
+                  color: const Color(0xFF8F4E1E).withOpacity(0.45),
+                  fontSize: 14,
                 ),
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 6,
+                  horizontal: 12,
+                  vertical: 8,
                 ),
                 border: InputBorder.none,
               ),
             ),
           ),
-          const SizedBox(width: 4),
+
+          const SizedBox(width: 8),
+
+          // Camera
+          InkWell(
+            onTap: isUploading ? null : onCamera,
+            borderRadius: BorderRadius.circular(999),
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF8F4E1E), size: 18),
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // Send
           InkWell(
             onTap: isSending ? null : onSend,
             borderRadius: BorderRadius.circular(999),
             child: Container(
-              width: 30,
-              height: 30,
+              width: 40,
+              height: 40,
               decoration: const BoxDecoration(
                 color: Color(0xFF8F4E1E),
                 shape: BoxShape.circle,
@@ -1331,8 +1010,8 @@ class _ChatInputBar extends StatelessWidget {
               child: isSending
                   ? const Center(
                       child: SizedBox(
-                        width: 12,
-                        height: 12,
+                        width: 16,
+                        height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 1.5,
                           color: Colors.white,
@@ -1342,7 +1021,7 @@ class _ChatInputBar extends StatelessWidget {
                   : const Icon(
                       Icons.send_rounded,
                       color: Colors.white,
-                      size: 13,
+                      size: 18,
                     ),
             ),
           ),
