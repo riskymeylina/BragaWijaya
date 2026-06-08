@@ -7,6 +7,7 @@ import '../../services/purchase_service.dart';
 import '../../services/property_service.dart';
 import '../../models/purchase_order_model.dart';
 import '../../models/property_model.dart';
+import '../../widgets/braga_page_header.dart';
 import 'survey_shared.dart';
 
 // ─── Colour aliases ────────────────────────────────────────────────────────────
@@ -114,19 +115,20 @@ class _SurveyFormPageState extends State<SurveyFormPage> {
 
   Future<void> _loadData() async {
     try {
+      final pr = await _propertyService.getPropertyDetail(widget.propertyId);
+      if (pr.statusCode >= 200 && pr.statusCode < 300 && mounted) {
+        setState(() =>
+            _property = _propertyService.parsePropertyDetail(pr.body));
+      }
+    } catch (_) {}
+
+    try {
       final r = await _purchaseService.getMyOrders();
-      if (r.statusCode >= 200 && r.statusCode < 300) {
+      if (r.statusCode >= 200 && r.statusCode < 300 && mounted) {
         final orders = _purchaseService.parseOrders(r.body);
         final match  = orders.where((o) => o.propertyId == widget.propertyId);
-        if (match.isNotEmpty && mounted) {
+        if (match.isNotEmpty) {
           setState(() => _order = match.first);
-          try {
-            final pr = await _propertyService.getPropertyDetail(widget.propertyId);
-            if (pr.statusCode >= 200 && pr.statusCode < 300 && mounted) {
-              setState(() =>
-                  _property = _propertyService.parsePropertyDetail(pr.body));
-            }
-          } catch (_) {}
         }
       }
     } catch (_) {}
@@ -209,12 +211,22 @@ class _SurveyFormPageState extends State<SurveyFormPage> {
     ];
     if (_notesCtrl.text.trim().isNotEmpty) notesParts.add(_notesCtrl.text.trim());
 
-    final resp = await _surveyService.createSurveyRequest(
-      propertyId:    widget.propertyId,
-      requestedDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
-      requestedTime: timeStr,
-      notes: notesParts.join('\n'),
-    );
+    dynamic resp;
+    if (widget.initialSurveyId != null) {
+      resp = await _surveyService.updateSurveyRequest(
+        surveyId: widget.initialSurveyId!,
+        requestedDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
+        requestedTime: timeStr,
+        notes: notesParts.join('\n'),
+      );
+    } else {
+      resp = await _surveyService.createSurveyRequest(
+        propertyId:    widget.propertyId,
+        requestedDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
+        requestedTime: timeStr,
+        notes: notesParts.join('\n'),
+      );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -298,10 +310,10 @@ class _SurveyFormPageState extends State<SurveyFormPage> {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
-  String get _propTitle    => _order?.propertyTitle    ?? widget.propertyTitle;
-  String get _propLocation => _order?.propertyLocation ?? '';
-  double get _propPrice    => _order?.propertyPrice    ?? 0;
-  String get _propThumb    => _order?.propertyThumbnailUrl ?? '';
+  String get _propTitle    => _property?.title ?? _order?.propertyTitle ?? widget.propertyTitle;
+  String get _propLocation => _property?.location ?? _order?.propertyLocation ?? '';
+  double get _propPrice    => _property != null ? _property!.price.toDouble() : (_order?.propertyPrice ?? 0);
+  String get _propThumb    => (_property?.gallery.isNotEmpty == true ? _property!.gallery.first.imageUrl : null) ?? _order?.propertyThumbnailUrl ?? '';
 
   String _fmtPrice(double v) {
     try {
@@ -329,78 +341,13 @@ class _SurveyFormPageState extends State<SurveyFormPage> {
 
     return Scaffold(
       backgroundColor: _creamBg,
-      body: SafeArea(
-        child: Column(
+      body: Column(
         children: [
-          // ── Header card mengambang (sama seperti halaman Pengajuan Survei) ──
-          Container(
-            margin: const EdgeInsets.all(18),
-            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 28),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(34),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF6E340B), Color(0xFF8D4E1B)],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                // Tombol back
-                GestureDetector(
-                  onTap: () => Navigator.maybePop(context),
-                  child: Container(
-                    width: 44, height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.14),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Ajukan Jadwal Survei',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Pilih tanggal dan jam kunjungan survei properti Anda',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w400,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          const BragaPageHeader(
+            title: 'Ajukan Jadwal Survei',
+            subtitle: 'Pilih tanggal dan jam kunjungan survei properti Anda',
+            decorativeIcon: Icons.edit_calendar_outlined,
           ),
-
           // ── Scrollable form ────────────────────────────────────────────────
           Expanded(
             child: SingleChildScrollView(
@@ -415,7 +362,6 @@ class _SurveyFormPageState extends State<SurveyFormPage> {
                     location:     _propLocation,
                     price:        _propPrice,
                     thumbnail:    _propThumb,
-                    buildingArea: _property?.buildingArea,
                     fmtPrice:     _fmtPrice,
                   ),
                   const SizedBox(height: 14),
@@ -530,7 +476,6 @@ class _SurveyFormPageState extends State<SurveyFormPage> {
           ),
         ],
       ),
-    ),   // SafeArea
     );
   }
 }
@@ -543,14 +488,12 @@ class _PropertyCard extends StatelessWidget {
     required this.price,
     required this.thumbnail,
     required this.fmtPrice,
-    this.buildingArea,
   });
 
   final String title;
   final String location;
   final double price;
   final String thumbnail;
-  final int?   buildingArea;
   final String Function(double) fmtPrice;
 
   @override
@@ -601,20 +544,12 @@ class _PropertyCard extends StatelessWidget {
                             color: const Color(0xFFF5E6C8),
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: const Text('Properti Anda',
+                          child: const Text('Detail Properti',
                               style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   color: _brownDeep)),
                         ),
-                        if (buildingArea != null) ...[
-                          const Spacer(),
-                          Text('$buildingArea m²',
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: _muted)),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 6),

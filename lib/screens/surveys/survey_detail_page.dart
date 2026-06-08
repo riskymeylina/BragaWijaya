@@ -6,6 +6,7 @@ import '../../models/property_model.dart';
 import '../../models/survey_request_model.dart';
 import '../../services/property_service.dart';
 import '../../services/survey_service.dart';
+import '../../widgets/braga_page_header.dart';
 import 'survey_shared.dart';
 
 // ═══════════════════════════════════════════════════════════════
@@ -258,109 +259,13 @@ class _SurveyDetailPageState
       backgroundColor:
           const Color(0xFFF8F4EF),
 
-      body: SafeArea(
-        child: Column(
+      body: Column(
           children: [
-            // HEADER
-            Container(
-              margin:
-                  const EdgeInsets.all(18),
-
-              padding:
-                  const EdgeInsets.symmetric(
-                horizontal: 28,
-                vertical: 24,
-              ),
-
-              decoration: BoxDecoration(
-                borderRadius:
-                    BorderRadius.circular(
-                        30),
-
-                gradient:
-                    const LinearGradient(
-                  begin:
-                      Alignment.topLeft,
-                  end: Alignment
-                      .bottomRight,
-                  colors: [
-                    Color(0xFF6B350D),
-                    Color(0xFF8B4B17),
-                  ],
-                ),
-              ),
-
-              child: Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-
-                    decoration:
-                        BoxDecoration(
-                      color: Colors.white
-                          .withOpacity(
-                              0.12),
-
-                      shape:
-                          BoxShape.circle,
-                    ),
-
-                    child: IconButton(
-                      onPressed: () {
-                        Navigator.pop(
-                            context);
-                      },
-
-                      icon: const Icon(
-                        Icons
-                            .arrow_back_ios_new_rounded,
-                        color:
-                            Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 18),
-
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment
-                              .start,
-                      children: [
-                        Text(
-                          'Jadwal Survei Saya',
-                          style: TextStyle(
-                            color:
-                                Colors.white,
-                            fontSize:
-                                28,
-                            fontWeight:
-                                FontWeight
-                                    .w900,
-                          ),
-                        ),
-
-                        SizedBox(height: 6),
-
-                        Text(
-                          'Pantau status pengajuan survei properti Anda',
-                          style: TextStyle(
-                            color:
-                                Colors.white70,
-                            fontSize:
-                                14,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            const BragaPageHeader(
+              title: 'Jadwal Survei Saya',
+              subtitle: 'Pantau status pengajuan survei properti Anda',
+              decorativeIcon: Icons.calendar_month_outlined,
             ),
-
             Expanded(
               child: RefreshIndicator(
                 color: surveyBrown,
@@ -400,15 +305,10 @@ class _SurveyDetailPageState
                                     const EdgeInsets
                                         .all(22),
 
-                                decoration:
-                                    BoxDecoration(
-                                  color:
-                                      Colors.white,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
 
-                                  borderRadius:
-                                      BorderRadius
-                                          .circular(
-                                              24),
+                                  borderRadius: BorderRadius.circular(16),
 
                                   border:
                                       Border.all(
@@ -634,8 +534,11 @@ class _SurveyDetailPageState
                                       child:
                                           SurveyProgressTracker(
                                         currentStatus:
-                                            _survey!
-                                                .status,
+                                            parseSurveyStatus(_survey!.status),
+                                        requestedDate: _survey!.requestedDate,
+                                        requestedTime: _survey!.requestedTime,
+                                        approvedScheduleDate: _survey!.approvedScheduleDate,
+                                        approvedScheduleTime: _survey!.approvedScheduleTime,
                                       ),
                                     ),
 
@@ -643,146 +546,93 @@ class _SurveyDetailPageState
                                         height: 22),
 
                                     // BUTTONS
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child:
-                                                SizedBox(
-                                              height:
-                                                  56,
+                                      Builder(
+                                        builder: (context) {
+                                          final currentStatus = parseSurveyStatus(_survey?.status);
+                                          final isApproved = currentStatus == SurveyStatus.approved;
+                                          final canCancel = currentStatus != SurveyStatus.cancelled && currentStatus != SurveyStatus.rejected;
+                                          final canEdit = currentStatus == SurveyStatus.pending;
 
-                                              child:
-                                                  OutlinedButton.icon(
-                                                onPressed: () {
-                                                  // Open the survey form prefilled so the user
-                                                  // can resubmit / edit the requested schedule.
-                                                  if (_survey == null) return;
-                                                  Navigator.pushNamed(
-                                                    context,
-                                                    '/survey-form',
-                                                    arguments: {
-                                                      'propertyId': _survey!.propertyId,
-                                                      'propertyTitle': _survey!.propertyTitle,
-                                                      'surveyId': _survey!.id,
-                                                      'requestedDate': _survey!.requestedDate,
-                                                      'requestedTime': _survey!.requestedTime,
-                                                      'notes': _survey!.notes,
-                                                    },
-                                                  );
-                                                },
-
-                                              icon:
-                                                  const Icon(
-                                                Icons.edit_calendar_outlined,
-                                                size:
-                                                    20,
-                                              ),
-
-                                              label:
-                                                  const Text(
-                                                'Ubah Jadwal',
-
-                                                style:
-                                                    TextStyle(
-                                                  fontWeight:
-                                                      FontWeight.w800,
-                                                  fontSize:
-                                                      15,
+                                          return Row(
+                                            children: [
+                                              Expanded(
+                                                child: SizedBox(
+                                                  height: 56,
+                                                  child: OutlinedButton.icon(
+                                                    onPressed: canEdit ? () {
+                                                      if (_survey == null) return;
+                                                      Navigator.pushNamed(
+                                                        context,
+                                                        '/survey-form',
+                                                        arguments: {
+                                                          'propertyId': _survey!.propertyId,
+                                                          'propertyTitle': _survey!.propertyTitle,
+                                                          'surveyId': _survey!.id,
+                                                          'requestedDate': _survey!.requestedDate,
+                                                          'requestedTime': _survey!.requestedTime,
+                                                          'notes': _survey!.notes,
+                                                        },
+                                                      );
+                                                    } : null,
+                                                    icon: const Icon(
+                                                      Icons.edit_calendar_outlined,
+                                                      size: 20,
+                                                    ),
+                                                    label: Text(
+                                                      currentStatus == SurveyStatus.rejected ? 'Ajukan Ulang' : 'Ubah Jadwal',
+                                                      style: const TextStyle(
+                                                        fontWeight: FontWeight.w800,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                    style: OutlinedButton.styleFrom(
+                                                      foregroundColor: canEdit ? surveyBrown : Colors.grey.shade400,
+                                                      side: BorderSide(
+                                                        color: canEdit ? surveyBrown : Colors.grey.shade300,
+                                                      ),
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(16),
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
 
-                                              style:
-                                                  OutlinedButton.styleFrom(
-                                                foregroundColor:
-                                                    surveyBrown,
+                                              const SizedBox(width: 16),
 
-                                                side:
-                                                    const BorderSide(
-                                                  color:
-                                                      surveyBrown,
-                                                ),
-
-                                                shape:
-                                                    RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          16),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        const SizedBox(
-                                            width:
-                                                16),
-
-                                        Expanded(
-                                          child:
-                                              SizedBox(
-                                            height:
-                                                56,
-
-                                            child:
-                                                ElevatedButton.icon(
-                                              onPressed:
-                                                  // Allow cancellation only when survey is not confirmed/ongoing/completed
-                                                  () {
-                                                final status = parseSurveyStatus(_survey?.status);
-                                                final canCancel = status == SurveyStatus.submitted || status == SurveyStatus.pendingConfirmation || status == SurveyStatus.unknown;
-                                                if (!canCancel) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tidak dapat membatalkan setelah jadwal dikonfirmasi.')));
-                                                  return;
-                                                }
-
-                                                _cancelSurvey();
-                                              },
-
-                                              icon:
-                                                  const Icon(
-                                                Icons.close_rounded,
-                                                size:
-                                                    20,
-                                              ),
-
-                                              label:
-                                                  const Text(
-                                                'Batalkan',
-
-                                                style:
-                                                    TextStyle(
-                                                  fontWeight:
-                                                      FontWeight.w800,
-                                                  fontSize:
-                                                      15,
+                                              Expanded(
+                                                child: SizedBox(
+                                                  height: 56,
+                                                  child: ElevatedButton.icon(
+                                                    onPressed: canCancel ? _cancelSurvey : null,
+                                                    icon: const Icon(
+                                                      Icons.close_rounded,
+                                                      size: 20,
+                                                    ),
+                                                    label: const Text(
+                                                      'Batalkan',
+                                                      style: TextStyle(
+                                                        fontWeight: FontWeight.w800,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor: canCancel
+                                                          ? const Color(0xFFC93535)
+                                                          : Colors.grey.shade300,
+                                                      foregroundColor: canCancel ? Colors.white : Colors.grey.shade500,
+                                                      elevation: 0,
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(16),
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
-
-                                              style:
-                                                  ElevatedButton.styleFrom(
-                                                backgroundColor:
-                                                    const Color(
-                                                  0xFFC93535,
-                                                ),
-
-                                                foregroundColor:
-                                                    Colors.white,
-
-                                                elevation:
-                                                    0,
-
-                                                shape:
-                                                    RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          16),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                            ],
+                                          );
+                                        },
+                                      ),
                                   ],
                                 ),
                               ),
@@ -795,8 +645,7 @@ class _SurveyDetailPageState
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -837,33 +686,28 @@ Widget _newInfoCard({
 
         const SizedBox(width: 12),
 
-        Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 12,
-                color:
-                    Color(0xFF777777),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF777777),
+                ),
               ),
-            ),
-
-            const SizedBox(height: 4),
-
-            Text(
-              value,
-              style: const TextStyle(
-                fontWeight:
-                    FontWeight.w900,
-                fontSize: 15,
-                color:
-                    Color(0xFF2D2D2D),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                  color: Color(0xFF2D2D2D),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     ),
@@ -874,27 +718,19 @@ Widget _newInfoCard({
 // STATUS LABEL
 // ═══════════════════════════════════════════════════════════════
 String surveyStatusLabel(dynamic status) {
-  final text = status
-      .toString()
-      .toLowerCase();
-
-  if (text.contains('pending')) {
-    return 'Menunggu';
+  switch (parseSurveyStatus(status?.toString())) {
+    case SurveyStatus.pending:
+      return 'Menunggu Persetujuan';
+    case SurveyStatus.approved:
+      return 'Disetujui';
+    case SurveyStatus.rejected:
+      return 'Ditolak';
+    case SurveyStatus.cancelled:
+      return 'Dibatalkan';
+    case SurveyStatus.unknown:
+    default:
+      return 'Tidak diketahui';
   }
-
-  if (text.contains('confirmed')) {
-    return 'Dikonfirmasi';
-  }
-
-  if (text.contains('progress')) {
-    return 'Berlangsung';
-  }
-
-  if (text.contains('done')) {
-    return 'Selesai';
-  }
-
-  return 'Menunggu';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -918,8 +754,7 @@ class _DetailErrorCard
       decoration: BoxDecoration(
         color: Colors.white,
 
-        borderRadius:
-            BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
 
         border: Border.all(
           color: const Color(0xFFE6D7C7),
@@ -963,30 +798,57 @@ class SurveyProgressTracker
   const SurveyProgressTracker({
     super.key,
     required this.currentStatus,
+    this.requestedDate,
+    this.requestedTime,
+    this.approvedScheduleDate,
+    this.approvedScheduleTime,
   });
 
-  final dynamic currentStatus;
+  final SurveyStatus currentStatus;
+  final String? requestedDate;
+  final String? requestedTime;
+  final String? approvedScheduleDate;
+  final String? approvedScheduleTime;
 
   @override
   Widget build(BuildContext context) {
-    final status =
-        currentStatus.toString().toLowerCase();
-
     int currentStep = 1;
+    final isCancelled = currentStatus == SurveyStatus.cancelled;
+    final isRejected = currentStatus == SurveyStatus.rejected;
 
-    if (status.contains('pending')) {
+    if (currentStatus == SurveyStatus.pending) {
       currentStep = 2;
-    } else if (status.contains('confirmed')) {
-      currentStep = 3;
-    } else if (status.contains('progress')) {
-      currentStep = 4;
-    } else if (status.contains('done')) {
-      currentStep = 5;
+    } else if (currentStatus == SurveyStatus.approved) {
+      currentStep = 3; // Default is Dikonfirmasi
+      
+      // Sinkronisasi dengan Tanggal & Jam
+      if (requestedDate != null) {
+        try {
+          final dateStr = (approvedScheduleDate ?? requestedDate)!.split('T')[0];
+          final timeStr = approvedScheduleTime ?? requestedTime ?? "00:00:00";
+          final surveyDateTime = DateTime.parse('${dateStr}T${timeStr}');
+          final now = DateTime.now();
+          
+          if (now.isAfter(surveyDateTime)) {
+            // Selesai jika lewat dari 2 jam dari jadwal, jika tidak: sedang berlangsung
+            final durationLimit = surveyDateTime.add(const Duration(hours: 2));
+            if (now.isAfter(durationLimit)) {
+              currentStep = 5; // Selesai
+            } else {
+              currentStep = 4; // Berlangsung
+            }
+          }
+        } catch (_) {}
+      }
+    } else if (isCancelled || isRejected) {
+      currentStep = 2;
     }
 
     final steps = [
       'Pengajuan',
-      'Menunggu',
+      isCancelled
+          ? 'Dibatalkan'
+          : (isRejected ? 'Ditolak' : 'Menunggu'),
       'Dikonfirmasi',
       'Berlangsung',
       'Selesai',
@@ -996,11 +858,9 @@ class SurveyProgressTracker
       children: List.generate(
         steps.length,
         (index) {
-          final step =
-              index + 1;
-
-          final active =
-              step <= currentStep;
+          final step = index + 1;
+          final active = step <= currentStep;
+          final isFailedStep = (isCancelled || isRejected) && step == 2;
 
           return Expanded(
             child: Row(
@@ -1011,99 +871,59 @@ class SurveyProgressTracker
                       Container(
                         width: 34,
                         height: 34,
-
-                        decoration:
-                            BoxDecoration(
-                          shape:
-                              BoxShape.circle,
-
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
                           color: active
-                              ? const Color(
-                                  0xFF23A35A,
-                                )
+                              ? (isFailedStep
+                                  ? const Color(0xFFC93535)
+                                  : const Color(0xFF23A35A))
                               : Colors.white,
-
                           border: Border.all(
                             color: active
-                                ? const Color(
-                                    0xFF23A35A,
-                                  )
-                                : const Color(
-                                    0xFFD8CEC3,
-                                  ),
+                                ? (isFailedStep
+                                    ? const Color(0xFFC93535)
+                                    : const Color(0xFF23A35A))
+                                : const Color(0xFFD8CEC3),
                             width: 2,
                           ),
                         ),
-
                         child: Icon(
                           active
-                              ? Icons.check
+                              ? (isFailedStep ? Icons.close : Icons.check)
                               : Icons.circle,
-
-                          size:
-                              active ? 16 : 8,
-
+                          size: active ? 16 : 8,
                           color: active
                               ? Colors.white
-                              : const Color(
-                                  0xFFD8CEC3,
-                                ),
+                              : const Color(0xFFD8CEC3),
                         ),
                       ),
-
-                      const SizedBox(
-                          height: 10),
-
+                      const SizedBox(height: 10),
                       Text(
                         steps[index],
-
-                        textAlign:
-                            TextAlign.center,
-
-                        style:
-                            TextStyle(
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
                           fontSize: 11,
-
-                          fontWeight:
-                              FontWeight.w700,
-
+                          fontWeight: FontWeight.w700,
                           color: active
-                              ? const Color(
-                                  0xFF16924C,
-                                )
-                              : const Color(
-                                  0xFFA89C90,
-                                ),
+                              ? (isFailedStep
+                                  ? const Color(0xFFC93535)
+                                  : const Color(0xFF16924C))
+                              : const Color(0xFFA89C90),
                         ),
                       ),
                     ],
                   ),
                 ),
-
-                if (index !=
-                    steps.length - 1)
+                if (index != steps.length - 1)
                   Expanded(
                     child: Container(
                       height: 3,
-
-                      margin:
-                          const EdgeInsets.only(
-                        bottom: 30,
-                      ),
-
-                      decoration:
-                          BoxDecoration(
-                        color: active
-                            ? const Color(
-                                0xFF23A35A,
-                              )
-                            : const Color(
-                                0xFFE0D6CA,
-                              ),
-
-                        borderRadius:
-                            BorderRadius.circular(
-                                20),
+                      margin: const EdgeInsets.only(bottom: 30),
+                      decoration: BoxDecoration(
+                        color: (active && !isFailedStep)
+                            ? const Color(0xFF23A35A)
+                            : const Color(0xFFE0D6CA),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                   ),

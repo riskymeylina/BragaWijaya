@@ -58,9 +58,9 @@ class PurchaseOrderModel {
   });
 
   factory PurchaseOrderModel.fromJson(Map<String, dynamic> json) {
-    final id = _toInt(json['id']);
-    final buyerUserId = _toInt(json['buyerUserId']);
-    final propertyId = _toInt(json['propertyId']);
+    final id = _toInt(json['id'] ?? json['id_purchase']);
+    final buyerUserId = _toInt(json['buyerUserId'] ?? json['buyer_user_id']);
+    final propertyId = _toInt(json['propertyId'] ?? json['property_id']);
 
     if (id == null || buyerUserId == null || propertyId == null) {
       throw const FormatException('Data pemesanan tidak valid');
@@ -101,6 +101,23 @@ class PurchaseOrderModel {
   String? get buyerName => buyerNameSnapshot.isNotEmpty ? buyerNameSnapshot : null;
   String? get invoiceNumber => 'INV-$id';
   double? get totalPrice => paymentAmount > 0 ? paymentAmount : propertyPrice;
+
+  // Modifikasi & Penambahan Alias Baru Agar Sinkron dengan Halaman Detail & Sales Report
+  String? get propertyType => null; // Kembalikan null jika tipe tidak ada di backend, atau pasang default String jika perlu
+  String? get propertyImageUrl => propertyThumbnailUrl;
+  String? get propertyLandArea => null;
+  String? get propertyBuildingArea => null;
+  String? get buyerEmail => null;
+  String? get buyerAddress => buyerAddressSnapshot;
+  String? get bankName => paymentBankNote;
+  String? get bankAccountNumber => paymentAccountNumber;
+  String? get bankAccountName => paymentAccountName;
+  String? get referenceNumber => null;
+  String? get paymentProofFilename => paymentProofUrl != null ? 'bukti_transfer_$id.png' : null;
+  String? get confirmedAt => status == 'confirmed' ? processedAt : null;
+  String? get reviewedAt => processedAt;
+  String? get rejectedAt => status == 'rejected' ? processedAt : null;
+  String? get verifiedBy => processedByName;
 
   bool get isPendingPayment => status == 'pending_payment';
   bool get isPaymentUploaded => status == 'payment_uploaded';

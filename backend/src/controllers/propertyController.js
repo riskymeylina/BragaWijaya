@@ -6,19 +6,15 @@ function createError(message, statusCode) {
   return error;
 }
 
-function parseFeaturedQuery(value) {
-  return String(value || '').trim().toLowerCase() === 'true';
-}
-
 function parsePropertyListQuery(query) {
   return {
-    featuredOnly: parseFeaturedQuery(query.featured),
     q: query.q,
     category: query.category,
     brand: query.brand,
-    size: query.size,
     minPrice: query.minPrice,
     maxPrice: query.maxPrice,
+    status: query.status,
+    sortBy: query.sortBy,
   };
 }
 
@@ -32,11 +28,6 @@ function validatePropertyId(value) {
   return id;
 }
 
-function optionalString(value) {
-  const text = String(value ?? '').trim();
-  return text || null;
-}
-
 function requiredString(value, fieldName) {
   const text = String(value ?? '').trim();
   if (!text) {
@@ -45,99 +36,86 @@ function requiredString(value, fieldName) {
   return text;
 }
 
-function optionalNumber(value) {
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-
-  const number = Number(value);
-  if (!Number.isFinite(number) || number < 0) {
-    throw createError('Nilai numerik properti tidak valid', 400);
-  }
-
-  return number;
-}
-
 function validatePropertyBody(body) {
   const price = Number(body.price);
   if (!Number.isFinite(price) || price < 0) {
     throw createError('Harga properti tidak valid', 400);
   }
 
-  const status = String(body.status || 'available').trim().toLowerCase();
-  const validStatuses = new Set(['available', 'booking', 'sold', 'archived']);
+  const status = String(body.status || 'Tersedia').trim();
+  const validStatuses = new Set(['Tersedia', 'Sedang Dibooking', 'Terjual']);
   if (!validStatuses.has(status)) {
     throw createError('Status properti tidak valid', 400);
   }
 
   return {
-    slug: requiredString(body.slug, 'Slug'),
     title: requiredString(body.title, 'Judul properti'),
     category: requiredString(body.category, 'Kategori'),
     location: requiredString(body.location, 'Lokasi'),
-    address: optionalString(body.address),
     price,
-    thumbnailUrl: optionalString(body.thumbnailUrl),
-    imageUrl: optionalString(body.imageUrl),
-    promoBadge: optionalString(body.promoBadge),
-    shortDescription: optionalString(body.shortDescription),
-    description: optionalString(body.description),
-    bedrooms: optionalNumber(body.bedrooms),
-    bathrooms: optionalNumber(body.bathrooms),
-    buildingArea: optionalNumber(body.buildingArea),
-    landArea: optionalNumber(body.landArea),
     status,
-    isFeatured: Boolean(body.isFeatured),
   };
 }
 
-function toAssetUrl(req, value) {
-  if (!value) {
-    return value;
+function validatePropertyStatusBody(body) {
+  const status = String(body.status || '').trim();
+  const validStatuses = new Set(['Tersedia', 'Sedang Dibooking', 'Terjual']);
+  if (!validStatuses.has(status)) {
+    throw createError('Status properti tidak valid. Pilih: Tersedia, Sedang Dibooking, atau Terjual', 400);
   }
+  return { status };
+}
 
-  if (/^https?:\/\//i.test(value)) {
-    return value;
+async function updatePropertyStatus(req, res, next) {
+  try {
+    const propertyId = validatePropertyId(req.params.id);
+    const existing = await propertyService.findPropertyById(propertyId);
+    if (!existing) {
+      throw createError('Properti tidak ditemukan', 404);
+    }
+
+    const { status } = validatePropertyStatusBody(req.body);
+    const property = await propertyService.updatePropertyStatus(propertyId, status);
+
+    return res.status(200).json({
+      message: 'Status properti berhasil diperbarui',
+      property: buildPropertyPayload(req, property),
+    });
+  } catch (error) {
+    return next(error);
   }
-
-  const normalizedPath = value.startsWith('/') ? value : `/${value}`;
-  return `${req.protocol}://${req.get('host')}${normalizedPath}`;
 }
 
 function buildPropertyPayload(req, property) {
+  const imageUrl = property.image_url;
+  const gallery = imageUrl ? [
+    {
+      id: 0,
+      imageUrl: imageUrl.startsWith('http') ? imageUrl : `${req.protocol}://${req.get('host')}${imageUrl}`,
+      title: '',
+      subtitle: '',
+      details: []
+    }
+  ] : [];
+
   return {
     id: property.id,
-    slug: property.slug,
     title: property.title,
     category: property.category,
     location: property.location,
-    address: property.address,
     price: property.price,
-    thumbnailUrl: toAssetUrl(req, property.thumbnail_url),
-    imageUrl: toAssetUrl(req, property.image_url),
-    promoBadge: property.promo_badge,
-    shortDescription: property.short_description,
-    description: property.description,
-    bedrooms: property.bedrooms,
-    bathrooms: property.bathrooms,
-    buildingArea: property.building_area,
-    landArea: property.land_area,
     status: property.status,
-    statusLabel: property.status === 'booking'
-      ? 'Sedang Dibooking'
-      : property.status === 'sold'
-        ? 'Terjual'
-        : property.status === 'archived'
-          ? 'Diarsipkan'
-          : 'Tersedia',
-    isFeatured: Boolean(property.is_featured),
+    statusLabel: property.status,
+    gallery,
+    createdAt: property.created_at ? new Date(property.created_at).toISOString() : null,
+    updatedAt: property.updated_at ? new Date(property.updated_at).toISOString() : null,
   };
 }
 
 function buildGalleryPayload(req, item) {
   return {
     id: item.id,
-    imageUrl: toAssetUrl(req, item.image_url),
+    imageUrl: item.image_url ? (item.image_url.startsWith('http') ? item.image_url : `${req.protocol}://${req.get('host')}${item.image_url}`) : null,
     title: item.title,
     subtitle: item.subtitle,
     details: [item.detail_primary, item.detail_secondary].filter(
@@ -153,7 +131,6 @@ async function listProperties(req, res, next) {
     const properties = await propertyService.findAllAvailableProperties(filters);
 
     console.info('[property] list request completed', {
-      featuredOnly: filters.featuredOnly,
       count: properties.length,
     });
 
@@ -193,12 +170,8 @@ async function listAdminProperties(req, res, next) {
 async function createAdminProperty(req, res, next) {
   try {
     const payload = validatePropertyBody(req.body);
-    const slugOwner = await propertyService.findPropertyBySlug(payload.slug);
-    if (slugOwner) {
-      throw createError('Slug properti sudah digunakan', 409);
-    }
-
     const property = await propertyService.createProperty(payload);
+
     return res.status(201).json({
       message: 'Properti berhasil ditambahkan',
       property: buildPropertyPayload(req, property),
@@ -217,12 +190,8 @@ async function updateAdminProperty(req, res, next) {
     }
 
     const payload = validatePropertyBody(req.body);
-    const slugOwner = await propertyService.findPropertyBySlug(payload.slug);
-    if (slugOwner && Number(slugOwner.id) !== Number(propertyId)) {
-      throw createError('Slug properti sudah digunakan', 409);
-    }
-
     const property = await propertyService.updateProperty(propertyId, payload);
+
     return res.status(200).json({
       message: 'Properti berhasil diperbarui',
       property: buildPropertyPayload(req, property),
@@ -240,10 +209,11 @@ async function deleteAdminProperty(req, res, next) {
       throw createError('Properti tidak ditemukan', 404);
     }
 
-    const property = await propertyService.deleteProperty(propertyId);
+    await propertyService.deleteProperty(propertyId);
+
     return res.status(200).json({
-      message: 'Properti berhasil diarsipkan',
-      property: buildPropertyPayload(req, property),
+      message: 'Properti berhasil dihapus',
+      property: buildPropertyPayload(req, existing),
     });
   } catch (error) {
     return next(error);
@@ -256,7 +226,7 @@ async function getPropertyDetail(req, res, next) {
     console.info('[property] detail request started', { propertyId });
     const property = await propertyService.findPropertyById(propertyId);
 
-    if (!property || property.status === 'archived') {
+    if (!property) {
       console.info('[property] detail request not found', { propertyId });
       throw createError('Properti tidak ditemukan', 404);
     }
@@ -280,6 +250,88 @@ async function getPropertyDetail(req, res, next) {
   }
 }
 
+async function uploadImagesTemp(req, res, next) {
+  try {
+    if (!req.files || req.files.length === 0) {
+      throw createError('Tidak ada file yang diunggah', 400);
+    }
+    const uploadedImages = req.files.map(file => ({
+      imageUrl: `/uploads/properties/${file.filename}`,
+      originalName: file.originalname,
+    }));
+    return res.status(200).json({
+      message: 'Gambar berhasil diunggah sementara',
+      images: uploadedImages
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function uploadImagesToProperty(req, res, next) {
+  try {
+    const propertyId = validatePropertyId(req.params.id);
+    const existing = await propertyService.findPropertyById(propertyId);
+    if (!existing) {
+      throw createError('Properti tidak ditemukan', 404);
+    }
+    if (!req.files || req.files.length === 0) {
+      throw createError('Tidak ada file yang diunggah', 400);
+    }
+
+    const savedImages = [];
+    for (let i = 0; i < req.files.length; i++) {
+      const file = req.files[i];
+      const imageUrl = `/uploads/properties/property-${propertyId}/${file.filename}`;
+      const image = await propertyService.addImage(propertyId, imageUrl, i + 1, false);
+      savedImages.push(image);
+    }
+
+    return res.status(200).json({
+      message: 'Gambar berhasil ditambahkan ke properti',
+      images: savedImages
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function deleteImage(req, res, next) {
+  try {
+    const imageId = validatePropertyId(req.params.imageId);
+    const image = await propertyService.findImageById(imageId);
+    if (!image) {
+      throw createError('Gambar tidak ditemukan', 404);
+    }
+    
+    await propertyService.deleteImage(imageId);
+    
+    return res.status(200).json({
+      message: 'Gambar berhasil dihapus'
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function setPrimaryImage(req, res, next) {
+  try {
+    const imageId = validatePropertyId(req.params.imageId);
+    const image = await propertyService.findImageById(imageId);
+    if (!image) {
+      throw createError('Gambar tidak ditemukan', 404);
+    }
+    
+    await propertyService.setPrimaryImage(imageId, image.property_id);
+    
+    return res.status(200).json({
+      message: 'Gambar utama berhasil diatur'
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   listProperties,
   listPropertyFilters,
@@ -288,4 +340,9 @@ module.exports = {
   updateAdminProperty,
   deleteAdminProperty,
   getPropertyDetail,
+  updatePropertyStatus,
+  uploadImagesTemp,
+  uploadImagesToProperty,
+  deleteImage,
+  setPrimaryImage,
 };

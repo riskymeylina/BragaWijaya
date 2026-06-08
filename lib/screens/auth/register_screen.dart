@@ -27,6 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool _isLoading = false;
   bool _isPasswordVisible = false;
+  bool _isNavigating = false;
 
   @override
   void dispose() {
@@ -61,6 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         if (!mounted) return;
         showAuthSnackBar(context, 'Registrasi Berhasil! Selamat datang');
+        _isNavigating = true;
         Navigator.pushReplacementNamed(context, '/home');
         return;
       }
@@ -92,7 +94,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         duration: const Duration(seconds: 4),
       );
     } finally {
-      if (mounted) {
+      if (mounted && !_isNavigating) {
         setState(() => _isLoading = false);
       }
     }

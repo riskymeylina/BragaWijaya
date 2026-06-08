@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
+import '../../widgets/braga_page_header.dart';
 import 'widgets/staff_payment_summary_card.dart';
 import 'purchase_detail_page.dart';
 
@@ -253,7 +254,11 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
       backgroundColor: const Color(0xFFF5F5F5),
       body: Column(
         children: [
-          _buildHeroBanner(),
+          const BragaPageHeader(
+            title: 'Kelola Pemesanan',
+            subtitle: 'Kelola dan pantau seluruh pemesanan properti',
+            decorativeIcon: Icons.receipt_long_rounded,
+          ),
           _buildFilterBar(),
           _buildStatusTabs(),
           Expanded(
@@ -267,105 +272,6 @@ class _ManagePurchasesPageState extends State<ManagePurchasesPage> {
     );
   }
 
-  // ── HERO BANNER ────────────────────────────────────────────────────────────
-  Widget _buildHeroBanner() {
-    return Container(
-      width: double.infinity,
-      height: 108,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF6B2F0E), Color(0xFF3D1A07)],
-        ),
-      ),
-      child: Stack(
-        children: [
-          // Dekorasi lingkaran
-          Positioned(
-            right: -10,
-            top: -30,
-            child: Opacity(
-              opacity: 0.07,
-              child: Container(
-                  width: 200,
-                  height: 200,
-                  decoration: const BoxDecoration(
-                      shape: BoxShape.circle, color: Colors.white)),
-            ),
-          ),
-          // Ikon dekoratif kanan
-          Positioned(
-            right: 16,
-            top: 0,
-            bottom: 0,
-            child: Opacity(
-              opacity: 0.18,
-              child: Row(
-                children: const [
-                  Icon(Icons.home_work_outlined,
-                      color: Colors.white, size: 52),
-                  SizedBox(width: 12),
-                  Icon(Icons.assignment_outlined,
-                      color: Colors.white, size: 46),
-                ],
-              ),
-            ),
-          ),
-          // Konten
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 180, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(40),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: Colors.white.withAlpha(60), width: 1),
-                    ),
-                    child: const Icon(Icons.arrow_back,
-                        color: Colors.white, size: 18),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Kelola Pemesanan',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Kelola dan pantau seluruh pemesanan properti',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFFEED9C4),
-                            height: 1.3),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   // ── FILTER BAR (search + date + bulan + tahun + terapkan) ─────────────────
   Widget _buildFilterBar() {
@@ -922,11 +828,7 @@ class _OrderCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          // Status badge dengan ikon
                           _buildStatusBadge(order.status),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.more_vert_rounded,
-                              size: 20, color: Color(0xFF999999)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -1030,32 +932,6 @@ class _OrderCard extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   children: [
-                    // Lihat Detail
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PurchaseDetailPage(purchaseId: order.id),
-                          ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        foregroundColor: const Color(0xFF555555),
-                        side:
-                            const BorderSide(color: Color(0xFFDDDDDD)),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                      ),
-                      icon: const Icon(Icons.list_alt_rounded, size: 14),
-                      label: const Text('Lihat Detail',
-                          style: TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w600)),
-                    ),
                     // Konfirmasi
                     if (onConfirm != null)
                       FilledButton.icon(

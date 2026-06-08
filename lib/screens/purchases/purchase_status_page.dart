@@ -4,8 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
-import 'widgets/purchase_theme.dart';
 import 'widgets/payment_info_card.dart';
+import 'widgets/purchase_theme.dart';
+import '../../widgets/braga_page_header.dart';
 
 class PurchaseStatusPage extends StatefulWidget {
   const PurchaseStatusPage({super.key});
@@ -83,26 +84,26 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F3EC),
-      appBar: AppBar(
-        title: const Text(
-          'Status Pemesanan',
-          style: PurchaseTheme.checkoutTitle,
-        ),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFF8F3EC),
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: const Color(0xFF171717),
-        elevation: 0,
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFF8F3EC), Color(0xFFFDFBF8)],
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Status Pemesanan',
+            subtitle: 'Pantau status pesanan properti Anda.',
+            decorativeIcon: Icons.receipt_long_rounded,
           ),
-        ),
-        child: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
+          Expanded(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFF8F3EC), Color(0xFFFDFBF8)],
+                ),
+              ),
+              child: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -141,8 +142,6 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
-        _buildPageIntro(),
-        const SizedBox(height: 16),
         _StatusHeroCard(
           order: latestOrder,
           formatPrice: _formatPrice,
@@ -215,11 +214,11 @@ class _PurchaseStatusPageState extends State<PurchaseStatusPage> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E3A78), Color(0xFF1E2A5A)],
+          colors: [Color(0xFF5C1E04), Color(0xFF8F4E1E)],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1E2A5A).withOpacity(0.18),
+            color: const Color(0xFF5C1E04).withOpacity(0.18),
             blurRadius: 24,
             offset: const Offset(0, 12),
           ),
@@ -356,7 +355,7 @@ class _StatusHeroCard extends StatelessWidget {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDFF4E6),
+                            color: badge.background,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -374,15 +373,47 @@ class _StatusHeroCard extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFE6DACB)),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
               Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Text(
+                    'No. Pemesanan',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF777777),
+                      fontFamily: 'TomatoGrotesk',
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   Text(
                     _orderReference,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFF171717),
+                      fontFamily: 'TomatoGrotesk',
+                    ),
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const Text(
+                    'Tanggal Pemesanan',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF777777),
                       fontFamily: 'TomatoGrotesk',
                     ),
                   ),
@@ -390,9 +421,9 @@ class _StatusHeroCard extends StatelessWidget {
                   Text(
                     orderDate,
                     style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF777777),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF171717),
                       fontFamily: 'TomatoGrotesk',
                     ),
                   ),
@@ -777,60 +808,67 @@ class _SupportCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0xFFF1D9B9)),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFE9D2),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(
-              Icons.headset_mic_rounded,
-              color: Color(0xFF8A5926),
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  'Ada yang ingin ditanyakan?',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF171717),
-                    fontFamily: 'TomatoGrotesk',
-                  ),
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFE9D2),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                SizedBox(height: 4),
-                Text(
-                  'Hubungi tim marketing kami untuk informasi lebih lanjut.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF777777),
-                    height: 1.4,
-                    fontFamily: 'TomatoGrotesk',
-                  ),
+                child: const Icon(
+                  Icons.headset_mic_rounded,
+                  color: Color(0xFF8A5926),
+                  size: 24,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          FilledButton(
-            onPressed: () => Navigator.pushNamed(context, '/consultation'),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF8E4E16),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
               ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Text(
+                      'Ada yang ingin ditanyakan?',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF171717),
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Hubungi tim marketing kami untuk informasi lebih lanjut.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF777777),
+                        height: 1.4,
+                        fontFamily: 'TomatoGrotesk',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.pushNamed(context, '/consultation'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF8E4E16),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: const Text('Hubungi Marketing'),
             ),
-            child: const Text('Hubungi Marketing'),
           ),
         ],
       ),

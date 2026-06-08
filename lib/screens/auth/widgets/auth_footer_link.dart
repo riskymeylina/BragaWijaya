@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-class AuthFooterLink extends StatelessWidget {
-  static const Color _cream = Color(0xFFFDD096);
+const Color _kBrown = Color(0xFF8B3E0F);
 
+class AuthFooterLink extends StatelessWidget {
   const AuthFooterLink({
     super.key,
     required this.prefixText,
@@ -18,20 +18,27 @@ class AuthFooterLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fontFamily =
+        Theme.of(context).textTheme.bodyMedium?.fontFamily;
+
     final link = RichText(
+      textAlign: center ? TextAlign.center : TextAlign.start,
       text: TextSpan(
         style: TextStyle(
-          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-          fontSize: 15,
+          fontFamily: fontFamily,
+          fontSize: 14,
         ),
         children: [
           TextSpan(
             text: prefixText,
-            style: const TextStyle(color: Colors.black87),
+            style: const TextStyle(color: Color(0xFF666666)),
           ),
           TextSpan(
             text: actionText,
-            style: TextStyle(color: _cream, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: _kBrown,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -43,6 +50,7 @@ class AuthFooterLink extends StatelessWidget {
         padding: EdgeInsets.zero,
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        overlayColor: _kBrown.withOpacity(0.08),
       ),
       child: link,
     );

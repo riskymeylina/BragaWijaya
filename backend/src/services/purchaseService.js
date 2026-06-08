@@ -6,7 +6,7 @@ const PAYMENT_BANK_NOTE = String(process.env.PAYMENT_BANK_NOTE || 'Bank BCA').tr
 const PAYMENT_DEADLINE_DAYS = 3;
 
 const SELECT_COLUMNS = `
-  pp.id,
+  pp.id_purchase AS id,
   pp.buyer_user_id,
   pp.property_id,
   pp.payment_method,
@@ -30,24 +30,41 @@ const SELECT_COLUMNS = `
   pp.updated_at,
   p.title    AS property_title,
   p.location AS property_location,
-  p.thumbnail_url AS property_thumbnail_url,
+  (SELECT image_url FROM property_gallery_images WHERE property_id = p.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS property_thumbnail_url,
   p.price    AS property_price
 `;
 
 const BASE_JOIN = `
   FROM property_purchases pp
-  INNER JOIN properties p ON p.id = pp.property_id
+  INNER JOIN properties p ON p.id_property = pp.property_id
 `;
 
 async function findPurchaseById(id) {
   const [rows] = await pool.execute(
-    `SELECT ${SELECT_COLUMNS} ${BASE_JOIN} WHERE pp.id = ? LIMIT 1`,
+    `SELECT ${SELECT_COLUMNS} ${BASE_JOIN} WHERE pp.id_purchase = ? LIMIT 1`,
     [id],
   );
   return rows[0] || null;
 }
 
 async function cancelOverduePendingPayments() {
+  const [overdue] = await pool.execute(
+    `SELECT DISTINCT property_id FROM property_purchases
+     WHERE status = 'pending_payment'
+       AND payment_due_at IS NOT NULL
+       AND payment_due_at < NOW()`,
+  );
+
+  if (overdue.length > 0) {
+    const ids = overdue.map((r) => r.property_id);
+    for (const pid of ids) {
+      await pool.execute(
+        `UPDATE properties SET status = 'Tersedia', updated_at = CURRENT_TIMESTAMP WHERE id_property = ?`,
+        [pid],
+      );
+    }
+  }
+
   await pool.execute(
     `UPDATE property_purchases
      SET status = 'cancelled',
@@ -146,7 +163,7 @@ async function createPurchase({
      )
      SELECT ?, ?, ?, ?, ?, p.price, DATE_ADD(NOW(), INTERVAL ? DAY), ?, ?, ?, ?, 'pending_payment'
      FROM properties p
-     WHERE p.id = ?`,
+     WHERE p.id_property = ?`,
     [
       buyerUserId,
       propertyId,
@@ -162,6 +179,11 @@ async function createPurchase({
     ],
   );
 
+  await pool.execute(
+    `UPDATE properties SET status = 'Sedang Dibooking', updated_at = CURRENT_TIMESTAMP WHERE id_property = ?`,
+    [propertyId]
+  );
+
   return findPurchaseById(result.insertId);
 }
 
@@ -171,7 +193,7 @@ async function setPaymentProof({ id, paymentProofPath }) {
      SET status = 'payment_uploaded',
          payment_proof_path = ?,
          payment_proof_uploaded_at = NOW()
-     WHERE id = ? AND status = 'pending_payment'`,
+     WHERE id_purchase = ? AND status = 'pending_payment'`,
     [paymentProofPath, id],
   );
   return findPurchaseById(id);
@@ -191,15 +213,33 @@ async function updatePurchaseStatus({
          processed_by_user_id = ?,
          processed_by_name = ?,
          processed_at = NOW()
-     WHERE id = ?`,
+     WHERE id_purchase = ?`,
     [status, rejectionReason || null, processedByUserId, processedByName, id],
   );
-  return findPurchaseById(id);
+
+  const purchase = await findPurchaseById(id);
+  if (purchase) {
+    let propertyStatus = 'Tersedia';
+    if (status === 'confirmed') {
+      propertyStatus = 'Terjual';
+    } else if (status === 'pending_payment' || status === 'payment_uploaded' || status === 'payment_review') {
+      propertyStatus = 'Sedang Dibooking';
+    } else if (status === 'rejected' || status === 'cancelled') {
+      propertyStatus = 'Tersedia';
+    }
+
+    await pool.execute(
+      `UPDATE properties SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id_property = ?`,
+      [propertyStatus, purchase.property_id],
+    );
+  }
+
+  return purchase;
 }
 
 async function findPropertyForPurchase(propertyId) {
   const [rows] = await pool.execute(
-    `SELECT id, title, location, status FROM properties WHERE id = ? LIMIT 1`,
+    `SELECT id_property AS id, title, location, status FROM properties WHERE id_property = ? LIMIT 1`,
     [propertyId],
   );
   return rows[0] || null;
@@ -216,8 +256,8 @@ async function findBuyerProfile(userId) {
             ubp.province,
             ubp.postal_code
      FROM users u
-     LEFT JOIN user_buyer_profiles ubp ON ubp.user_id = u.id
-     WHERE u.id = ?
+     LEFT JOIN user_buyer_profiles ubp ON ubp.user_id = u.id_user
+     WHERE u.id_user = ?
      LIMIT 1`,
     [userId],
   );

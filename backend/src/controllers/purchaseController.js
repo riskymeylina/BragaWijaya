@@ -1,5 +1,6 @@
 const purchaseService = require('../services/purchaseService');
 const authService = require('../services/authService');
+const invoiceService = require('../services/invoiceService');
 
 const VALID_PAYMENT_METHODS = new Set(['Cash Payment', 'Transfer Bank']);
 const VALID_REVIEW_STATUSES = new Set(['confirmed', 'rejected']);
@@ -164,8 +165,8 @@ async function createPurchase(req, res, next) {
     } = validateCreateBody(req.body);
 
     const property = await purchaseService.findPropertyForPurchase(propertyId);
-    if (!property || property.status === 'sold' || property.status === 'archived') {
-      throw createError('Properti tidak ditemukan atau tidak tersedia untuk dibeli', 404);
+    if (!property || property.status === 'Terjual' || property.status === 'Sedang Dibooking') {
+      throw createError('Properti tidak tersedia untuk dipesan (sudah dibooking atau terjual)', 400);
     }
 
     const purchase = await purchaseService.createPurchase({
@@ -322,6 +323,20 @@ async function updatePurchaseStatus(req, res, next) {
     });
 
     const isConfirmed = status === 'confirmed';
+
+    // Auto-generate invoice when purchase is confirmed
+    if (isConfirmed) {
+      await invoiceService.createInvoice({
+        purchaseId: updated.id,
+        buyerId: updated.buyer_user_id,
+        propertyId: updated.property_id,
+        propertyName: updated.property_title || 'Properti',
+        propertyPrice: updated.property_price || 0,
+        paymentMethod: updated.payment_method,
+        paymentProofUrl: updated.payment_proof_path,
+      });
+    }
+
     return res.status(200).json({
       message: isConfirmed
         ? 'Pemesanan berhasil dikonfirmasi'

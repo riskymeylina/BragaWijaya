@@ -199,8 +199,10 @@ class _UploadAreaState extends State<UploadArea>
                   ),
                 ),
                 const SizedBox(height: PurchaseTheme.spacing16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: PurchaseTheme.spacing12,
+                  runSpacing: PurchaseTheme.spacing12,
                   children: [
                     SizedBox(
                       height: 44,
@@ -222,7 +224,6 @@ class _UploadAreaState extends State<UploadArea>
                         ),
                       ),
                     ),
-                    const SizedBox(width: PurchaseTheme.spacing12),
                     SizedBox(
                       height: 44,
                       child: OutlinedButton.icon(

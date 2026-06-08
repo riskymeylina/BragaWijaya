@@ -12,7 +12,14 @@ const filesToCopy = [
   '4.jpg',
   '5.jpg',
   'home.jpg',
-  'splash.jpg'
+  'splash.jpg',
+  'dapur.jpg',
+  'kamar mandi.jpg',
+  'kamar tidur 1.jpg',
+  'kamar tidur 2.jpg',
+  'ruang eluarga.jpg',
+  'ruang tamu.jpg',
+  'home atas.jpg'
 ];
 
 async function copyFiles() {

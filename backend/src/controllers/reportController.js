@@ -16,6 +16,13 @@ function createError(message, statusCode) {
   return error;
 }
 
+function resolveAssetUrl(req, relPath) {
+  if (!relPath) return null;
+  if (/^https?:\/\//i.test(relPath)) return relPath;
+  const normalised = relPath.startsWith('/') ? relPath : `/${relPath}`;
+  return `${req.protocol}://${req.get('host')}${normalised}`;
+}
+
 function normalizeDate(value, fieldName) {
   const text = String(value || '').trim();
   if (!text) return null;
@@ -63,13 +70,14 @@ function normalizeStatus(value) {
   return status;
 }
 
-function buildPurchasePayload(item) {
+function buildPurchasePayload(req, item) {
   return {
     id: item.id,
     buyerUserId: item.buyer_user_id,
     propertyId: item.property_id,
     propertyTitle: item.property_title,
     propertyLocation: item.property_location,
+    propertyThumbnailUrl: resolveAssetUrl(req, item.property_thumbnail_url),
     propertyPrice: item.property_price,
     paymentMethod: item.payment_method,
     paymentAccountNumber: item.payment_account_number,
@@ -83,7 +91,7 @@ function buildPurchasePayload(item) {
     buyerAddressSnapshot: item.buyer_address_snapshot,
     notes: item.notes,
     status: item.status,
-    paymentProofPath: item.payment_proof_path,
+    paymentProofUrl: resolveAssetUrl(req, item.payment_proof_path),
     paymentProofUploadedAt: item.payment_proof_uploaded_at,
     processedByUserId: item.processed_by_user_id,
     processedByName: item.processed_by_name,
@@ -109,7 +117,7 @@ async function getSalesReport(req, res, next) {
     return res.status(200).json({
       message: 'Laporan penjualan berhasil diambil',
       totalRevenue: report.totalRevenue,
-      transactions: report.rows.map(buildPurchasePayload),
+      transactions: report.rows.map((row) => buildPurchasePayload(req, row)),
     });
   } catch (error) {
     return next(error);
@@ -124,14 +132,11 @@ async function getAvailabilityReport(req, res, next) {
       summary: report.summaryRows.map((row) => ({ status: row.status, total: row.total })),
       properties: report.properties.map((property) => ({
         id: property.id,
-        slug: property.slug,
         title: property.title,
         category: property.category,
         location: property.location,
-        address: property.address,
         price: property.price,
         status: property.status,
-        isFeatured: Boolean(property.is_featured),
         updatedAt: property.updated_at,
       })),
     });
@@ -149,7 +154,7 @@ async function getTransactions(req, res, next) {
     });
     return res.status(200).json({
       message: 'Data transaksi berhasil diambil',
-      transactions: transactions.map(buildPurchasePayload),
+      transactions: transactions.map((tx) => buildPurchasePayload(req, tx)),
     });
   } catch (error) {
     return next(error);

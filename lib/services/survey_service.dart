@@ -177,6 +177,38 @@ class SurveyService {
   }
 
   // ═════════════════════════════════════════════════════════════════════
+  // UPDATE SURVEY REQUEST (EDIT)
+  // ═════════════════════════════════════════════════════════════════════
+  Future<ApiResponse> updateSurveyRequest({
+    required int surveyId,
+    required String requestedDate,
+    String? requestedTime,
+    String? notes,
+  }) async {
+    final token = _getToken();
+
+    if (token == null) {
+      return _unauthorizedResponse();
+    }
+
+    try {
+      final response = await http.put(
+        Uri.parse('$_apiBaseUrl/$surveyId'),
+        headers: _headers(token),
+        body: jsonEncode({
+          'requestedDate': requestedDate,
+          'requestedTime': requestedTime,
+          'notes': notes,
+        }),
+      );
+
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return _networkErrorResponse();
+    }
+  }
+
+  // ═════════════════════════════════════════════════════════════════════
   // PARSE SURVEY LIST
   // ═════════════════════════════════════════════════════════════════════
   List<SurveyRequestModel> parseSurveys(String body) {

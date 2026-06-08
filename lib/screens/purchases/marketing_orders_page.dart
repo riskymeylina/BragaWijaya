@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
 import '../../services/purchase_service.dart';
+import '../../widgets/braga_page_header.dart';
 import 'widgets/staff_payment_summary_card.dart';
 
 class MarketingOrdersPage extends StatefulWidget {
@@ -82,11 +83,18 @@ class _MarketingOrdersPageState extends State<MarketingOrdersPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF7ED),
-      appBar: AppBar(
-        title: const Text('Data Pemesanan Saya'),
-        backgroundColor: const Color(0xFFFFF7ED),
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Data Pemesanan Saya',
+            subtitle: 'Pantau pesanan buyer Anda.',
+            decorativeIcon: Icons.shopping_bag_rounded,
+          ),
+          Expanded(
+            child: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
+          ),
+        ],
       ),
-      body: RefreshIndicator(onRefresh: _loadOrders, child: _buildBody()),
     );
   }
 

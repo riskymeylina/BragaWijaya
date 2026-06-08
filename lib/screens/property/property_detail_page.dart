@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'dart:convert';
-
 import '../../models/property_model.dart';
-import '../../services/like_service.dart';
 import '../../services/property_service.dart';
+import '../../services/auth_service.dart';
 
 class PropertyDetailPage extends StatefulWidget {
   const PropertyDetailPage({super.key, required this.propertyId});
@@ -19,13 +17,10 @@ class PropertyDetailPage extends StatefulWidget {
 
 class _PropertyDetailPageState extends State<PropertyDetailPage> {
   final PropertyService _propertyService = PropertyService();
-  final LikeService _likeService = LikeService();
 
   PropertyModel? _property;
   String? _errorMessage;
   bool _isLoading = true;
-  bool _isLiked = false;
-  bool _isLikeLoading = false;
 
   @override
   void initState() {
@@ -53,19 +48,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
 
       final property = _propertyService.parsePropertyDetail(response.body);
 
-      // Check if property is liked from backend
-      final likeResponse = await _likeService.isPropertyLiked(property.id);
-      bool isLiked = false;
-      if (likeResponse.statusCode == 200) {
-        try {
-          final decoded = _decode(likeResponse.body);
-          isLiked = decoded['liked'] as bool? ?? false;
-        } catch (_) {}
-      }
-
       setState(() {
         _property = property;
-        _isLiked = isLiked;
         _isLoading = false;
       });
     } catch (_) {
@@ -76,50 +60,6 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     }
   }
 
-  void _toggleLike() async {
-    final property = _property;
-    if (property == null || _isLikeLoading) {
-      return;
-    }
-
-    setState(() => _isLikeLoading = true);
-
-    try {
-      final response = _isLiked
-          ? await _likeService.unlikeProperty(property.id)
-          : await _likeService.likeProperty(property.id);
-
-      if (!mounted) return;
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        setState(() => _isLiked = !_isLiked);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              _isLiked
-                  ? '${property.title} ditambahkan ke Halaman Suka'
-                  : '${property.title} dihapus dari Halaman Suka',
-            ),
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal menyimpan preferensi')),
-        );
-      }
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menyimpan preferensi')),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLikeLoading = false);
-      }
-    }
-  }
-
-  dynamic _decode(String body) => jsonDecode(body);
 
   @override
   Widget build(BuildContext context) {
@@ -143,8 +83,6 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
             : _PropertyDetailContent(
                 property: _property!,
                 propertyService: _propertyService,
-                isLiked: _isLiked,
-                onLikePressed: _toggleLike,
               ),
       ),
     );
@@ -155,14 +93,10 @@ class _PropertyDetailContent extends StatelessWidget {
   const _PropertyDetailContent({
     required this.property,
     required this.propertyService,
-    required this.isLiked,
-    required this.onLikePressed,
   });
 
   final PropertyModel property;
   final PropertyService propertyService;
-  final bool isLiked;
-  final VoidCallback onLikePressed;
 
   List<_GalleryItem> get _galleryItems {
     final fromApi = property.gallery
@@ -173,19 +107,25 @@ class _PropertyDetailContent extends StatelessWidget {
         .asMap()
         .entries
         .map(
-          (entry) => _GalleryItem(
-            source: entry.value.imageUrl,
-            assetPath: _resolveGalleryAssetPath(
-              entry.value.title,
-              entry.value.subtitle,
-              entry.key,
-            ),
-            title: _resolveGalleryTitle(entry.value, entry.key),
-            subtitle: _resolveGallerySubtitle(entry.value),
-            details: entry.value.details.isNotEmpty
-                ? entry.value.details
-                : const ['Detail belum tersedia'],
-          ),
+          (entry) {
+            final isNetwork = entry.value.imageUrl.startsWith('http') ||
+                entry.value.imageUrl.startsWith('/uploads');
+            return _GalleryItem(
+              source: entry.value.imageUrl,
+              assetPath: isNetwork
+                  ? null
+                  : _resolveGalleryAssetPath(
+                      entry.value.title,
+                      entry.value.subtitle,
+                      entry.key,
+                    ),
+              title: _resolveGalleryTitle(entry.value, entry.key),
+              subtitle: _resolveGallerySubtitle(entry.value),
+              details: entry.value.details.isNotEmpty
+                  ? entry.value.details
+                  : const ['Detail belum tersedia'],
+            );
+          },
         )
         .toList();
 
@@ -193,33 +133,15 @@ class _PropertyDetailContent extends StatelessWidget {
       return mappedFromApi;
     }
 
-    final fallbackItems = <_GalleryItem>[];
-
-    if (property.imageUrl.isNotEmpty) {
-      fallbackItems.add(
-        _GalleryItem(
-          source: property.imageUrl,
-          assetPath: 'assets/images/home atas.jpg',
-          title: 'Tampak Depan',
-          subtitle: 'Visual utama properti',
-          details: const ['Data gallery belum diisi di backend'],
-        ),
-      );
-    }
-
-    if (property.thumbnailUrl.isNotEmpty) {
-      fallbackItems.add(
-        _GalleryItem(
-          source: property.thumbnailUrl,
-          assetPath: 'assets/images/home.jpg',
-          title: 'Ruang Tamu',
-          subtitle: 'Foto tambahan dari properti',
-          details: const ['Silakan update data gallery pada backend'],
-        ),
-      );
-    }
-
-    return fallbackItems;
+    return [
+      const _GalleryItem(
+        source: '',
+        assetPath: 'assets/images/home atas.jpg',
+        title: 'Tampak Depan',
+        subtitle: 'Visual utama properti',
+        details: ['Silakan tambahkan data galeri di admin panel'],
+      ),
+    ];
   }
 
   void _openFullScreenGallery(BuildContext context, int initialIndex) {
@@ -278,12 +200,53 @@ class _PropertyDetailContent extends StatelessWidget {
     );
   }
 
+  Widget _buildBannerImage() {
+    final items = _galleryItems;
+    if (items.isEmpty) {
+      return Container(
+        width: double.infinity,
+        height: 340,
+        color: const Color(0xFFEADCCB),
+        child: const Icon(Icons.image_not_supported_rounded, size: 48),
+      );
+    }
+    final mainItem = items.first;
+    if (mainItem.assetPath != null) {
+      return Image.asset(
+        mainItem.assetPath!,
+        width: double.infinity,
+        height: 340,
+        fit: BoxFit.cover,
+      );
+    }
+    return CachedNetworkImage(
+      imageUrl: mainItem.source,
+      width: double.infinity,
+      height: 340,
+      fit: BoxFit.cover,
+      placeholder: (_, __) => Container(
+        width: double.infinity,
+        height: 340,
+        color: const Color(0xFFEADCCB),
+      ),
+      errorWidget: (_, __, ___) => Container(
+        width: double.infinity,
+        height: 340,
+        color: const Color(0xFFEADCCB),
+        child: const Icon(Icons.image_not_supported_rounded, size: 48),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final role = (AuthService().getSession()?['role'] ?? '').toString().toLowerCase();
+    final isBuyer = role == UserRoles.pembeli;
+
     return Stack(
       children: [
         SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 100),
+          padding: EdgeInsets.only(bottom: isBuyer ? 100 : 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -296,39 +259,22 @@ class _PropertyDetailContent extends StatelessWidget {
                     ),
                     child: GestureDetector(
                       onTap: () {
-                        if (property.imageUrl.trim().isEmpty) return;
+                        final items = _galleryItems;
+                        if (items.isEmpty) return;
+                        final mainItem = items.first;
                         showDialog(
                           context: context,
                           builder: (_) => Dialog(
                             insetPadding: EdgeInsets.zero,
                             backgroundColor: Colors.black,
                             child: PhotoView(
-                              imageProvider: CachedNetworkImageProvider(property.imageUrl),
+                              imageProvider: mainItem.imageProvider,
                               backgroundDecoration: const BoxDecoration(color: Colors.black),
                             ),
                           ),
                         );
                       },
-                      child: CachedNetworkImage(
-                        imageUrl: property.imageUrl,
-                        width: double.infinity,
-                        height: 340,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(
-                          width: double.infinity,
-                          height: 340,
-                          color: const Color(0xFFEADCCB),
-                        ),
-                        errorWidget: (_, __, ___) => Container(
-                          width: double.infinity,
-                          height: 340,
-                          color: const Color(0xFFEADCCB),
-                          child: const Icon(
-                            Icons.image_not_supported_rounded,
-                            size: 48,
-                          ),
-                        ),
-                      ),
+                      child: _buildBannerImage(),
                     ),
                   ),
                   Positioned(
@@ -367,27 +313,6 @@ class _PropertyDetailContent extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if ((property.promoBadge ?? '').isNotEmpty) ...[
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFFE9C8),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      property.promoBadge!,
-                                      style: const TextStyle(
-                                        color: Color(0xFF8E4E16),
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
                                 Text(
                                   property.title,
                                   style: const TextStyle(
@@ -427,7 +352,7 @@ class _PropertyDetailContent extends StatelessWidget {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E2B5B),
+                              color: const Color(0xFF5C1E04), // brown
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Column(
@@ -443,7 +368,7 @@ class _PropertyDetailContent extends StatelessWidget {
                                 const Text(
                                   'Harga jual',
                                   style: TextStyle(
-                                    color: Color(0xFFE6E8F8),
+                                    color: Color(0xFFFFEEDB), // cream
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -455,74 +380,6 @@ class _PropertyDetailContent extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       _StatusChip(label: property.statusLabel),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Overview',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF33241A),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        property.description,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          color: Color(0xFF6D5540),
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Amenities',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF33241A),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 14,
-                        runSpacing: 14,
-                        children: [
-                          _AmenityItem(
-                            icon: Icons.king_bed_rounded,
-                            label: '${property.bedrooms ?? 0} Kamar',
-                          ),
-                          _AmenityItem(
-                            icon: Icons.bathtub_rounded,
-                            label: '${property.bathrooms ?? 0} K. Mandi',
-                          ),
-                          _AmenityItem(
-                            icon: Icons.square_foot_rounded,
-                            label: '${property.buildingArea ?? 0} m² Bangunan',
-                          ),
-                          _AmenityItem(
-                            icon: Icons.crop_square_rounded,
-                            label: '${property.landArea ?? 0} m² Tanah',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Alamat',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF33241A),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        property.address,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          color: Color(0xFF6D5540),
-                          height: 1.5,
-                        ),
-                      ),
                       const SizedBox(height: 20),
                       const Text(
                         'Gallery',
@@ -558,66 +415,46 @@ class _PropertyDetailContent extends StatelessWidget {
             ],
           ),
         ),
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 16,
-          child: Row(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x1A000000),
-                      blurRadius: 12,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: IconButton(
-                  onPressed: onLikePressed,
-                  icon: Icon(
-                    isLiked
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: const Color(0xFF1E2B5B),
+        if (isBuyer)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              color: Colors.white,
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: (property.status.toLowerCase() == 'sold' ||
+                              property.status.toLowerCase() == 'terjual' ||
+                              property.status.toLowerCase() == 'booking' ||
+                              property.status.toLowerCase() == 'sedang dibooking' ||
+                              property.status.toLowerCase() == 'archived')
+                      ? null
+                      : () => _showPurchaseConfirmation(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF5C1E04), // dark brown
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    elevation: 0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(Icons.chat_bubble_outline_rounded, size: 20, color: Colors.white),
+                      SizedBox(width: 8),
+                      Text(
+                        'Pesan Properti',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed:
-                        property.status == 'sold' ||
-                            property.status == 'archived'
-                        ? null
-                        : () => _showPurchaseConfirmation(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E2B5B),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
-                    child: const Text(
-                      'Pesan',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
       ],
     );
   }
@@ -702,7 +539,7 @@ class _PropertyDetailContent extends StatelessWidget {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: CachedNetworkImage(
-                            imageUrl: property.thumbnailUrl,
+                            imageUrl: property.gallery.isNotEmpty ? property.gallery.first.imageUrl : '',
                             width: 54,
                             height: 54,
                             fit: BoxFit.cover,
@@ -776,7 +613,7 @@ class _PropertyDetailContent extends StatelessWidget {
                       final confirmButton = ElevatedButton(
                         onPressed: () => Navigator.pop(dialogContext, true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E2B5B),
+                          backgroundColor: const Color(0xFF5C1E04),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -987,13 +824,27 @@ class _StatusChip extends StatelessWidget {
           color: backgroundColor,
           borderRadius: BorderRadius.circular(999),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: textColor,
-            fontWeight: FontWeight.w800,
-            fontSize: 12,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: textColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: textColor,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1178,9 +1029,6 @@ extension _PropertyGalleryAssets on _PropertyDetailContent {
         return 'assets/images/kamar tidur 1.jpg';
       }
 
-      if (property.bedrooms != null && property.bedrooms! > 2 && index >= 6) {
-        return 'assets/images/kamar tidur 2.jpg';
-      }
 
       return 'assets/images/kamar tidur 1.jpg';
     }
@@ -1280,35 +1128,67 @@ class _CircleButton extends StatelessWidget {
 }
 
 class _AmenityItem extends StatelessWidget {
-  const _AmenityItem({required this.icon, required this.label});
+  const _AmenityItem({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
 
   final IconData icon;
+  final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 144,
+    return Container(
+      width: 156,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF5E9),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFE9C8),
-              borderRadius: BorderRadius.circular(14),
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: const Color(0xFF8E4E16), size: 21),
+            child: Icon(
+              icon,
+              color: const Color(0xFF8E4E16),
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: Color(0xFF574332),
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: Color(0xFF33241A),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Color(0xFF6D5540),
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/consultation_service.dart';
+import '../../widgets/braga_page_header.dart';
 import 'consultation_detail_page.dart';
 
 class BuyerConsultationRoomPage extends StatefulWidget {
@@ -60,35 +61,42 @@ class _BuyerConsultationRoomPageState extends State<BuyerConsultationRoomPage> {
     if (_errorMessage != null || _consultationId == null) {
       return Scaffold(
         backgroundColor: const Color(0xFFFFF7ED),
-        appBar: AppBar(
-          title: const Text('Chat Konsultasi'),
-          backgroundColor: const Color(0xFFFFF7ED),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.forum_rounded,
-                  size: 48,
-                  color: Color(0xFF8F4E1E),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _errorMessage ?? 'Room konsultasi belum tersedia.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _loadRoom,
-                  child: const Text('Coba Lagi'),
-                ),
-              ],
+        body: Column(
+          children: [
+            const BragaPageHeader(
+              title: 'Chat Konsultasi',
+              subtitle: 'Room konsultasi.',
+              decorativeIcon: Icons.forum_rounded,
             ),
-          ),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.forum_rounded,
+                        size: 48,
+                        color: Color(0xFF8F4E1E),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _errorMessage ?? 'Room konsultasi belum tersedia.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: _loadRoom,
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }

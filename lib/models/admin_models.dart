@@ -1,87 +1,54 @@
 class AdminPropertyModel {
   final int id;
-  final String slug;
   final String title;
   final String category;
   final String location;
-  final String? address;
   final double price;
-  final String? thumbnailUrl;
-  final String? imageUrl;
-  final String? promoBadge;
-  final String? shortDescription;
-  final String? description;
-  final int? bedrooms;
-  final int? bathrooms;
-  final int? buildingArea;
-  final int? landArea;
   final String status;
-  final bool isFeatured;
+  final String? imageUrl;
 
   const AdminPropertyModel({
     required this.id,
-    required this.slug,
     required this.title,
     required this.category,
     required this.location,
-    required this.address,
     required this.price,
-    required this.thumbnailUrl,
-    required this.imageUrl,
-    required this.promoBadge,
-    required this.shortDescription,
-    required this.description,
-    required this.bedrooms,
-    required this.bathrooms,
-    required this.buildingArea,
-    required this.landArea,
     required this.status,
-    required this.isFeatured,
+    this.imageUrl,
   });
 
   factory AdminPropertyModel.fromJson(Map<String, dynamic> json) {
+    String? img;
+    if (json['imageUrl'] != null) {
+      img = _toText(json['imageUrl']);
+    } else if (json['gallery'] is List && (json['gallery'] as List).isNotEmpty) {
+      final first = (json['gallery'] as List).first;
+      if (first is Map && first['imageUrl'] != null) {
+        img = _toText(first['imageUrl']);
+      }
+    }
+
     return AdminPropertyModel(
-      id: _toInt(json['id']) ?? 0,
-      slug: _toText(json['slug']),
+      id: _toInt(json['id'] ?? json['id_property']) ?? 0,
       title: _toText(json['title']),
       category: _toText(json['category']),
       location: _toText(json['location']),
-      address: _toOptionalText(json['address']),
       price: _toDouble(json['price']),
-      thumbnailUrl: _toOptionalText(json['thumbnailUrl']),
-      imageUrl: _toOptionalText(json['imageUrl']),
-      promoBadge: _toOptionalText(json['promoBadge']),
-      shortDescription: _toOptionalText(json['shortDescription']),
-      description: _toOptionalText(json['description']),
-      bedrooms: _toInt(json['bedrooms']),
-      bathrooms: _toInt(json['bathrooms']),
-      buildingArea: _toInt(json['buildingArea']),
-      landArea: _toInt(json['landArea']),
       status: _toText(json['status']).isEmpty
-          ? 'available'
+          ? 'Tersedia'
           : _toText(json['status']),
-      isFeatured: json['isFeatured'] == true,
+      imageUrl: img,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'slug': slug,
+    'id': id,
     'title': title,
     'category': category,
     'location': location,
-    'address': address,
     'price': price,
-    'thumbnailUrl': thumbnailUrl,
-    'imageUrl': imageUrl,
-    'promoBadge': promoBadge,
-    'shortDescription': shortDescription,
-    'description': description,
-    'bedrooms': bedrooms,
-    'bathrooms': bathrooms,
-    'buildingArea': buildingArea,
-    'landArea': landArea,
     'status': status,
-    'isFeatured': isFeatured,
+    'imageUrl': imageUrl,
   };
 }
 
@@ -91,6 +58,7 @@ class AdminUserModel {
   final String email;
   final String? phone;
   final String role;
+  final bool isActive;
   final String? createdAt;
 
   const AdminUserModel({
@@ -99,16 +67,18 @@ class AdminUserModel {
     required this.email,
     required this.phone,
     required this.role,
+    required this.isActive,
     required this.createdAt,
   });
 
   factory AdminUserModel.fromJson(Map<String, dynamic> json) {
     return AdminUserModel(
-      id: _toInt(json['id']) ?? 0,
+      id: _toInt(json['id'] ?? json['id_user']) ?? 0,
       name: _toText(json['name']),
       email: _toText(json['email']),
       phone: _toOptionalText(json['phone']),
       role: _toText(json['role']),
+      isActive: json['isActive'] != false,
       createdAt: _toOptionalText(json['createdAt']),
     );
   }

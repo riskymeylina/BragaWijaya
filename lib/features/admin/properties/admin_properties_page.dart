@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../models/admin_models.dart';
 import '../../../services/admin_property_service.dart';
+import '../../../widgets/braga_page_header.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Admin Properties Page
@@ -35,20 +36,18 @@ class _AdminPropertiesPageState extends State<AdminPropertiesPage>
     'Semua Status',
     'Tersedia',
     'Booking',
-    'Tidak Tersedia',
+    'Terjual',
   ];
   static const _sortOptions = ['Terbaru', 'Terlama', 'Harga Tertinggi', 'Harga Terendah'];
 
   // ── Summary counts ──────────────────────────────────────────────────────────
   int get _totalCount => _allProperties.length;
   int get _tersediaCount =>
-      _allProperties.where((p) => p.status.toLowerCase() == 'tersedia').length;
+      _allProperties.where((p) => p.status.toLowerCase() == 'available').length;
   int get _bookingCount =>
       _allProperties.where((p) => p.status.toLowerCase() == 'booking').length;
-  int get _tidakTersediaCount =>
-      _allProperties
-          .where((p) => p.status.toLowerCase() == 'tidak tersedia')
-          .length;
+  int get _terjualCount =>
+      _allProperties.where((p) => p.status.toLowerCase() == 'sold').length;
 
   @override
   void initState() {
@@ -116,11 +115,15 @@ class _AdminPropertiesPageState extends State<AdminPropertiesPage>
 
     // Status filter
     if (_selectedStatus != 'Semua Status') {
+      String filterDbStatus = '';
+      if (_selectedStatus == 'Tersedia') filterDbStatus = 'available';
+      if (_selectedStatus == 'Booking') filterDbStatus = 'booking';
+      if (_selectedStatus == 'Terjual') filterDbStatus = 'sold';
+
       result = result
           .where(
             (p) =>
-                p.status.toLowerCase() ==
-                _selectedStatus.toLowerCase(),
+                p.status.toLowerCase() == filterDbStatus,
           )
           .toList();
     }
@@ -207,7 +210,7 @@ class _AdminPropertiesPageState extends State<AdminPropertiesPage>
   void _navigateToForm({AdminPropertyModel? property}) async {
     final result = await Navigator.pushNamed(
       context,
-      '/admin/properties/form',
+      '/admin/add-property',
       arguments: property,
     );
     if (result == true && mounted) {
@@ -222,21 +225,13 @@ class _AdminPropertiesPageState extends State<AdminPropertiesPage>
       body: Column(
         children: [
           // ── Hero Header ─────────────────────────────────────────────────────
-          _PropertiesHeroHeader(
-            onBack: () => Navigator.maybePop(context),
-          ),
-
-          // ── Summary Cards ───────────────────────────────────────────────────
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: _isLoading
-                ? const _SummaryCardsSkeleton()
-                : _SummaryCardsRow(
-                    total: _totalCount,
-                    tersedia: _tersediaCount,
-                    booking: _bookingCount,
-                    tidakTersedia: _tidakTersediaCount,
-                  ),
+            padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+            child: BragaPageHeader(
+              title: 'Kelola Data Properti',
+              subtitle: 'Kelola, pantau, dan perbarui seluruh data properti Anda dengan mudah.',
+              onBack: () => Navigator.maybePop(context),
+            ),
           ),
 
           // ── Search & Filter Bar ─────────────────────────────────────────────
@@ -842,10 +837,7 @@ class _PropertyListItem extends StatelessWidget {
     required this.onDelete,
   });
 
-  String get _imageUrl {
-    final url = property.thumbnailUrl ?? '';
-    return url.isNotEmpty ? url : '';
-  }
+  String get _imageUrl => property.imageUrl ?? '';
 
   String get _formattedPrice {
     return NumberFormat.currency(
@@ -947,21 +939,6 @@ class _PropertyListItem extends StatelessWidget {
                       spacing: 6,
                       runSpacing: 4,
                       children: [
-                        if (property.buildingArea != null)
-                          _SpecChip(
-                            icon: Icons.straighten_rounded,
-                            label: 'Luas ${property.buildingArea} m²',
-                          ),
-                        if (property.bedrooms != null)
-                          _SpecChip(
-                            icon: Icons.bed_rounded,
-                            label: '${property.bedrooms} KT',
-                          ),
-                        if (property.bathrooms != null)
-                          _SpecChip(
-                            icon: Icons.bathtub_rounded,
-                            label: '${property.bathrooms} KM',
-                          ),
                         if (property.category.isNotEmpty)
                           _SpecChip(
                             icon: Icons.category_rounded,
@@ -1124,19 +1101,28 @@ class _StatusBadge extends StatelessWidget {
     Color bg;
     Color fg;
     IconData icon;
+    String labelText;
 
-    if (lower == 'tersedia') {
+    if (lower == 'available') {
       bg = const Color(0xFFE8F8EE);
       fg = const Color(0xFF2A9D5C);
       icon = Icons.check_circle_rounded;
+      labelText = 'Tersedia';
     } else if (lower == 'booking') {
       bg = const Color(0xFFFFF4DC);
       fg = const Color(0xFFB07B10);
       icon = Icons.bookmark_rounded;
-    } else {
+      labelText = 'Booking';
+    } else if (lower == 'sold') {
       bg = const Color(0xFFFFEAEA);
       fg = const Color(0xFFC74C4C);
       icon = Icons.cancel_rounded;
+      labelText = 'Terjual';
+    } else {
+      bg = Colors.grey.shade100;
+      fg = Colors.grey.shade600;
+      icon = Icons.info_outline;
+      labelText = status;
     }
 
     return Container(
@@ -1151,7 +1137,7 @@ class _StatusBadge extends StatelessWidget {
           Icon(icon, size: 11, color: fg),
           const SizedBox(width: 4),
           Text(
-            status,
+            labelText,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,

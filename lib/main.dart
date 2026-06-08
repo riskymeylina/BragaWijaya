@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'models/purchase_order_model.dart';
+import 'models/admin_models.dart';
 
 import 'services/app_config.dart';
 import 'services/auth_service.dart';
@@ -41,6 +42,9 @@ import 'screens/admin/manage_buyers_page.dart';
 import 'screens/admin/manage_staff_page.dart';
 import 'screens/admin/global_report_page.dart';
 import 'screens/admin/sales_report_page.dart';
+import 'screens/admin/manage_bookings_page.dart';
+import 'screens/admin/invoice_management_page.dart';
+import 'screens/admin/add_property_page.dart';
 
 import 'features/admin/reports/availability_report_page.dart';
 import 'features/admin/transactions/transactions_page.dart';
@@ -98,6 +102,9 @@ const Set<String> _verifiedOnlyRoutes = {
   '/admin/properties',
   '/admin/buyers',
   '/admin/staff',
+  '/admin/bookings',
+  '/admin/invoices',
+  '/admin/add-property',
   '/admin/reports/global',
   '/admin/reports/sales',
   '/admin/reports/availability',
@@ -167,6 +174,22 @@ Route<dynamic> _buildGuardedRoute({
         // LOGIKA FILTER AKSES BERBASIS PERAN (ROLE-BASED ACCESS CONTROL)
         // =====================================================================
         final role = (session?['role'] ?? '').toString().toLowerCase();
+
+        // Rute khusus Pembeli (Transaksi & Pengajuan Pembeli)
+        const buyerOnlyRoutes = {
+          '/property-preferences',
+          '/buyer-administration',
+          '/buyer-survey-requests',
+          '/buyer-consultation-requests',
+          '/survey-form',
+          '/purchase-form',
+          '/upload-payment',
+          '/manage-purchases',
+        };
+
+        if (buyerOnlyRoutes.contains(routeName) && role != 'pembeli') {
+          return _errorPage('Akses Fitur Transaksi Pembeli Ditolak');
+        }
 
         // Proteksi Fleksibel: Rute /marketing- yang juga dapat diakses Staf
         const staffAllowedMarketingRoutes = {
@@ -298,10 +321,10 @@ class MyApp extends StatelessWidget {
             builder: (_) => PropertySearchPage(
               initialQuery: args['query'] as String?,
               brand: args['brand'] as String?,
-              size: args['size'] as String?,
               minPrice: args['minPrice'] as int?,
               maxPrice: args['maxPrice'] as int?,
-              featuredOnly: args['featuredOnly'] as bool? ?? false,
+              status: args['status'] as String?,
+              sortBy: args['sortBy'] as String?,
               title: args['title'] as String? ?? 'Cari Properti',
             ),
           );
@@ -314,19 +337,22 @@ class MyApp extends StatelessWidget {
           return _buildGuardedRoute(
             settings: settings,
             builder: (_) {
+              final role = (AuthService().getSession()?['role'] ?? '')
+                  .toString()
+                  .toLowerCase();
+
               final propertyId = args?['propertyId'] as int?;
               final propertyTitle = args?['propertyTitle'] as String?;
 
               if (propertyId != null || propertyTitle != null) {
+                if (role != UserRoles.pembeli) {
+                  return _errorPage('Akses Konsultasi Properti Hanya untuk Pembeli');
+                }
                 return ConsultationPage(
                   propertyId: propertyId,
                   propertyTitle: propertyTitle,
                 );
               }
-
-              final role = (AuthService().getSession()?['role'] ?? '')
-                  .toString()
-                  .toLowerCase();
 
               if (role == UserRoles.staf || role == UserRoles.admin) {
                 return const ManageConsultationsPage();
@@ -506,6 +532,17 @@ class MyApp extends StatelessWidget {
           );
         }
 
+        /// ADMIN ADD / EDIT PROPERTY
+        if (settings.name == '/admin/add-property') {
+          final arg = settings.arguments;
+          return _buildGuardedRoute(
+            settings: settings,
+            builder: (_) => AddPropertyPage(
+              property: arg is AdminPropertyModel ? arg : null,
+            ),
+          );
+        }
+
         /// STATIC ROUTES
         final builders = <String, WidgetBuilder>{
           '/splash': (_) => const SplashScreen(),
@@ -559,10 +596,13 @@ class MyApp extends StatelessWidget {
           '/admin/properties': (_) => const AdminPropertiesPage(),
           '/admin/buyers': (_) => const ManageBuyersPage(),
           '/admin/staff': (_) => const ManageStaffPage(),
+          '/admin/bookings': (_) => const ManageBookingsPage(),
+          '/admin/invoices': (_) => InvoiceManagementPage(),
+          '/admin/add-property': (_) => const AddPropertyPage(),
           '/admin/reports/global': (_) => const GlobalReportPage(),
           '/admin/reports/sales': (_) => const SalesReportPage(),
           '/admin/reports/availability': (_) => const AvailabilityReportPage(),
-          '/admin/transactions': (_) => const TransactionsPage(),
+              '/admin/transactions': (_) => const TransactionsPage(),
         };
 
         final builder = builders[settings.name];

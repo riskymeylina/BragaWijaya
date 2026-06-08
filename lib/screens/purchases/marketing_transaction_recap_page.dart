@@ -80,18 +80,6 @@ class _MarketingTransactionRecapPageState
     });
   }
 
-  int _count(String status) {
-    if (_orders.isEmpty) return 0;
-    return _orders.where((o) => o.status == status).length;
-  }
-
-  double get _confirmedTotal {
-    if (_orders.isEmpty) return 0.0;
-    final list = _orders.where((o) => o.isConfirmed);
-    if (list.isEmpty) return 0.0;
-    return list.fold(0.0, (total, o) => total + o.propertyPrice);
-  }
-
   List<PurchaseOrderModel> get _pagedOrders {
     final start = (_currentPage - 1) * _itemsPerPage;
     final end = (start + _itemsPerPage).clamp(0, _orders.length);
@@ -152,13 +140,11 @@ class _MarketingTransactionRecapPageState
         else ...[
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildFilterSection(),
-                  const SizedBox(height: 20),
-                  _buildSummaryGrid(),
                   const SizedBox(height: 24),
                   _buildTransactionTable(),
                   const SizedBox(height: 24),
@@ -174,28 +160,28 @@ class _MarketingTransactionRecapPageState
   // ── HERO BANNER ──────────────────────────────────────────────────────────
   Widget _buildHeroBanner() {
     return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       width: double.infinity,
-      height: 120,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
+      height: 140,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF7B3A10), Color(0xFF4A1E08)],
         ),
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          // Lingkaran dekorasi kanan atas
           Positioned(
-            right: -30,
-            top: -30,
+            right: -40,
+            top: -40,
             child: Opacity(
-              opacity: 0.10,
+              opacity: 0.08,
               child: Container(
-                width: 180,
-                height: 180,
+                width: 200,
+                height: 200,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white,
@@ -203,51 +189,33 @@ class _MarketingTransactionRecapPageState
               ),
             ),
           ),
-          // Ikon dekoratif kanan
-          Positioned(
-            right: 24,
-            top: 0,
-            bottom: 0,
-            child: Opacity(
-              opacity: 0.32,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: const [
-                  Icon(Icons.assignment_outlined, color: Colors.white, size: 36),
-                  SizedBox(width: 6),
-                  Icon(Icons.insert_chart_rounded, color: Colors.white, size: 50),
-                  SizedBox(width: 6),
-                  Icon(Icons.calculate_outlined, color: Colors.white, size: 36),
-                ],
-              ),
-            ),
-          ),
-          // Konten utama — full height, center vertikal
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Tombol kembali
                   GestureDetector(
                     onTap: () => Navigator.of(context).maybePop(),
                     child: Container(
-                      width: 34,
-                      height: 34,
-                      margin: const EdgeInsets.only(right: 14),
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(35),
+                        color: Colors.white.withAlpha(40),
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: Colors.white.withAlpha(55), width: 1),
+                          color: Colors.white.withAlpha(70),
+                          width: 1,
+                        ),
                       ),
-                      child: const Icon(Icons.arrow_back,
-                          color: Colors.white, size: 16),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ),
-                  // Judul & subtitle
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,26 +224,24 @@ class _MarketingTransactionRecapPageState
                         const Text(
                           'Rekap Data Transaksi',
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: 22,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
-                            letterSpacing: -0.3,
+                            letterSpacing: -0.4,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 6),
                         Text(
-                          'Lihat ringkasan pembayaran, status pesanan, dan transaksi terbaru.',
+                          'Kelola dan pantau semua transaksi pemesanan properti',
                           style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.white.withAlpha(190),
+                            fontSize: 12,
+                            color: Colors.white.withAlpha(210),
                             height: 1.4,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  // Spacer agar teks tidak menabrak ikon kanan
-                  const SizedBox(width: 170),
                 ],
               ),
             ),
@@ -493,158 +459,6 @@ class _MarketingTransactionRecapPageState
       if (isFrom) _filterFrom = picked;
       else _filterTo = picked;
     });
-  }
-
-  // ── SUMMARY GRID ─────────────────────────────────────────────────────────
-  Widget _buildSummaryGrid() {
-    final summaryItems = [
-      _SummaryItem(
-        label: 'Total Pemesanan',
-        value: '${_orders.length}',
-        sublabel: 'transaksi',
-        icon: Icons.shopping_bag_outlined,
-        iconBg: const Color(0xFFFFF3E0),
-        iconColor: const Color(0xFFE65100),
-      ),
-      _SummaryItem(
-        label: 'Nilai Terkonfirmasi',
-        value: _priceFormat.format(_confirmedTotal),
-        sublabel: '',
-        icon: Icons.payments_outlined,
-        iconBg: const Color(0xFFFFF3E0),
-        iconColor: const Color(0xFFE65100),
-        isPrice: true,
-      ),
-      _SummaryItem(
-        label: 'Menunggu Bayar',
-        value: '${_count('pending_payment')}',
-        sublabel: 'transaksi',
-        icon: Icons.hourglass_empty_rounded,
-        iconBg: const Color(0xFFE3F2FD),
-        iconColor: const Color(0xFF1565C0),
-      ),
-      _SummaryItem(
-        label: 'Bukti Diunggah',
-        value: '${_count('payment_uploaded')}',
-        sublabel: 'transaksi',
-        icon: Icons.cloud_upload_outlined,
-        iconBg: const Color(0xFFE3F2FD),
-        iconColor: const Color(0xFF1565C0),
-      ),
-      _SummaryItem(
-        label: 'Sedang Ditinjau',
-        value: '${_count('payment_review')}',
-        sublabel: 'transaksi',
-        icon: Icons.remove_red_eye_outlined,
-        iconBg: const Color(0xFFF3E5F5),
-        iconColor: const Color(0xFF6A1B9A),
-      ),
-      _SummaryItem(
-        label: 'Dikonfirmasi',
-        value: '${_count('confirmed')}',
-        sublabel: 'transaksi',
-        icon: Icons.check_circle_outline_rounded,
-        iconBg: const Color(0xFFE8F5E9),
-        iconColor: const Color(0xFF2E7D32),
-      ),
-      _SummaryItem(
-        label: 'Ditolak',
-        value: '${_count('rejected')}',
-        sublabel: 'transaksi',
-        icon: Icons.cancel_outlined,
-        iconBg: const Color(0xFFFFEBEE),
-        iconColor: const Color(0xFFC62828),
-      ),
-      _SummaryItem(
-        label: 'Dibatalkan',
-        value: '${_count('cancelled')}',
-        sublabel: 'transaksi',
-        icon: Icons.do_not_disturb_on_outlined,
-        iconBg: const Color(0xFFF5F5F5),
-        iconColor: const Color(0xFF616161),
-      ),
-    ];
-
-    return LayoutBuilder(builder: (context, constraints) {
-      final isWide = constraints.maxWidth >= 600;
-      final crossCount = isWide ? 4 : 2;
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossCount,
-          childAspectRatio: isWide ? 3.2 : 2.4,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-        ),
-        itemCount: summaryItems.length,
-        itemBuilder: (_, i) => _buildSummaryCard(summaryItems[i]),
-      );
-    });
-  }
-
-  Widget _buildSummaryCard(_SummaryItem item) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEFEFEF)),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: item.iconBg,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(item.icon, color: item.iconColor, size: 18),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  item.label,
-                  style: const TextStyle(
-                      fontSize: 10,
-                      color: Color(0xFF888888),
-                      fontWeight: FontWeight.w500),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item.value,
-                  style: TextStyle(
-                    fontSize: item.isPrice ? 12 : 18,
-                    fontWeight: FontWeight.w900,
-                    color: item.isPrice
-                        ? const Color(0xFF8B4513)
-                        : const Color(0xFF1A1A1A),
-                    height: 1.1,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (item.sublabel.isNotEmpty)
-                  Text(item.sublabel,
-                      style: const TextStyle(
-                          fontSize: 10, color: Color(0xFFAAAAAA))),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   // ── TABEL TRANSAKSI TERBARU ───────────────────────────────────────────────
@@ -1018,26 +832,6 @@ class _MarketingTransactionRecapPageState
   }
 }
 
-// ── DATA CLASS ────────────────────────────────────────────────────────────────
-class _SummaryItem {
-  final String label;
-  final String value;
-  final String sublabel;
-  final IconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final bool isPrice;
-
-  const _SummaryItem({
-    required this.label,
-    required this.value,
-    required this.sublabel,
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    this.isPrice = false,
-  });
-}
 
 // ── HELPER WIDGETS ────────────────────────────────────────────────────────────
 class _TableHeaderCell extends StatelessWidget {

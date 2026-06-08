@@ -3,21 +3,22 @@ import 'package:intl/intl.dart';
 
 import '../../models/property_model.dart';
 import '../../services/property_service.dart';
+import '../../widgets/braga_page_header.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // DATA MODEL LOKAL: STATUS KETERSEDIAAN
 // ─────────────────────────────────────────────────────────────────
-enum _AvailabilityStatus { tersedia, hampirHabis, tidakTersedia }
+enum _AvailabilityStatus { tersedia, booking, terjual }
 
 extension _AvailabilityStatusExt on _AvailabilityStatus {
   String get label {
     switch (this) {
       case _AvailabilityStatus.tersedia:
         return 'Tersedia';
-      case _AvailabilityStatus.hampirHabis:
-        return 'Hampir Habis';
-      case _AvailabilityStatus.tidakTersedia:
-        return 'Tidak Tersedia';
+      case _AvailabilityStatus.booking:
+        return 'Sedang Dibooking';
+      case _AvailabilityStatus.terjual:
+        return 'Terjual';
     }
   }
 
@@ -25,9 +26,9 @@ extension _AvailabilityStatusExt on _AvailabilityStatus {
     switch (this) {
       case _AvailabilityStatus.tersedia:
         return const Color(0xFFDFF7E6);
-      case _AvailabilityStatus.hampirHabis:
+      case _AvailabilityStatus.booking:
         return const Color(0xFFFFF3D9);
-      case _AvailabilityStatus.tidakTersedia:
+      case _AvailabilityStatus.terjual:
         return const Color(0xFFFCE8E6);
     }
   }
@@ -36,9 +37,9 @@ extension _AvailabilityStatusExt on _AvailabilityStatus {
     switch (this) {
       case _AvailabilityStatus.tersedia:
         return const Color(0xFF1F7A45);
-      case _AvailabilityStatus.hampirHabis:
+      case _AvailabilityStatus.booking:
         return const Color(0xFF9A6700);
-      case _AvailabilityStatus.tidakTersedia:
+      case _AvailabilityStatus.terjual:
         return const Color(0xFFC0392B);
     }
   }
@@ -47,30 +48,50 @@ extension _AvailabilityStatusExt on _AvailabilityStatus {
     switch (this) {
       case _AvailabilityStatus.tersedia:
         return const Color(0xFF3DAA6E);
-      case _AvailabilityStatus.hampirHabis:
+      case _AvailabilityStatus.booking:
         return const Color(0xFFE9A800);
-      case _AvailabilityStatus.tidakTersedia:
+      case _AvailabilityStatus.terjual:
         return const Color(0xFFD94F3D);
     }
   }
 }
 
-// Menentukan status berdasarkan stok unit (simulasi logika backend)
 _AvailabilityStatus _resolveStatus(PropertyModel p) {
-  // Simulasi stok unit — ganti dengan p.availableUnits jika field tersedia di PropertyModel Anda
-  final units = _simulateUnits(p);
-  if (units == 0) return _AvailabilityStatus.tidakTersedia;
-  if (units <= 2) return _AvailabilityStatus.hampirHabis;
+  final s = p.status.trim();
+  if (s.toLowerCase() == 'booking' || s == 'Sedang Dibooking') {
+    return _AvailabilityStatus.booking;
+  }
+  if (s.toLowerCase() == 'sold' || s == 'Terjual') {
+    return _AvailabilityStatus.terjual;
+  }
   return _AvailabilityStatus.tersedia;
 }
 
-int _simulateUnits(PropertyModel p) {
-  // Simulasi stok dari hash ID agar konsisten
-  return (p.id % 7);
+String _statusLabel(String status) {
+  final s = status.trim();
+  if (s.toLowerCase() == 'booking' || s == 'Sedang Dibooking') {
+    return 'Sedang Dibooking';
+  }
+  if (s.toLowerCase() == 'sold' || s == 'Terjual') {
+    return 'Terjual';
+  }
+  return 'Tersedia';
 }
 
-int _getUnits(PropertyModel p) {
-  return _simulateUnits(p);
+bool _matchesActiveFilter(String activeFilter, String propertyStatus) {
+  if (activeFilter == 'semua') return true;
+  final act = activeFilter.toLowerCase();
+  final pStat = propertyStatus.toLowerCase();
+  if (act == 'available' || act == 'tersedia') {
+    return pStat == 'available' || pStat == 'tersedia';
+  }
+  if (act == 'booking' || act == 'sedang dibooking') {
+    return pStat == 'booking' || pStat == 'sedang dibooking';
+  }
+  if (act == 'sold' || act == 'terjual') {
+    return pStat == 'sold' || pStat == 'terjual';
+  }
+  return false;
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -138,17 +159,13 @@ class _MarketingPropertyAvailabilityPageState
   List<PropertyModel> get _filteredProperties {
     var list = _allProperties.where((p) {
       // Filter status
-      if (_activeFilter != 'semua') {
-        final status = _resolveStatus(p);
-        if (_activeFilter == 'tersedia' && status != _AvailabilityStatus.tersedia) return false;
-        if (_activeFilter == 'hampirHabis' && status != _AvailabilityStatus.hampirHabis) return false;
-        if (_activeFilter == 'tidakTersedia' && status != _AvailabilityStatus.tidakTersedia) return false;
+      if (!_matchesActiveFilter(_activeFilter, p.status)) {
+        return false;
       }
       // Filter pencarian
       if (_searchQuery.trim().isNotEmpty) {
         final q = _searchQuery.toLowerCase();
-        return p.title.toLowerCase().contains(q) ||
-            p.location.toLowerCase().contains(q);
+        return p.title.toLowerCase().contains(q) || p.location.toLowerCase().contains(q);
       }
       return true;
     }).toList();
@@ -167,13 +184,7 @@ class _MarketingPropertyAvailabilityPageState
 
   int _countByFilter(String filter) {
     if (filter == 'semua') return _allProperties.length;
-    return _allProperties.where((p) {
-      final status = _resolveStatus(p);
-      if (filter == 'tersedia') return status == _AvailabilityStatus.tersedia;
-      if (filter == 'hampirHabis') return status == _AvailabilityStatus.hampirHabis;
-      if (filter == 'tidakTersedia') return status == _AvailabilityStatus.tidakTersedia;
-      return true;
-    }).length;
+    return _allProperties.where((p) => _matchesActiveFilter(filter, p.status)).length;
   }
 
   void _setFilter(String filter) {
@@ -190,7 +201,8 @@ class _MarketingPropertyAvailabilityPageState
 
   // Dialog ubah status properti
   Future<void> _showUbahStatusDialog(PropertyModel property) async {
-    _AvailabilityStatus? selected = _resolveStatus(property);
+    var selected = property.status;
+    final statusOptions = ['Tersedia', 'Sedang Dibooking', 'Terjual'];
 
     await showDialog(
       context: context,
@@ -213,7 +225,17 @@ class _MarketingPropertyAvailabilityPageState
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
-            children: _AvailabilityStatus.values.map((status) {
+            children: statusOptions.map((status) {
+              final optionStatus = _resolveStatus(PropertyModel(
+                id: property.id,
+                title: property.title,
+                category: property.category,
+                location: property.location,
+                price: property.price,
+                status: status,
+                statusLabel: _statusLabel(status),
+                gallery: property.gallery,
+              ));
               final isSelected = selected == status;
               return GestureDetector(
                 onTap: () => setDialogState(() => selected = status),
@@ -221,10 +243,10 @@ class _MarketingPropertyAvailabilityPageState
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isSelected ? status.badgeBg : const Color(0xFFFAF5EF),
+                    color: isSelected ? optionStatus.badgeBg : const Color(0xFFFAF5EF),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isSelected ? status.dotColor : const Color(0xFFE9D7BF),
+                      color: isSelected ? optionStatus.dotColor : const Color(0xFFE9D7BF),
                       width: isSelected ? 1.5 : 1,
                     ),
                   ),
@@ -234,22 +256,22 @@ class _MarketingPropertyAvailabilityPageState
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: status.dotColor,
+                          color: optionStatus.dotColor,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        status.label,
+                        _statusLabel(status),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: isSelected ? status.badgeFg : const Color(0xFF3A2B1F),
+                          color: isSelected ? optionStatus.badgeFg : const Color(0xFF3A2B1F),
                         ),
                       ),
                       const Spacer(),
                       if (isSelected)
-                        Icon(Icons.check_circle_rounded, color: status.dotColor, size: 18),
+                        Icon(Icons.check_circle_rounded, color: optionStatus.dotColor, size: 18),
                     ],
                   ),
                 ),
@@ -265,13 +287,7 @@ class _MarketingPropertyAvailabilityPageState
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8F4E1E)),
               onPressed: () {
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Status "${property.title}" diubah ke ${selected?.label}'),
-                    backgroundColor: const Color(0xFF3DAA6E),
-                  ),
-                );
-                // TODO: Panggil API update status di sini
+                _updatePropertyStatus(property, selected);
               },
               child: const Text('Simpan'),
             ),
@@ -281,13 +297,40 @@ class _MarketingPropertyAvailabilityPageState
     );
   }
 
+  Future<void> _updatePropertyStatus(PropertyModel property, String status) async {
+    final response = await _propertyService.updatePropertyStatus(property.id, status);
+    if (!mounted) return;
+
+    final message = _propertyService.parseMessage(response.body);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: const Color(0xFF3DAA6E),
+        ),
+      );
+      _loadProperties();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: const Color(0xFFC74C4C),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F3EC),
       body: Column(
         children: [
-          _buildHeader(context),
+          const BragaPageHeader(
+            title: 'Ketersediaan Properti',
+            subtitle: 'Kelola dan konfirmasi ketersediaan unit properti Anda',
+            decorativeIcon: Icons.home_work_outlined,
+          ),
           if (!_isLoading && _errorMessage == null) ...[
             _buildSummaryStats(),
             _buildFilterAndSearch(),
@@ -306,131 +349,14 @@ class _MarketingPropertyAvailabilityPageState
     );
   }
 
-  // ── HEADER GRADIENT ────────────────────────────────────────────
-  Widget _buildHeader(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF3B1000), Color(0xFF8F4E1E)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF5C1E04).withOpacity(0.15),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // Lingkaran dekoratif kanan atas
-            Positioned(
-              right: -20,
-              top: -20,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.05),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 28,
-              top: 24,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.07),
-                ),
-              ),
-            ),
-            // Ikon dekoratif kanan
-            const Positioned(
-              right: 20,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Row(
-                  children: [
-                    Icon(Icons.home_work_outlined, size: 72, color: Colors.white10),
-                    SizedBox(width: 8),
-                    Icon(Icons.checklist_rounded, size: 60, color: Colors.white10),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
-                      onPressed: () {
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
-                        } else {
-                          Navigator.pushReplacementNamed(context, '/home', arguments: {'selectedIndex': 3});
-                        }
-                      },
-                      padding: const EdgeInsets.all(10),
-                      constraints: const BoxConstraints(),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Konfirmasi Ketersediaan Properti',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.15,
-                          ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Kelola dan konfirmasi ketersediaan unit properti Anda',
-                          style: TextStyle(fontSize: 13, color: Colors.white70, height: 1.4),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   // ── SUMMARY STATS (4 KOLOM) ────────────────────────────────────
   Widget _buildSummaryStats() {
     final total = _allProperties.length;
-    final tersedia = _countByFilter('tersedia');
-    final hampirHabis = _countByFilter('hampirHabis');
-    final tidakTersedia = _countByFilter('tidakTersedia');
+    final tersedia = _countByFilter('Tersedia');
+    final booking = _countByFilter('Sedang Dibooking');
+    final sold = _countByFilter('Terjual');
 
     final stats = [
       _StatItem(
@@ -447,23 +373,23 @@ class _MarketingPropertyAvailabilityPageState
         iconColor: const Color(0xFF3DAA6E),
         count: tersedia,
         label: 'Tersedia',
-        sublabel: 'Unit siap untuk dijual',
+        sublabel: 'Siap dijual',
       ),
       _StatItem(
         icon: Icons.hourglass_bottom_rounded,
         iconBg: const Color(0xFFFFF3D9),
         iconColor: const Color(0xFFE9A800),
-        count: hampirHabis,
-        label: 'Hampir Habis',
-        sublabel: 'Stok unit terbatas',
+        count: booking,
+        label: 'Booking',
+        sublabel: 'Sedang dipesan',
       ),
       _StatItem(
-        icon: Icons.cancel_rounded,
+        icon: Icons.sell_rounded,
         iconBg: const Color(0xFFFCE8E6),
         iconColor: const Color(0xFFD94F3D),
-        count: tidakTersedia,
-        label: 'Tidak Tersedia',
-        sublabel: 'Unit sudah habis',
+        count: sold,
+        label: 'Terjual',
+        sublabel: 'Sudah selesai',
       ),
     ];
 
@@ -527,9 +453,9 @@ class _MarketingPropertyAvailabilityPageState
   Widget _buildFilterAndSearch() {
     final filters = [
       ('semua', 'Semua', _countByFilter('semua')),
-      ('tersedia', 'Tersedia', _countByFilter('tersedia')),
-      ('hampirHabis', 'Hampir Habis', _countByFilter('hampirHabis')),
-      ('tidakTersedia', 'Tidak Tersedia', _countByFilter('tidakTersedia')),
+      ('Tersedia', 'Tersedia', _countByFilter('Tersedia')),
+      ('Sedang Dibooking', 'Booking', _countByFilter('Sedang Dibooking')),
+      ('Terjual', 'Terjual', _countByFilter('Terjual')),
     ];
 
     return Padding(
@@ -692,7 +618,6 @@ class _MarketingPropertyAvailabilityPageState
         return _PropertyCard(
           property: property,
           status: _resolveStatus(property),
-          units: _getUnits(property),
           onDetail: () => Navigator.pushNamed(context, '/property-detail', arguments: property.id),
           onUbahStatus: () => _showUbahStatusDialog(property),
         );
@@ -807,14 +732,12 @@ class _MarketingPropertyAvailabilityPageState
 class _PropertyCard extends StatelessWidget {
   final PropertyModel property;
   final _AvailabilityStatus status;
-  final int units;
   final VoidCallback onDetail;
   final VoidCallback onUbahStatus;
 
   const _PropertyCard({
     required this.property,
     required this.status,
-    required this.units,
     required this.onDetail,
     required this.onUbahStatus,
   });
@@ -823,14 +746,18 @@ class _PropertyCard extends StatelessWidget {
     if (property.gallery.isNotEmpty && property.gallery.first.imageUrl.isNotEmpty) {
       return property.gallery.first.imageUrl;
     }
-    return property.thumbnailUrl;
+    return '';
   }
 
   String _formatLastUpdated() {
-    // Simulasi: tampilkan tanggal saat ini sebagai placeholder
-    final now = DateTime.now();
-    final formatter = DateFormat('dd MMM yyyy, HH:mm');
-    return '${formatter.format(now)} WIB';
+    final raw = property.updatedAt;
+    if (raw == null || raw.isEmpty) return '—';
+    try {
+      final dt = DateTime.parse(raw).toLocal();
+      return DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(dt) + ' WIB';
+    } catch (_) {
+      return '—';
+    }
   }
 
   @override
@@ -912,18 +839,6 @@ class _PropertyCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    // Deskripsi singkat
-                    Text(
-                      'Deskripsi',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFCB7D2A)),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      property.shortDescription,
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF5A4535), height: 1.4),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   ],
                 ),
               ),
@@ -983,25 +898,6 @@ class _PropertyCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Stok unit
-                    const Text(
-                      'Stok Unit',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF9A8070)),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$units unit',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: units == 0
-                            ? const Color(0xFFD94F3D)
-                            : units <= 2
-                                ? const Color(0xFFE9A800)
-                                : const Color(0xFF2A1A0E),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
                     // Terakhir diperbarui
                     const Text(
                       'Terakhir Diperbarui',
@@ -1013,34 +909,34 @@ class _PropertyCard extends StatelessWidget {
                       style: const TextStyle(fontSize: 11, color: Color(0xFF5A4535), fontWeight: FontWeight.w600),
                     ),
                     const Spacer(),
-                    // Tombol aksi
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: onDetail,
-                        icon: const Icon(Icons.visibility_outlined, size: 14),
-                        label: const Text('Lihat Detail', style: TextStyle(fontSize: 12)),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF8F4E1E),
-                          side: const BorderSide(color: Color(0xFF8F4E1E)),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    // Tombol aksi side-by-side
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: onDetail,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF8F4E1E),
+                              side: const BorderSide(color: Color(0xFF8F4E1E)),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: const Text('Detail', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: onUbahStatus,
-                        icon: const Icon(Icons.edit_outlined, size: 14),
-                        label: const Text('Ubah Status', style: TextStyle(fontSize: 12)),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF8F4E1E),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: onUbahStatus,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF8F4E1E),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: const Text('Status', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),

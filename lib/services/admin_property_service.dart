@@ -27,6 +27,36 @@ class AdminPropertyService {
     return _request('DELETE', '$_apiBaseUrl/$id');
   }
 
+  Future<ApiResponse> uploadPropertyImages(int propertyId, List<List<int>> filesData, List<String> fileNames) async {
+    final token = _token();
+    if (token == null) return _unauthorizedResponse();
+
+    try {
+      final uri = Uri.parse('$_apiBaseUrl/$propertyId/images');
+      var request = http.MultipartRequest('POST', uri);
+      request.headers['Authorization'] = 'Bearer $token';
+
+      for (int i = 0; i < filesData.length; i++) {
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'images',
+            filesData[i],
+            filename: fileNames[i],
+          ),
+        );
+      }
+
+      var streamedResponse = await request.send();
+      var response = await http.Response.fromStream(streamedResponse);
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat mengunggah gambar'}),
+      );
+    }
+  }
+
   List<AdminPropertyModel> parseProperties(String body) {
     final decoded = jsonDecode(body);
     if (decoded is! Map<String, dynamic> || decoded['properties'] is! List)
@@ -94,8 +124,22 @@ class AdminPropertyService {
     return token.isEmpty ? null : token;
   }
 
+  /// Token yang menerima admin DAN staf — digunakan untuk endpoint baca saja.
+  String? _tokenForRead() {
+    final session = AuthService().getSession();
+    if ((session?['sessionState'] ?? '').toString() != SessionState.verified) {
+      return null;
+    }
+    final role = (session?['role'] ?? '').toString();
+    if (role != UserRoles.admin && role != UserRoles.staf) {
+      return null;
+    }
+    final token = (session?['token'] ?? '').toString();
+    return token.isEmpty ? null : token;
+  }
+
   ApiResponse _unauthorizedResponse() => ApiResponse(
     statusCode: 401,
-    body: jsonEncode({'message': 'Sesi admin tidak ditemukan'}),
+    body: jsonEncode({'message': 'Sesi tidak ditemukan'}),
   );
 }

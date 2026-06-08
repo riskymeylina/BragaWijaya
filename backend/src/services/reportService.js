@@ -38,7 +38,7 @@ async function getSalesReport({ from, to, month, year } = {}) {
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
 
   const [rows] = await pool.execute(
-    `SELECT pp.id,
+    `SELECT pp.id_purchase AS id,
             pp.buyer_user_id,
             pp.property_id,
             pp.payment_method,
@@ -62,9 +62,10 @@ async function getSalesReport({ from, to, month, year } = {}) {
             pp.updated_at,
             p.title AS property_title,
             p.location AS property_location,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = p.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS property_thumbnail_url,
             p.price AS property_price
      FROM property_purchases pp
-     INNER JOIN properties p ON p.id = pp.property_id
+     INNER JOIN properties p ON p.id_property = pp.property_id
      ${whereClause}
      ORDER BY COALESCE(pp.processed_at, pp.updated_at, pp.created_at) DESC`,
     params,
@@ -110,7 +111,7 @@ async function getAvailabilityReport({ from, to, month, year } = {}) {
   );
 
   const [properties] = await pool.execute(
-    `SELECT id, slug, title, category, location, address, price, status, is_featured, updated_at
+    `SELECT id_property AS id, title, category, location, price, status, updated_at
      FROM properties
      ${whereClause}
      ORDER BY status ASC, title ASC`,
@@ -129,9 +130,9 @@ async function getGlobalReport({ from, to, month, year } = {}) {
   const [summaryRows] = await pool.execute(
     `SELECT
        (SELECT COUNT(*) FROM properties) AS total_properties,
-       (SELECT COUNT(*) FROM properties WHERE status = 'available') AS available_properties,
-         (SELECT COUNT(*) FROM properties WHERE status = 'booking') AS booking_properties,
-       (SELECT COUNT(*) FROM properties WHERE status = 'sold') AS sold_properties,
+       (SELECT COUNT(*) FROM properties WHERE status = 'Tersedia') AS available_properties,
+       (SELECT COUNT(*) FROM properties WHERE status = 'Sedang Dibooking') AS booking_properties,
+       (SELECT COUNT(*) FROM properties WHERE status = 'Terjual') AS sold_properties,
        (SELECT COUNT(*) FROM users WHERE role = 'pembeli') AS total_buyers,
        (SELECT COUNT(*) FROM users WHERE role = 'staf') AS total_staff,
        (SELECT COUNT(*) FROM property_purchases pp WHERE 1=1 ${purchaseWhere}) AS total_transactions,
@@ -139,7 +140,7 @@ async function getGlobalReport({ from, to, month, year } = {}) {
        COALESCE((
          SELECT SUM(p.price)
          FROM property_purchases pp
-         INNER JOIN properties p ON p.id = pp.property_id
+         INNER JOIN properties p ON p.id_property = pp.property_id
           WHERE pp.status = 'confirmed'
           ${purchaseWhere}
        ), 0) AS total_revenue`,

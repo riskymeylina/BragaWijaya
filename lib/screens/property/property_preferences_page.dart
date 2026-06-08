@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/property_preferences_model.dart';
 import '../../services/property_preferences_service.dart';
+import '../../widgets/braga_page_header.dart';
 
 class PropertyPreferencesPage extends StatefulWidget {
   const PropertyPreferencesPage({super.key});
@@ -12,23 +13,7 @@ class PropertyPreferencesPage extends StatefulWidget {
 }
 
 class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
-  static const List<_PropertyTypeInfo> _propertyTypes = [
-    _PropertyTypeInfo(
-      label: 'Rumah',
-      description: 'Tempat tinggal nyaman untuk keluarga',
-      icon: Icons.home_rounded,
-    ),
-    _PropertyTypeInfo(
-      label: 'Kos',
-      description: 'Investasi kos menguntungkan',
-      icon: Icons.apartment_rounded,
-    ),
-    _PropertyTypeInfo(
-      label: 'Ruko',
-      description: 'Cocok untuk usaha dan investasi',
-      icon: Icons.storefront_rounded,
-    ),
-  ];
+
 
   static const List<String> _indonesianCitySuggestions = [
     'Jakarta',
@@ -124,7 +109,6 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   bool _isLoading = true;
   bool _isSaving = false;
   String? _errorMessage;
-  List<String> _selectedCategories = [];
   List<String> _selectedFacilities = [
     'Carport / Garage',
     'Taman',
@@ -170,7 +154,6 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   }
 
   void _applyPreferences(PropertyPreferencesModel preferences) {
-    _selectedCategories = List<String>.from(preferences.preferredCategories);
     _locationController.text = preferences.preferredLocation;
     _notesController.text = preferences.notes;
 
@@ -185,11 +168,6 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   }
 
   Future<void> _savePreferences() async {
-    if (_selectedCategories.isEmpty) {
-      _showMessage('Pilih minimal satu jenis properti.');
-      return;
-    }
-
     final preferredLocation = _locationController.text.trim();
     if (preferredLocation.isEmpty) {
       _showMessage('Lokasi diminati wajib diisi.');
@@ -197,7 +175,7 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     }
 
     final preferences = PropertyPreferencesModel(
-      preferredCategories: _selectedCategories,
+      preferredCategories: const [],
       preferredLocation: preferredLocation,
       minPrice: _priceRange.start.round(),
       maxPrice: _priceRange.end.round(),
@@ -226,15 +204,7 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
     }
   }
 
-  void _toggleCategory(String category) {
-    setState(() {
-      if (_selectedCategories.contains(category)) {
-        _selectedCategories.remove(category);
-      } else {
-        _selectedCategories.add(category);
-      }
-    });
-  }
+
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -246,12 +216,16 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F3EC),
-      appBar: AppBar(
-        title: const Text('Preferensi Properti'),
-        backgroundColor: const Color(0xFFF8F3EC),
-        elevation: 0,
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Preferensi Properti',
+            subtitle: 'Atur preferensi pencarian properti Anda.',
+            decorativeIcon: Icons.tune_rounded,
+          ),
+          Expanded(child: _buildBody()),
+        ],
       ),
-      body: _buildBody(),
     );
   }
 
@@ -306,67 +280,9 @@ class _PropertyPreferencesPageState extends State<PropertyPreferencesPage> {
           ),
         ),
         const SizedBox(height: 12),
+
         _SectionCard(
-          title: 'Jenis Properti',
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: _propertyTypes.map((type) {
-              final selected = _selectedCategories.contains(type.label);
-              return GestureDetector(
-                onTap: () => _toggleCategory(type.label),
-                child: Container(
-                  width: MediaQuery.of(context).size.width / 2 - 26,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: selected ? const Color(0xFFFFF1E2) : Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: selected
-                          ? const Color(0xFF8E4E16)
-                          : const Color(0xFFE9D7BF),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        type.icon,
-                        color: selected
-                            ? const Color(0xFF8E4E16)
-                            : const Color(0xFF7D6D5F),
-                        size: 24,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        type.label,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: selected
-                              ? const Color(0xFF8E4E16)
-                              : const Color(0xFF3E2E20),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        type.description,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF7D6D5F),
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _SectionCard(
-          title: 'Lokasi Favorit',
+          title: 'Lokasi Diminati',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -671,14 +587,4 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-class _PropertyTypeInfo {
-  final String label;
-  final String description;
-  final IconData icon;
 
-  const _PropertyTypeInfo({
-    required this.label,
-    required this.description,
-    required this.icon,
-  });
-}

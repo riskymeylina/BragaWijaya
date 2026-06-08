@@ -24,10 +24,10 @@ const SELECT_COLUMNS = `
 
 const BASE_JOIN = `
   FROM property_consultation_requests cr
-  INNER JOIN users buyer ON buyer.id = cr.buyer_user_id
-  LEFT JOIN user_buyer_profiles ubp ON ubp.user_id = buyer.id
-  LEFT JOIN properties p ON p.id = cr.property_id
-  LEFT JOIN users processor ON processor.id = cr.processed_by_user_id
+  INNER JOIN users buyer ON buyer.id_user = cr.buyer_user_id
+  LEFT JOIN user_buyer_profiles ubp ON ubp.user_id = buyer.id_user
+  LEFT JOIN properties p ON p.id_property = cr.property_id
+  LEFT JOIN users processor ON processor.id_user = cr.processed_by_user_id
 `;
 
 async function findConsultationById(id) {
@@ -40,10 +40,10 @@ async function findConsultationById(id) {
 
 async function findDefaultStaffUser() {
   const [rows] = await pool.execute(
-    `SELECT id, email
+    `SELECT id_user AS id, email
      FROM users
      WHERE role IN ('staf', 'admin')
-     ORDER BY FIELD(role, 'staf', 'admin'), id ASC
+     ORDER BY FIELD(role, 'staf', 'admin'), id_user ASC
      LIMIT 1`,
   );
   return rows[0] || null;
@@ -121,6 +121,10 @@ async function findAllConsultations({ status, viewerUserId } = {}) {
     params.push(status);
   }
 
+  // Filter out if buyer is not active or not a pembeli anymore
+  conditions.push("buyer.role = 'pembeli'");
+  conditions.push("buyer.is_active = 1");
+
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const [rows] = await pool.execute(
     `SELECT ${SELECT_COLUMNS},
@@ -187,7 +191,7 @@ async function updateConsultationStatus({ id, status, staffNotes, processedByUse
 
 async function findPropertyForConsultation(propertyId) {
   const [rows] = await pool.execute(
-    `SELECT id, title, location, status FROM properties WHERE id = ? LIMIT 1`,
+    `SELECT id_property AS id, title, location, status FROM properties WHERE id_property = ? LIMIT 1`,
     [propertyId],
   );
   return rows[0] || null;

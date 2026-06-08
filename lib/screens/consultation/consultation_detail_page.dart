@@ -109,7 +109,36 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
     }
 
     setState(() {
-      _messages = _consultationService.parseMessages(response.body);
+      final parsedMessages = _consultationService.parseMessages(response.body);
+      
+      // Inject initial consultation message if not empty
+      if (_consultation != null && _consultation!.message.isNotEmpty) {
+        final isGeneralCS = _consultation!.propertyId == null && _consultation!.topic == 'Konsultasi umum';
+        
+        final initialMessage = ConsultationChatMessageModel(
+          id: 0,
+          consultationId: _consultation!.id,
+          senderUserId: isGeneralCS ? (_consultation!.processedByUserId ?? 0) : _consultation!.buyerUserId,
+          senderName: isGeneralCS ? 'Customer Service' : _consultation!.buyerName,
+          senderRole: isGeneralCS ? 'staf' : 'pembeli',
+          messageType: 'text',
+          message: _consultation!.message,
+          mediaUrl: null,
+          mediaName: null,
+          mediaMime: null,
+          createdAt: _consultation!.createdAt ?? '',
+          readAt: null,
+        );
+        
+        if (parsedMessages.isEmpty || parsedMessages.first.message != _consultation!.message) {
+           _messages = [initialMessage, ...parsedMessages];
+        } else {
+           _messages = parsedMessages;
+        }
+      } else {
+        _messages = parsedMessages;
+      }
+      
       _isLoadingMessages = false;
     });
   }
@@ -290,6 +319,20 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
   Future<void> _sendMessage() async {
     final text = _chatController.text.trim();
     if (text.isEmpty || _isSendingMessage) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text('Kirim Pesan?'),
+        content: const Text('Pesan akan dikirim ke lawan percakapan. Lanjutkan?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Kirim')),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
 
     setState(() => _isSendingMessage = true);
     final response = await _consultationService.sendConsultationMessage(
@@ -358,7 +401,7 @@ class _ConsultationDetailPageState extends State<ConsultationDetailPage> {
   Widget build(BuildContext context) {
     final consultation = _consultation;
     final chatEnabled =
-        consultation != null && consultation.status != 'rejected';
+        consultation != null && (consultation.isContacted || consultation.isResolved);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5E3CF),

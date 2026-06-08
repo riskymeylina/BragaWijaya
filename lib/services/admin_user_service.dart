@@ -32,6 +32,43 @@ class AdminUserService {
   Future<ApiResponse> deleteUser(int id) async =>
       _request('DELETE', Uri.parse('$_apiBaseUrl/$id'));
 
+  Future<ApiResponse> createStaff({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    return _request(
+      'POST',
+      Uri.parse(_apiBaseUrl),
+      body: {
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'password': password,
+      },
+    );
+  }
+
+  Future<ApiResponse> updateStaff({
+    required int id,
+    required String name,
+    required String email,
+    required String phone,
+    required bool isActive,
+  }) async {
+    return _request(
+      'PATCH',
+      Uri.parse('$_apiBaseUrl/$id'),
+      body: {
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'isActive': isActive,
+      },
+    );
+  }
+
   List<AdminUserModel> parseUsers(String body) {
     final decoded = jsonDecode(body);
     if (decoded is! Map<String, dynamic> || decoded['users'] is! List)
@@ -68,6 +105,7 @@ class AdminUserService {
       };
       final encoded = body == null ? null : jsonEncode(body);
       final response = switch (method) {
+        'POST' => await http.post(uri, headers: headers, body: encoded),
         'PATCH' => await http.patch(uri, headers: headers, body: encoded),
         'DELETE' => await http.delete(uri, headers: headers),
         _ => await http.get(uri, headers: headers),

@@ -3,8 +3,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/purchase_order_model.dart';
+import '../../services/auth_service.dart';
 import '../../services/purchase_service.dart';
-import '../../services/invoice_pdf_service.dart';
+import '../../widgets/braga_page_header.dart';
 import 'widgets/purchase_theme.dart';
 import 'widgets/payment_info_card.dart';
 
@@ -26,6 +27,13 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
   bool _isLoading = true;
   String? _errorMessage;
   PurchaseOrderModel? _order;
+
+  String get _userRole =>
+      (AuthService().getSession()?['role']?.toString() ?? UserRoles.pembeli).toLowerCase();
+
+  bool get _isStaff => _userRole == UserRoles.staf;
+  bool get _isAdmin => _userRole == UserRoles.admin;
+  bool get _isBuyer => _userRole == UserRoles.pembeli;
 
   @override
   void initState() {
@@ -93,14 +101,38 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
 
   String _formatPrice(double value) => _priceFormat.format(value);
 
-  Future<void> _runInvoiceAction(Future<void> Function() action) async {
-    try {
-      await action();
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memproses invoice: $error')),
-      );
+  Future<void> _confirmOrder(PurchaseOrderModel order) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Konfirmasi Pemesanan', style: TextStyle(fontWeight: FontWeight.w800)),
+        content: Text('Konfirmasi pemesanan "${order.propertyTitle}" oleh ${order.buyerNameSnapshot}?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF1F7A45)),
+            child: const Text('Konfirmasi'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final response = await _purchaseService.updateOrderStatus(
+      purchaseId: order.id,
+      status: 'confirmed',
+    );
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_purchaseService.parseMessage(response.body))),
+    );
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      _loadOrder();
     }
   }
 
@@ -227,56 +259,65 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
 
   // ── HERO BANNER ──────────────────────────────────────────────────────────────
   Widget _buildHeroBanner(PurchaseOrderModel? order) {
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF7A2E0E), Color(0xFF4A1A06), Color(0xFF2D1004)],
+    return SafeArea(
+      bottom: false,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF5C1E04), Color(0xFF8F4E1E)],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF5C1E04).withOpacity(0.18),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-      ),
-      child: Stack(
-        children: [
-          // Dekorasi lingkaran
-          Positioned(
-            right: -30, top: -50,
-            child: Opacity(
-              opacity: 0.06,
-              child: Container(width: 240, height: 240, decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white)),
-            ),
-          ),
-          Positioned(
-            right: 60, bottom: -40,
-            child: Opacity(
-              opacity: 0.05,
-              child: Container(width: 150, height: 150, decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white)),
-            ),
-          ),
-          // Ikon dekoratif kanan
-          Positioned(
-            right: 16, top: 0, bottom: 0,
-            child: Opacity(
-              opacity: 0.18,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: const [
-                  Icon(Icons.receipt_long_outlined, color: Colors.white, size: 60),
-                  SizedBox(width: 12),
-                  Icon(Icons.home_work_outlined, color: Colors.white, size: 52),
-                ],
+        child: Stack(
+          children: [
+            // Dekorasi lingkaran
+            Positioned(
+              right: -30, top: -50,
+              child: Opacity(
+                opacity: 0.06,
+                child: Container(width: 240, height: 240, decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white)),
               ),
             ),
-          ),
-          // Sparkle dekoratif
-          Positioned(
-            right: 190, top: 18,
-            child: Opacity(opacity: 0.3, child: const Icon(Icons.auto_awesome, color: Colors.white, size: 12)),
-          ),
-          // Konten
-          SafeArea(
-            bottom: false,
-            child: Padding(
+            Positioned(
+              right: 60, bottom: -40,
+              child: Opacity(
+                opacity: 0.05,
+                child: Container(width: 150, height: 150, decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white)),
+              ),
+            ),
+            // Ikon dekoratif kanan
+            Positioned(
+              right: 16, top: 0, bottom: 0,
+              child: Opacity(
+                opacity: 0.18,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: const [
+                    Icon(Icons.receipt_long_outlined, color: Colors.white, size: 60),
+                    SizedBox(width: 12),
+                    Icon(Icons.home_work_outlined, color: Colors.white, size: 52),
+                  ],
+                ),
+              ),
+            ),
+            // Sparkle dekoratif
+            Positioned(
+              right: 190, top: 18,
+              child: Opacity(opacity: 0.3, child: const Icon(Icons.auto_awesome, color: Colors.white, size: 12)),
+            ),
+            // Konten
+            Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 210, 20),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -312,6 +353,13 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _isStaff
+                                ? 'Mode Staf: Konfirmasi Pesanan'
+                                : 'Pantau status pemesanan Anda',
+                            style: const TextStyle(fontSize: 11, color: Color(0xFFEDD6B4), height: 1.3),
+                          ),
                         ] else
                           const Text(
                             'Memuat informasi pemesanan...',
@@ -323,14 +371,14 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
                 ],
               ),
             ),
-          ),
-          // Status badge di pojok kanan bawah banner (jika order ada)
-          if (order != null)
-            Positioned(
-              right: 16, bottom: 14,
-              child: _buildStatusBadge(order.status),
-            ),
-        ],
+            // Status badge di pojok kanan bawah banner (jika order ada)
+            if (order != null)
+              Positioned(
+                right: 16, bottom: 14,
+                child: _buildStatusBadge(order.status),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -370,6 +418,8 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
 
                 // ── TOMBOL AKSI ──────────────────────────────────────────────
                 _buildActionButtons(order),
+                if (_isStaff) const SizedBox(height: 10),
+                if (_isStaff) _buildStaffNotice(),
               ],
             ),
           ),
@@ -454,13 +504,13 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E2A5A),
+              color: const Color(0xFF5C1E04),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Total Nilai Transaksi', style: TextStyle(fontSize: 11, color: Color(0xFFBBC8E8))),
+                const Text('Total Nilai Transaksi', style: TextStyle(fontSize: 11, color: Color(0xFFEED9C4))),
                 const SizedBox(height: 4),
                 Text(
                   _formatPrice(order.propertyPrice),
@@ -698,40 +748,24 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
 
   // ── TOMBOL AKSI ──────────────────────────────────────────────────────────────
   Widget _buildActionButtons(PurchaseOrderModel order) {
+    final canConfirm = _isStaff && (order.status == 'payment_uploaded' || order.status == 'payment_review');
+    final showUploadProof = !_isStaff && !_isAdmin && order.canUploadProof;
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _runInvoiceAction(() => InvoicePdfService().shareInvoice(order)),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  foregroundColor: const Color(0xFF8B4513),
-                  side: const BorderSide(color: Color(0xFF8B4513)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: const Icon(Icons.share_rounded, size: 16),
-                label: const Text('Share Invoice', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
+        if (canConfirm) ...[
+          FilledButton.icon(
+            onPressed: () => _confirmOrder(order),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF1F7A45),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => _runInvoiceAction(() => InvoicePdfService().printInvoice(order)),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B4513),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: const Icon(Icons.print_rounded, size: 16),
-                label: const Text('Cetak Invoice', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ],
-        ),
-        if (order.canUploadProof) ...[
-          const SizedBox(height: 10),
+            icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+            label: const Text('Konfirmasi Pemesanan', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ] else if (showUploadProof) ...[
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -740,11 +774,27 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
               ).then((_) => _loadOrder()),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF1E5FAF),
-                padding: const EdgeInsets.symmetric(vertical: 13),
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.upload_file_rounded, size: 16),
               label: const Text('Upload Bukti Pembayaran', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ] else ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F6F1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE1D9C9)),
+            ),
+            child: Text(
+              _isStaff
+                  ? 'Aksi konfirmasi hanya tersedia saat bukti pembayaran telah diunggah dan menunggu verifikasi.'
+                  : 'Pemesanan akan otomatis diperbarui untuk pembeli saat transaksi dikonfirmasi oleh staf.',
+              style: const TextStyle(fontSize: 13, color: Color(0xFF6D5A47), height: 1.4),
             ),
           ),
         ],
@@ -775,6 +825,22 @@ class _PurchaseDetailPageState extends State<PurchaseDetailPage> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _BuyerDetailSheet(order: order, total: _formatPrice(order.payableAmount)),
+    );
+  }
+
+  Widget _buildStaffNotice() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9F7EE),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFB6E2C5)),
+      ),
+      child: const Text(
+        'Konfirmasi pesanan dapat dilakukan di halaman ini oleh staf. Cetak atau bagikan invoice hanya dapat dilakukan melalui akses admin.',
+        style: TextStyle(fontSize: 12.5, color: Color(0xFF2F5F3F), height: 1.4),
+      ),
     );
   }
 
@@ -1109,7 +1175,7 @@ class _BuyerDetailSheet extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E2A5A),
+                      backgroundColor: const Color(0xFF8B4513),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
@@ -1180,7 +1246,7 @@ class _SheetRow extends StatelessWidget {
             style: TextStyle(
               fontSize: emphasized ? 15 : 13,
               fontWeight: emphasized ? FontWeight.w900 : FontWeight.w700,
-              color: emphasized ? const Color(0xFF1E2A5A) : const Color(0xFF303030),
+              color: emphasized ? const Color(0xFF8E4E16) : const Color(0xFF303030),
               height: 1.35,
             ),
           ),

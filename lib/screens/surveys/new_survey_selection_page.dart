@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../models/purchase_order_model.dart';
-import '../../services/purchase_service.dart';
+import '../../models/property_model.dart';
+import '../../services/property_service.dart';
+import '../../widgets/braga_page_header.dart';
 
 class NewSurveySelectionPage extends StatefulWidget {
   const NewSurveySelectionPage({super.key});
@@ -12,52 +13,55 @@ class NewSurveySelectionPage extends StatefulWidget {
 }
 
 class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
-  final PurchaseService _purchaseService = PurchaseService();
+  final PropertyService _propertyService = PropertyService();
 
   bool _isLoading = true;
   String? _errorMessage;
-  List<PurchaseOrderModel> _eligiblePurchases = [];
+  List<PropertyModel> _eligibleProperties = [];
 
   @override
   void initState() {
     super.initState();
-    _loadEligiblePurchases();
+    _loadEligibleProperties();
   }
 
-  Future<void> _loadEligiblePurchases() async {
+  Future<void> _loadEligibleProperties() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
-    final response = await _purchaseService.getMyOrders();
+    final response = await _propertyService.getProperties();
     if (!mounted) return;
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       setState(() {
-        _errorMessage = _purchaseService.parseMessage(response.body);
+        _errorMessage = _propertyService.parseMessage(response.body);
         _isLoading = false;
       });
       return;
     }
 
-    final allOrders = _purchaseService.parseOrders(response.body);
-    // Filter for confirmed purchases only (eligible for survey)
-    final eligible = allOrders.where((p) => p.isConfirmed).toList();
+    final allProperties = _propertyService.parseProperties(response.body);
+    // Filter to show properties with status 'available' or 'booking'
+    final eligible = allProperties.where((p) {
+      final s = p.status.toLowerCase();
+      return s == 'available' || s == 'booking' || s == 'tersedia' || s == 'sedang dibooking';
+    }).toList();
 
     setState(() {
-      _eligiblePurchases = eligible;
+      _eligibleProperties = eligible;
       _isLoading = false;
     });
   }
 
-  void _selectPurchase(PurchaseOrderModel purchase) {
+  void _selectProperty(PropertyModel property) {
     Navigator.pushNamed(
       context,
       '/survey-form',
       arguments: {
-        'propertyId': purchase.propertyId,
-        'propertyTitle': purchase.propertyTitle,
+        'propertyId': property.id,
+        'propertyTitle': property.title,
       },
     );
   }
@@ -66,12 +70,16 @@ class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF7ED),
-      appBar: AppBar(
-        title: const Text('Pilih Properti untuk Survei'),
-        backgroundColor: const Color(0xFFFFF7ED),
-        elevation: 0,
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Pilih Properti',
+            subtitle: 'Pilih properti untuk survei.',
+            decorativeIcon: Icons.home_work_outlined,
+          ),
+          Expanded(child: _buildBody()),
+        ],
       ),
-      body: _buildBody(),
     );
   }
 
@@ -101,7 +109,7 @@ class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
               ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: _loadEligiblePurchases,
+                onPressed: _loadEligibleProperties,
                 child: const Text('Coba Lagi'),
               ),
             ],
@@ -110,7 +118,7 @@ class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
       );
     }
 
-    if (_eligiblePurchases.isEmpty) {
+    if (_eligibleProperties.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -125,7 +133,7 @@ class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Survei hanya tersedia untuk properti yang sudah dibeli dan transaksi dikonfirmasi.',
+                'Tidak ada properti yang tersedia untuk diajukan survei saat ini.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Color(0xFF6D5540)),
               ),
@@ -137,14 +145,14 @@ class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
 
     return ListView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: _eligiblePurchases.length,
+      itemCount: _eligibleProperties.length,
       itemBuilder: (context, index) {
-        final purchase = _eligiblePurchases[index];
+        final property = _eligibleProperties[index];
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _PurchaseCard(
-            purchase: purchase,
-            onTap: () => _selectPurchase(purchase),
+          child: _PropertyCard(
+            property: property,
+            onTap: () => _selectProperty(property),
           ),
         );
       },
@@ -152,12 +160,12 @@ class _NewSurveySelectionPageState extends State<NewSurveySelectionPage> {
   }
 }
 
-class _PurchaseCard extends StatelessWidget {
-  final PurchaseOrderModel purchase;
+class _PropertyCard extends StatelessWidget {
+  final PropertyModel property;
   final VoidCallback onTap;
 
-  const _PurchaseCard({
-    required this.purchase,
+  const _PropertyCard({
+    required this.property,
     required this.onTap,
   });
 
@@ -165,8 +173,46 @@ class _PurchaseCard extends StatelessWidget {
     return NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ').format(price);
   }
 
+  Widget _buildStatusBadge() {
+    Color bgColor;
+    Color textColor;
+    String text;
+
+    final s = property.status.toLowerCase();
+    if (s == 'available' || s == 'tersedia') {
+      bgColor = const Color(0xFFE8F5E9);
+      textColor = const Color(0xFF2E7D32);
+      text = 'Tersedia';
+    } else if (s == 'booking' || s == 'sedang dibooking') {
+      bgColor = const Color(0xFFFFF3E0);
+      textColor = const Color(0xFFE65100);
+      text = 'Sedang Dibooking';
+    } else {
+      bgColor = const Color(0xFFECEFF1);
+      textColor = const Color(0xFF37474F);
+      text = property.statusLabel;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: textColor,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final imageUrl = property.gallery.isNotEmpty ? property.gallery.first.imageUrl : '';
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
@@ -190,9 +236,9 @@ class _PurchaseCard extends StatelessWidget {
               // Thumbnail
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: purchase.propertyThumbnailUrl != null
+                child: imageUrl.isNotEmpty
                     ? Image.network(
-                        purchase.propertyThumbnailUrl!,
+                        imageUrl,
                         width: 100,
                         height: 100,
                         fit: BoxFit.cover,
@@ -217,7 +263,7 @@ class _PurchaseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      purchase.propertyTitle,
+                      property.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -228,7 +274,7 @@ class _PurchaseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      purchase.propertyLocation,
+                      property.location,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -239,7 +285,7 @@ class _PurchaseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _formatPrice(purchase.propertyPrice),
+                      _formatPrice(property.price.toDouble()),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
@@ -247,21 +293,7 @@ class _PurchaseCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8F5E9),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        'Transaksi Dikonfirmasi',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF2E7D32),
-                        ),
-                      ),
-                    ),
+                    _buildStatusBadge(),
                   ],
                 ),
               ),

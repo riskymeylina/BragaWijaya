@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/consultation_request_model.dart';
 import '../../services/consultation_service.dart';
+import '../../widgets/braga_page_header.dart';
 
 class ManageConsultationsPage extends StatefulWidget {
   const ManageConsultationsPage({super.key});
@@ -191,109 +192,41 @@ class _ManageConsultationsPageState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeaderBanner(context),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-              child: _buildSearchBar(),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-              child: _buildFilterRow(),
-            ),
-
-            if (_isSubmitting)
-              const LinearProgressIndicator(
-                minHeight:       2,
-                color:           _brownMid,
-                backgroundColor: _brownLight,
-              ),
-
-            Expanded(
-              child: RefreshIndicator(
-                color:     _brown,
-                onRefresh: _loadConsultations,
-                child:     _buildBody(),
-              ),
-            ),
-
-            _buildBottomBar(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── Header ────────────────────────────────────────────────────────────────
-  Widget _buildHeaderBanner(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin:  const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [_brown, _brownMid],
-          begin: Alignment.centerLeft,
-          end:   Alignment.centerRight,
-        ),
-      ),
-      child: Row(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: () => Navigator.maybePop(context),
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.arrow_back_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
+          const BragaPageHeader(
+            title: 'Chat Konsultasi Konsumen',
+            subtitle: 'Kelola semua percakapan konsultasi dengan konsumen Anda',
+            decorativeIcon: Icons.forum_rounded,
           ),
-          const SizedBox(width: 14),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            child: _buildSearchBar(),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
+            child: _buildFilterRow(),
+          ),
+
+          if (_isSubmitting)
+            const LinearProgressIndicator(
+              minHeight:       2,
+              color:           _brownMid,
+              backgroundColor: _brownLight,
+            ),
+
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Chat Konsultasi Konsumen',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Kelola semua percakapan konsultasi dengan konsumen Anda',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.80),
-                    height: 1.4,
-                  ),
-                ),
-              ],
+            child: RefreshIndicator(
+              color:     _brown,
+              onRefresh: _loadConsultations,
+              child:     _buildBody(),
             ),
           ),
-          // Refresh action in header
-          IconButton(
-            onPressed: _isLoading ? null : _loadConsultations,
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-            tooltip: 'Muat ulang',
-          ),
+
+          _buildBottomBar(),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
@@ -324,7 +325,11 @@ class AuthService {
   }
 
   Future<Map<String, dynamic>?> verifySession() async {
-    final token = await _readToken();
+    String token = (_session?['token'] ?? '').toString();
+    if (token.isEmpty) {
+      token = await _readToken();
+    }
+
     if (token.isEmpty) {
       await clearSession();
       return null;
@@ -469,7 +474,11 @@ class AuthService {
     _session = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_sessionStorageKey);
-    await _secureStorage.delete(key: _tokenStorageKey);
+    if (kIsWeb) {
+      await prefs.remove(_tokenStorageKey);
+    } else {
+      await _secureStorage.delete(key: _tokenStorageKey);
+    }
   }
 
   Future<void> _persistSession() async {
@@ -477,16 +486,28 @@ class AuthService {
     final token = (_session?['token'] ?? '').toString();
     final sessionForPrefs = <String, dynamic>{...?_session}..remove('token');
 
-    if (token.isEmpty) {
-      await _secureStorage.delete(key: _tokenStorageKey);
+    if (kIsWeb) {
+      if (token.isEmpty) {
+        await prefs.remove(_tokenStorageKey);
+      } else {
+        await prefs.setString(_tokenStorageKey, token);
+      }
     } else {
-      await _secureStorage.write(key: _tokenStorageKey, value: token);
+      if (token.isEmpty) {
+        await _secureStorage.delete(key: _tokenStorageKey);
+      } else {
+        await _secureStorage.write(key: _tokenStorageKey, value: token);
+      }
     }
 
     await prefs.setString(_sessionStorageKey, jsonEncode(sessionForPrefs));
   }
 
   Future<String> _readToken() async {
+    if (kIsWeb) {
+      final prefs = await SharedPreferences.getInstance();
+      return (prefs.getString(_tokenStorageKey) ?? '').trim();
+    }
     return (await _secureStorage.read(key: _tokenStorageKey) ?? '').trim();
   }
 

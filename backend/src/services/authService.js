@@ -9,7 +9,7 @@ function createError(message, statusCode) {
 
 async function findUserByEmail(email) {
   const [rows] = await pool.execute(
-    'SELECT id, name, email, phone, password_hash, role, profile_photo_path FROM users WHERE email = ? LIMIT 1',
+    'SELECT id_user AS id, name, email, phone, password_hash, role, is_active, profile_photo_path FROM users WHERE email = ? LIMIT 1',
     [email],
   );
 
@@ -18,7 +18,7 @@ async function findUserByEmail(email) {
 
 async function findUserById(id) {
   const [rows] = await pool.execute(
-    'SELECT id, name, email, phone, role, profile_photo_path FROM users WHERE id = ? LIMIT 1',
+    'SELECT id_user AS id, name, email, phone, role, profile_photo_path FROM users WHERE id_user = ? LIMIT 1',
     [id],
   );
 
@@ -64,8 +64,8 @@ async function findBuyerProfileByUserId(userId) {
     `SELECT u.email, u.phone, p.whatsapp, p.contact_note, p.recipient_name, p.address_line,
             p.province, p.city, p.district, p.subdistrict, p.postal_code, p.landmark
      FROM users u
-     LEFT JOIN user_buyer_profiles p ON p.user_id = u.id
-     WHERE u.id = ?
+     LEFT JOIN user_buyer_profiles p ON p.user_id = u.id_user
+     WHERE u.id_user = ?
      LIMIT 1`,
     [userId],
   );
@@ -88,7 +88,7 @@ async function updateBuyerContact(userId, contact) {
      SET email = ?,
          phone = ?,
          updated_at = CURRENT_TIMESTAMP
-     WHERE id = ?`,
+     WHERE id_user = ?`,
     [contact.email, contact.phone, userId],
   );
 
@@ -173,6 +173,10 @@ async function loginUser({ email, password }) {
   const user = await findUserByEmail(email);
   if (!user) {
     throw createError('Email atau password salah', 401);
+  }
+
+  if (user.is_active === 0 || user.is_active === false || user.is_active === '0') {
+    throw createError('Akun Anda telah dinonaktifkan. Silakan hubungi admin.', 403);
   }
 
   const isPasswordValid = await comparePassword(password, user.password_hash);
@@ -301,7 +305,7 @@ async function consumePasswordResetRequest(requestId) {
 async function updateUserPassword(userId, password) {
   const passwordHash = await hashPassword(password);
   await pool.execute(
-    'UPDATE users SET password_hash = ? WHERE id = ?',
+    'UPDATE users SET password_hash = ? WHERE id_user = ?',
     [passwordHash, userId],
   );
 
@@ -309,7 +313,7 @@ async function updateUserPassword(userId, password) {
 }
 
 async function updateProfilePhotoPath(userId, profilePhotoPath) {
-  await pool.execute('UPDATE users SET profile_photo_path = ? WHERE id = ?', [profilePhotoPath, userId]);
+  await pool.execute('UPDATE users SET profile_photo_path = ? WHERE id_user = ?', [profilePhotoPath, userId]);
   return findUserById(userId);
 }
 

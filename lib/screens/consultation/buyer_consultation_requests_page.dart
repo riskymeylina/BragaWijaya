@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../models/consultation_request_model.dart';
 import '../../services/consultation_service.dart';
 import '../../widgets/bottom_nav_section.dart';
+import '../../widgets/braga_page_header.dart';
 
 class BuyerConsultationRequestsPage extends StatefulWidget {
   const BuyerConsultationRequestsPage({super.key});
@@ -89,18 +90,24 @@ class _BuyerConsultationRequestsPageState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F3EC),
-      appBar: AppBar(
-        title: const Text('Chat Konsultasi'),
-        backgroundColor: const Color(0xFFF8F3EC),
-        elevation: 0,
-      ),
       bottomNavigationBar: BottomNavSection(
         currentIndex: 3,
         onTap: _handleBottomNavTap,
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadConsultations,
-        child: _buildBody(),
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Chat Konsultasi',
+            subtitle: 'Riwayat dan status konsultasi Anda.',
+            decorativeIcon: Icons.forum_rounded,
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _loadConsultations,
+              child: _buildBody(),
+            ),
+          ),
+        ],
       ),
     );
   }

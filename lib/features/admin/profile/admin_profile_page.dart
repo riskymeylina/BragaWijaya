@@ -9,7 +9,6 @@ class AdminProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = AdminProfileController();
-    final canPop = Navigator.canPop(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF5F0),
@@ -17,16 +16,7 @@ class AdminProfilePage extends StatelessWidget {
         backgroundColor: const Color(0xFFFAF5F0),
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: canPop
-            ? IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: Color(0xFF2F2318),
-                ),
-              )
-            : null,
-        automaticallyImplyLeading: canPop,
+        automaticallyImplyLeading: false,
         title: const Text(
           'Profil Admin',
           style: TextStyle(
@@ -35,7 +25,7 @@ class AdminProfilePage extends StatelessWidget {
             color: Color(0xFF2F2318),
           ),
         ),
-        titleSpacing: canPop ? 0 : 16,
+        titleSpacing: 16,
       ),
       body: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -99,38 +89,18 @@ class AdminProfilePage extends StatelessWidget {
           const _RecentActivityTable(),
           const SizedBox(height: 20),
 
-          // ── Bottom Actions (Notifikasi + Logout) ────────────────────────
-          Row(
-            children: [
-              // Notifikasi tile
-              Expanded(
-                child: _BottomActionTile(
-                  icon: Icons.notifications_outlined,
-                  iconColor: const Color(0xFFCB7D2A),
-                  iconBg: const Color(0xFFFFF0DC),
-                  label: 'Notifikasi',
-                  subtitle: 'Lihat semua notifikasi sistem dan aktivitas penting',
-                  onTap: () =>
-                      Navigator.pushNamed(context, '/notifications'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              // Logout tile
-              Expanded(
-                child: _BottomActionTile(
-                  icon: Icons.logout_rounded,
-                  iconColor: const Color(0xFFC74C4C),
-                  iconBg: const Color(0xFFFFEAEA),
-                  label: 'Logout',
-                  subtitle: 'Keluar dari akun admin secara aman',
-                  onTap: () async {
-                    await AuthService().clearSession();
-                    if (!context.mounted) return;
-                    Navigator.pushReplacementNamed(context, '/login');
-                  },
-                ),
-              ),
-            ],
+          // ── Bottom Actions (Logout) ────────────────────────
+          _BottomActionTile(
+            icon: Icons.logout_rounded,
+            iconColor: const Color(0xFFC74C4C),
+            iconBg: const Color(0xFFFFEAEA),
+            label: 'Logout',
+            subtitle: 'Keluar dari akun admin secara aman',
+            onTap: () async {
+              await AuthService().clearSession();
+              if (!context.mounted) return;
+              Navigator.pushReplacementNamed(context, '/login');
+            },
           ),
         ],
       ),

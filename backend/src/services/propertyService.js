@@ -11,51 +11,42 @@ function normalizeNumberFilter(value) {
 }
 
 async function findAllAvailableProperties({
-  featuredOnly = false,
   q,
   category,
   brand,
-  size,
   minPrice,
   maxPrice,
+  status,
+  sortBy,
 } = {}) {
-  const conditions = [`status IN ('available', 'booking', 'sold')`];
+  const conditions = [];
   const params = [];
+
+  // Status Filter
+  const statusFilter = normalizeTextFilter(status);
+  if (statusFilter && ['Tersedia', 'Sedang Dibooking', 'Terjual'].includes(statusFilter)) {
+    conditions.push('status = ?');
+    params.push(statusFilter);
+  } else {
+    conditions.push("status IN ('Tersedia', 'Sedang Dibooking', 'Terjual')");
+  }
+
   const keyword = normalizeTextFilter(q);
   const categoryFilter = normalizeTextFilter(category || brand);
-  const sizeFilter = normalizeTextFilter(size);
   const minPriceFilter = normalizeNumberFilter(minPrice);
   const maxPriceFilter = normalizeNumberFilter(maxPrice);
 
-  if (featuredOnly) {
-    conditions.push('is_featured = ?');
-    params.push(true);
-  }
-
   if (keyword) {
     conditions.push(
-      `(title LIKE ? OR category LIKE ? OR location LIKE ? OR address LIKE ? OR short_description LIKE ?)`,
+      `(title LIKE ? OR category LIKE ? OR location LIKE ?)`,
     );
     const keywordParam = `%${keyword}%`;
-    params.push(keywordParam, keywordParam, keywordParam, keywordParam, keywordParam);
+    params.push(keywordParam, keywordParam, keywordParam);
   }
 
   if (categoryFilter) {
     conditions.push('category = ?');
     params.push(categoryFilter);
-  }
-
-  if (sizeFilter) {
-    if (sizeFilter === 'Kecil') {
-      conditions.push('COALESCE(building_area, 0) <= ?');
-      params.push(60);
-    } else if (sizeFilter === 'Sedang') {
-      conditions.push('COALESCE(building_area, 0) > ? AND COALESCE(building_area, 0) <= ?');
-      params.push(60, 120);
-    } else if (sizeFilter === 'Besar') {
-      conditions.push('COALESCE(building_area, 0) > ?');
-      params.push(120);
-    }
   }
 
   if (minPriceFilter !== null) {
@@ -68,13 +59,23 @@ async function findAllAvailableProperties({
     params.push(maxPriceFilter);
   }
 
+  let orderBy = 'id_property ASC';
+  if (sortBy) {
+    if (sortBy === 'latest') {
+      orderBy = 'created_at DESC, id_property DESC';
+    } else if (sortBy === 'price_low') {
+      orderBy = 'price ASC, id_property ASC';
+    } else if (sortBy === 'price_high') {
+      orderBy = 'price DESC, id_property DESC';
+    }
+  }
+
   const [rows] = await pool.execute(
-    `SELECT id, slug, title, category, location, address, price, thumbnail_url, image_url,
-            promo_badge, short_description, description, bedrooms, bathrooms,
-            building_area, land_area, status, is_featured, created_at, updated_at
+    `SELECT id_property AS id, title, category, location, status, price, created_at, updated_at,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = properties.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS image_url
      FROM properties
      WHERE ${conditions.join(' AND ')}
-     ORDER BY is_featured DESC, id ASC`,
+     ORDER BY ${orderBy}`,
     params,
   );
 
@@ -85,55 +86,22 @@ async function findAvailablePropertyFilters() {
   const [categoryRows] = await pool.execute(
     `SELECT DISTINCT category
      FROM properties
-     WHERE status IN ('available', 'booking', 'sold') AND category IS NOT NULL AND category <> ''
+     WHERE status IN ('Tersedia', 'Sedang Dibooking', 'Terjual') AND category IS NOT NULL AND category <> ''
      ORDER BY category ASC`,
   );
 
-  const [areaRows] = await pool.execute(
-    `SELECT MIN(building_area) AS min_building_area, MAX(building_area) AS max_building_area
-     FROM properties
-     WHERE status IN ('available', 'booking', 'sold')`,
-  );
-
-  const maxBuildingArea = Number(areaRows[0]?.max_building_area || 0);
-  const sizes = [];
-  if (maxBuildingArea > 0) {
-    sizes.push('Kecil');
-  }
-  if (maxBuildingArea > 60) {
-    sizes.push('Sedang');
-  }
-  if (maxBuildingArea > 120) {
-    sizes.push('Besar');
-  }
-
   return {
     brands: categoryRows.map((row) => row.category).filter(Boolean),
-    sizes,
+    sizes: [], // building_area is dropped
   };
-}
-
-async function findPropertyBySlug(slug) {
-  const [rows] = await pool.execute(
-    `SELECT id, slug, title, category, location, address, price, thumbnail_url, image_url,
-            promo_badge, short_description, description, bedrooms, bathrooms,
-            building_area, land_area, status, is_featured, created_at, updated_at
-     FROM properties
-     WHERE slug = ?
-     LIMIT 1`,
-    [slug],
-  );
-
-  return rows[0] || null;
 }
 
 async function findPropertyById(id) {
   const [rows] = await pool.execute(
-    `SELECT id, slug, title, category, location, address, price, thumbnail_url, image_url,
-            promo_badge, short_description, description, bedrooms, bathrooms,
-            building_area, land_area, status, is_featured, created_at, updated_at
+    `SELECT id_property AS id, title, category, location, status, price, created_at, updated_at,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = properties.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS image_url
      FROM properties
-     WHERE id = ?
+     WHERE id_property = ?
      LIMIT 1`,
     [id],
   );
@@ -143,11 +111,10 @@ async function findPropertyById(id) {
 
 async function findAllProperties() {
   const [rows] = await pool.execute(
-    `SELECT id, slug, title, category, location, address, price, thumbnail_url, image_url,
-            promo_badge, short_description, description, bedrooms, bathrooms,
-            building_area, land_area, status, is_featured, created_at, updated_at
+    `SELECT id_property AS id, title, category, location, status, price, created_at, updated_at,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = properties.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS image_url
      FROM properties
-     ORDER BY updated_at DESC, id DESC`,
+     ORDER BY updated_at DESC, id_property DESC`,
   );
 
   return rows;
@@ -156,28 +123,14 @@ async function findAllProperties() {
 async function createProperty(data) {
   const [result] = await pool.execute(
     `INSERT INTO properties (
-       slug, title, category, location, address, price, thumbnail_url, image_url,
-       promo_badge, short_description, description, bedrooms, bathrooms,
-       building_area, land_area, status, is_featured
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       title, category, location, status, price
+     ) VALUES (?, ?, ?, ?, ?)`,
     [
-      data.slug,
       data.title,
       data.category,
       data.location,
-      data.address,
+      data.status || 'Tersedia',
       data.price,
-      data.thumbnailUrl,
-      data.imageUrl,
-      data.promoBadge,
-      data.shortDescription,
-      data.description,
-      data.bedrooms,
-      data.bathrooms,
-      data.buildingArea,
-      data.landArea,
-      data.status,
-      data.isFeatured,
     ],
   );
 
@@ -187,43 +140,19 @@ async function createProperty(data) {
 async function updateProperty(id, data) {
   await pool.execute(
     `UPDATE properties
-     SET slug = ?,
-         title = ?,
+     SET title = ?,
          category = ?,
          location = ?,
-         address = ?,
-         price = ?,
-         thumbnail_url = ?,
-         image_url = ?,
-         promo_badge = ?,
-         short_description = ?,
-         description = ?,
-         bedrooms = ?,
-         bathrooms = ?,
-         building_area = ?,
-         land_area = ?,
          status = ?,
-         is_featured = ?,
+         price = ?,
          updated_at = CURRENT_TIMESTAMP
-     WHERE id = ?`,
+     WHERE id_property = ?`,
     [
-      data.slug,
       data.title,
       data.category,
       data.location,
-      data.address,
-      data.price,
-      data.thumbnailUrl,
-      data.imageUrl,
-      data.promoBadge,
-      data.shortDescription,
-      data.description,
-      data.bedrooms,
-      data.bathrooms,
-      data.buildingArea,
-      data.landArea,
       data.status,
-      data.isFeatured,
+      data.price,
       id,
     ],
   );
@@ -231,15 +160,26 @@ async function updateProperty(id, data) {
   return findPropertyById(id);
 }
 
-async function deleteProperty(id) {
+async function updatePropertyStatus(id, status) {
   await pool.execute(
     `UPDATE properties
-     SET status = 'archived', updated_at = CURRENT_TIMESTAMP
-     WHERE id = ?`,
-    [id],
+     SET status = ?,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id_property = ?`,
+    [status, id],
   );
 
   return findPropertyById(id);
+}
+
+async function deleteProperty(id) {
+  await pool.execute(
+    `DELETE FROM properties
+     WHERE id_property = ?`,
+    [id],
+  );
+
+  return null;
 }
 
 async function findPropertyGalleryByPropertyId(id) {
@@ -254,7 +194,6 @@ async function findPropertyGalleryByPropertyId(id) {
 
     return rows;
   } catch (error) {
-    // Keep detail endpoint backward-compatible if migration has not been applied yet.
     if (error && error.code === 'ER_NO_SUCH_TABLE') {
       console.warn('[property] gallery table missing, returning empty gallery', { propertyId: id });
       return [];
@@ -264,14 +203,60 @@ async function findPropertyGalleryByPropertyId(id) {
   }
 }
 
+async function addImage(propertyId, imageUrl, displayOrder, isPrimary) {
+  const [result] = await pool.execute(
+    `INSERT INTO property_images (property_id, image_url, display_order, is_primary)
+     VALUES (?, ?, ?, ?)`,
+    [propertyId, imageUrl, displayOrder, isPrimary]
+  );
+  return {
+    id: result.insertId,
+    propertyId,
+    imageUrl,
+    displayOrder,
+    isPrimary
+  };
+}
+
+async function findImageById(imageId) {
+  const [rows] = await pool.execute(
+    `SELECT id, property_id, image_url, display_order, is_primary FROM property_images WHERE id = ?`,
+    [imageId]
+  );
+  return rows[0] || null;
+}
+
+async function deleteImage(imageId) {
+  await pool.execute(`DELETE FROM property_images WHERE id = ?`, [imageId]);
+}
+
+async function setPrimaryImage(imageId, propertyId) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.execute(`UPDATE property_images SET is_primary = FALSE WHERE property_id = ?`, [propertyId]);
+    await conn.execute(`UPDATE property_images SET is_primary = TRUE WHERE id = ?`, [imageId]);
+    
+    await conn.commit();
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
+}
+
 module.exports = {
   findAllAvailableProperties,
   findAvailablePropertyFilters,
   findAllProperties,
-  findPropertyBySlug,
   findPropertyById,
   findPropertyGalleryByPropertyId,
   createProperty,
   updateProperty,
   deleteProperty,
+  addImage,
+  findImageById,
+  deleteImage,
+  setPrimaryImage,
 };

@@ -55,6 +55,30 @@ class _JelajahPageState extends State<JelajahPage> {
     Navigator.pushNamed(context, '/property-detail', arguments: id);
   }
 
+  void _openPropertySearch({
+    String? query,
+    String? brand,
+    int? minPrice,
+    int? maxPrice,
+    String? status,
+    String? sortBy,
+    String title = 'Cari Properti',
+  }) {
+    Navigator.pushNamed(
+      context,
+      '/property-search',
+      arguments: {
+        if (query != null && query.trim().isNotEmpty) 'query': query.trim(),
+        if (brand != null && brand.trim().isNotEmpty) 'brand': brand.trim(),
+        if (minPrice != null) 'minPrice': minPrice,
+        if (maxPrice != null) 'maxPrice': maxPrice,
+        if (status != null) 'status': status,
+        if (sortBy != null) 'sortBy': sortBy,
+        'title': title,
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -138,6 +162,8 @@ class _JelajahPageState extends State<JelajahPage> {
                         'Cari lokasi, nama properti, atau kata kunci...',
                         style: TextStyle(
                             color: Color(0xFF9E9E9E), fontSize: 13.5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -207,7 +233,7 @@ class _JelajahPageState extends State<JelajahPage> {
                                 ),
                               ),
 
-                              // ── Section header ────────────────
+
                               SliverToBoxAdapter(
                                 child: Padding(
                                   padding: const EdgeInsets.fromLTRB(
@@ -580,7 +606,7 @@ class _PropertyListCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image.network(
-                    property.thumbnailUrl,
+                    property.gallery.isNotEmpty ? property.gallery.first.imageUrl : '',
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: const Color(0xFFF0DCC0),
@@ -607,33 +633,7 @@ class _PropertyListCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Favorite button
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.10),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: IconButton(
-                        onPressed: () {},
-                        icon: const Icon(
-                          Icons.favorite_border_rounded,
-                          size: 18,
-                          color: Color(0xFF6B5A4B),
-                        ),
-                        padding: const EdgeInsets.all(6),
-                        constraints: const BoxConstraints(),
-                      ),
-                    ),
-                  ),
+
                 ],
               ),
             ),

@@ -44,15 +44,7 @@ class _PromoPropertiPageState extends State<PromoPropertiPage> {
     });
   }
 
-  List<PropertyModel> get _orderedProperties {
-    final featured = _properties
-        .where((property) => property.isFeatured)
-        .toList();
-    final others = _properties
-        .where((property) => !property.isFeatured)
-        .toList();
-    return [...featured, ...others];
-  }
+  List<PropertyModel> get _orderedProperties => _properties;
 
   PropertyModel? get _heroProperty {
     if (_orderedProperties.isEmpty) return null;
@@ -130,7 +122,6 @@ class _PromoPropertiPageState extends State<PromoPropertiPage> {
                                       title: 'Fasilitas',
                                       subtitle:
                                           'Sorotan cepat untuk unit promo ini',
-                                      onSeeAll: () {},
                                     ),
                                     const SizedBox(height: 12),
                                     _PromoFacilityRow(
@@ -147,7 +138,6 @@ class _PromoPropertiPageState extends State<PromoPropertiPage> {
                                       title: 'Galeri Properti',
                                       subtitle:
                                           'Foto lengkap unit dan lingkungan',
-                                      onSeeAll: () {},
                                     ),
                                     const SizedBox(height: 12),
                                     _PromoGalleryRow(property: heroProperty),
@@ -158,7 +148,6 @@ class _PromoPropertiPageState extends State<PromoPropertiPage> {
                                       title: 'Promo lainnya',
                                       subtitle:
                                           'Pilihan properti serupa di katalog',
-                                      onSeeAll: () {},
                                     ),
                                     const SizedBox(height: 12),
                                     if (_galleryProperties.isEmpty)
@@ -307,7 +296,7 @@ class _PromoHeroSection extends StatelessWidget {
         property.gallery.first.imageUrl.isNotEmpty) {
       return property.gallery.first.imageUrl;
     }
-    return property.thumbnailUrl;
+    return '';
   }
 
   String get _heroSubtitle {
@@ -504,19 +493,6 @@ class _PromoTitleBlock extends StatelessWidget {
             height: 1.1,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          property.shortDescription.isNotEmpty
-              ? property.shortDescription
-              : property.description,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 13.5,
-            height: 1.45,
-            color: Color(0xFF6B5744),
-          ),
-        ),
         const SizedBox(height: 14),
         // Pills row
         Wrap(
@@ -528,16 +504,6 @@ class _PromoTitleBlock extends StatelessWidget {
               _IconLabelPill(
                 icon: Icons.location_on_rounded,
                 label: property.location,
-              ),
-            if (property.bedrooms != null && property.bedrooms! > 0)
-              _IconLabelPill(
-                icon: Icons.bed_rounded,
-                label: '${property.bedrooms} KT',
-              ),
-            if (property.bathrooms != null && property.bathrooms! > 0)
-              _IconLabelPill(
-                icon: Icons.bathroom_rounded,
-                label: '${property.bathrooms} KM',
               ),
           ],
         ),
@@ -602,17 +568,6 @@ class _PromoFacilityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final facilities = <_FacilityItem>[
-      if (property.bedrooms != null && property.bedrooms! > 0)
-        _FacilityItem(
-          icon: Icons.bed_rounded,
-          label: '${property.bedrooms} Kamar',
-        ),
-
-      if (property.bathrooms != null && property.bathrooms! > 0)
-        _FacilityItem(
-          icon: Icons.bathroom_rounded,
-          label: '${property.bathrooms} Bathroom',
-        ),
 
       _FacilityItem(
         icon: Icons.directions_car_rounded,
@@ -750,9 +705,7 @@ class _PromoBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeText = property.promoBadge?.isNotEmpty == true
-        ? property.promoBadge!
-        : 'Promo Spesial!';
+    final badgeText = 'Promo Spesial!';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -862,7 +815,7 @@ class _PromoGalleryRow extends StatelessWidget {
         .toList();
 
     if (images.isEmpty) {
-      images.add(property.thumbnailUrl);
+      images.add('');
     }
 
     return SizedBox(
@@ -906,12 +859,10 @@ class _PromoSectionHeader extends StatelessWidget {
   const _PromoSectionHeader({
     required this.title,
     required this.subtitle,
-    this.onSeeAll,
   });
 
   final String title;
   final String subtitle;
-  final VoidCallback? onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -942,28 +893,6 @@ class _PromoSectionHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (onSeeAll != null)
-          GestureDetector(
-            onTap: onSeeAll,
-            child: Row(
-              children: const [
-                Text(
-                  'Lihat semua',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF8E4E16),
-                  ),
-                ),
-                SizedBox(width: 2),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 16,
-                  color: Color(0xFF8E4E16),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }
@@ -988,7 +917,7 @@ class _PromoGalleryCard extends StatelessWidget {
         property.gallery.first.imageUrl.isNotEmpty) {
       return property.gallery.first.imageUrl;
     }
-    return property.thumbnailUrl;
+    return '';
   }
 
   @override
@@ -1049,10 +978,8 @@ class _PromoGalleryCard extends StatelessWidget {
                       Positioned(
                         left: 10,
                         bottom: 10,
-                        child: _InfoPill(
-                          label: property.promoBadge?.isNotEmpty == true
-                              ? property.promoBadge!
-                              : 'Promo',
+                        child: const _InfoPill(
+                          label: 'Promo',
                           filled: true,
                         ),
                       ),
@@ -1139,13 +1066,9 @@ class _BottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: const [
-              _NavItem(icon: Icons.home_outlined, label: 'Home'),
+              _NavItem(icon: Icons.home_outlined, label: 'Beranda'),
               _NavItem(icon: Icons.explore_outlined, label: 'Jelajah'),
-              _NavItem(
-                icon: Icons.favorite_rounded,
-                label: 'Suka',
-                isActive: true,
-              ),
+
               _NavItem(
                 icon: Icons.chat_bubble_outline_rounded,
                 label: 'Konsultasi',

@@ -2,24 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../../models/property_model.dart';
 import '../../services/property_service.dart';
+import '../../widgets/braga_page_header.dart';
+import '../../widgets/property_filter_sheet.dart';
 
 class PropertySearchPage extends StatefulWidget {
   final String? initialQuery;
   final String? brand;
-  final String? size;
   final int? minPrice;
   final int? maxPrice;
-  final bool featuredOnly;
+  final String? status;
+  final String? sortBy;
   final String title;
 
   const PropertySearchPage({
     super.key,
     this.initialQuery,
     this.brand,
-    this.size,
     this.minPrice,
     this.maxPrice,
-    this.featuredOnly = false,
+    this.status,
+    this.sortBy,
     this.title = 'Cari Properti',
   });
 
@@ -35,10 +37,19 @@ class _PropertySearchPageState extends State<PropertySearchPage> {
   String? _errorMessage;
   List<PropertyModel> _properties = const [];
 
+  String? _selectedStatus;
+  int? _minPrice;
+  int? _maxPrice;
+  String? _selectedSortBy;
+
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery ?? '');
+    _selectedStatus = widget.status;
+    _minPrice = widget.minPrice;
+    _maxPrice = widget.maxPrice;
+    _selectedSortBy = widget.sortBy;
     _loadProperties();
   }
 
@@ -55,12 +66,12 @@ class _PropertySearchPageState extends State<PropertySearchPage> {
     });
 
     final response = await _propertyService.getProperties(
-      featuredOnly: widget.featuredOnly,
       query: _query,
       brand: widget.brand,
-      size: widget.size,
-      minPrice: widget.minPrice,
-      maxPrice: widget.maxPrice,
+      minPrice: _minPrice,
+      maxPrice: _maxPrice,
+      status: _selectedStatus,
+      sortBy: _selectedSortBy,
     );
 
     if (!mounted) return;
@@ -87,16 +98,60 @@ class _PropertySearchPageState extends State<PropertySearchPage> {
     Navigator.pushNamed(context, '/property-detail', arguments: property.id);
   }
 
+  void _showFilterSheet() async {
+    final result = await PropertyFilterSheet.show(
+      context,
+      initialStatus: _selectedStatus,
+      initialMinPrice: _minPrice,
+      initialMaxPrice: _maxPrice,
+      initialSortBy: _selectedSortBy,
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        _selectedStatus = result['status'] as String?;
+        _minPrice = result['minPrice'] as int?;
+        _maxPrice = result['maxPrice'] as int?;
+        _selectedSortBy = result['sortBy'] as String?;
+      });
+      _loadProperties();
+    }
+  }
+
   List<String> get _activeFilters {
     final filters = <String>[];
-    if (widget.featuredOnly) filters.add('Unggulan');
     if (widget.brand?.isNotEmpty == true) filters.add(widget.brand!);
-    if (widget.size?.isNotEmpty == true) filters.add(widget.size!);
-    if (widget.maxPrice != null) {
-      filters.add('Maks ${_propertyService.formatPrice(widget.maxPrice!)}');
+    
+    if (_selectedStatus != null) {
+      final s = _selectedStatus!.toLowerCase();
+      if (s == 'available' || s == 'tersedia') filters.add('Status: Tersedia');
+      if (s == 'booking' || s == 'sedang dibooking') filters.add('Status: Dipesan');
+      if (s == 'sold' || s == 'terjual') filters.add('Status: Terjual');
     }
-    if (widget.minPrice != null) {
-      filters.add('Min ${_propertyService.formatPrice(widget.minPrice!)}');
+    if (_minPrice != null && _maxPrice != null) {
+      if (_minPrice == 100000000 && _maxPrice == 2000000000) {
+        // Do not add "Semua Harga" chip
+      } else {
+        filters.add('Min ${_propertyService.formatPrice(_minPrice!)}');
+        if (widget.title != 'Harga Terjangkau') {
+          filters.add('Maks ${_propertyService.formatPrice(_maxPrice!)}');
+        }
+      }
+    } else {
+      if (_minPrice != null) {
+        filters.add('Min ${_propertyService.formatPrice(_minPrice!)}');
+      }
+      if (_maxPrice != null) {
+        if (widget.title != 'Harga Terjangkau') {
+          filters.add('Maks ${_propertyService.formatPrice(_maxPrice!)}');
+        }
+      }
+    }
+    if (_selectedSortBy != null && _selectedSortBy != 'latest') {
+      if (widget.title != 'Harga Terjangkau') {
+        if (_selectedSortBy == 'price_low') filters.add('Urutan: Harga Terendah');
+        if (_selectedSortBy == 'price_high') filters.add('Urutan: Harga Tertinggi');
+      }
     }
     return filters;
   }
@@ -105,24 +160,29 @@ class _PropertySearchPageState extends State<PropertySearchPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF6EC),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFF6EC),
-        foregroundColor: const Color(0xFF2F2318),
-        elevation: 0,
-        title: Text(widget.title),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _loadProperties,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          children: [
-            _buildSearchBox(),
-            const SizedBox(height: 12),
-            if (_activeFilters.isNotEmpty) _buildFilterChips(),
-            if (_activeFilters.isNotEmpty) const SizedBox(height: 12),
-            _buildBody(),
-          ],
-        ),
+      body: Column(
+        children: [
+          BragaPageHeader(
+            title: widget.title,
+            subtitle: 'Temukan properti yang sesuai kebutuhan.',
+            decorativeIcon: Icons.search_rounded,
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _loadProperties,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                children: [
+                  _buildSearchBox(),
+                  const SizedBox(height: 12),
+                  if (_activeFilters.isNotEmpty) _buildFilterChips(),
+                  if (_activeFilters.isNotEmpty) const SizedBox(height: 12),
+                  _buildBody(),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -136,8 +196,8 @@ class _PropertySearchPageState extends State<PropertySearchPage> {
         hintText: 'Cari nama, lokasi, kategori...',
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: IconButton(
-          onPressed: () => _submitSearch(_searchController.text),
-          icon: const Icon(Icons.arrow_forward_rounded),
+          onPressed: _showFilterSheet,
+          icon: const Icon(Icons.tune_rounded, color: Color(0xFF8E4E16)),
         ),
         filled: true,
         fillColor: Colors.white,
@@ -225,6 +285,7 @@ class _PropertyResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = property.gallery.isNotEmpty ? property.gallery.first.imageUrl : '';
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
@@ -241,18 +302,25 @@ class _PropertyResultCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.network(
-                  property.thumbnailUrl,
-                  width: 88,
-                  height: 88,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 88,
-                    height: 88,
-                    color: const Color(0xFFF0E0CF),
-                    child: const Icon(Icons.image_not_supported_rounded),
-                  ),
-                ),
+                child: imageUrl.isNotEmpty
+                    ? Image.network(
+                        imageUrl,
+                        width: 88,
+                        height: 88,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 88,
+                          height: 88,
+                          color: const Color(0xFFF0E0CF),
+                          child: const Icon(Icons.image_not_supported_rounded),
+                        ),
+                      )
+                    : Container(
+                        width: 88,
+                        height: 88,
+                        color: const Color(0xFFF0E0CF),
+                        child: const Icon(Icons.apartment_rounded),
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -291,7 +359,7 @@ class _PropertyResultCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      '${property.category}${property.buildingArea == null ? '' : ' • ${property.buildingArea} m²'}',
+                      property.category,
                       style: const TextStyle(
                         color: Color(0xFF8E4E16),
                         fontSize: 11.8,

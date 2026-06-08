@@ -146,6 +146,7 @@ class HomePromoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = property.gallery.isNotEmpty ? property.gallery.first.imageUrl : '';
     return Padding(
       padding: const EdgeInsets.only(right: 10),
       child: InkWell(
@@ -168,7 +169,7 @@ class HomePromoCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 Image.network(
-                  property.thumbnailUrl,
+                  imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) =>
                       Container(color: const Color(0xFFF0DCC0)),
@@ -190,9 +191,7 @@ class HomePromoCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        property.promoBadge?.isNotEmpty == true
-                            ? property.promoBadge!
-                            : property.shortDescription,
+                        property.category.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -265,6 +264,7 @@ class HomePropertyGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final property = properties[index];
+        final imageUrl = property.gallery.isNotEmpty ? property.gallery.first.imageUrl : '';
         return InkWell(
           onTap: () => onTap(property),
           borderRadius: BorderRadius.circular(14),
@@ -283,7 +283,7 @@ class HomePropertyGrid extends StatelessWidget {
                       top: Radius.circular(13),
                     ),
                     child: Image.network(
-                      property.thumbnailUrl,
+                      imageUrl,
                       width: double.infinity,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(

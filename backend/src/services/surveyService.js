@@ -18,19 +18,20 @@ async function createSurveyRequest({ buyerUserId, propertyId, requestedDate, req
 
 async function findSurveyRequestsByBuyerId(buyerUserId) {
   const [rows] = await pool.execute(
-    `SELECT sr.id, sr.buyer_user_id, sr.property_id, sr.requested_date, sr.requested_time,
+     `SELECT sr.id_survey, sr.buyer_user_id, sr.property_id, sr.requested_date, sr.requested_time,
             sr.notes, sr.status, sr.approved_schedule_date, sr.approved_schedule_time,
             sr.rejection_reason, sr.processed_by_user_id, sr.processed_at,
             sr.created_at, sr.updated_at,
             p.title AS property_title, p.location AS property_location,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = p.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS property_image_url,
             buyer.name AS buyer_name,
             processor.name AS processed_by_name
      FROM survey_requests sr
-     INNER JOIN properties p ON p.id = sr.property_id
-     INNER JOIN users buyer ON buyer.id = sr.buyer_user_id
-     LEFT JOIN users processor ON processor.id = sr.processed_by_user_id
+     INNER JOIN properties p ON p.id_property = sr.property_id
+     INNER JOIN users buyer ON buyer.id_user = sr.buyer_user_id
+     LEFT JOIN users processor ON processor.id_user = sr.processed_by_user_id
      WHERE sr.buyer_user_id = ?
-     ORDER BY FIELD(sr.status, 'pending', 'approved', 'completed', 'rejected'), sr.requested_date ASC, sr.id DESC`,
+     ORDER BY FIELD(sr.status, 'pending', 'approved', 'completed', 'rejected'), sr.requested_date ASC, sr.id_survey DESC`,
     [buyerUserId],
   );
 
@@ -48,19 +49,20 @@ async function findSurveyRequestsForMarketing({ status } = {}) {
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const [rows] = await pool.execute(
-    `SELECT sr.id, sr.buyer_user_id, sr.property_id, sr.requested_date, sr.requested_time,
+     `SELECT sr.id_survey, sr.buyer_user_id, sr.property_id, sr.requested_date, sr.requested_time,
             sr.notes, sr.status, sr.approved_schedule_date, sr.approved_schedule_time,
             sr.rejection_reason, sr.processed_by_user_id, sr.processed_at,
             sr.created_at, sr.updated_at,
             p.title AS property_title, p.location AS property_location,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = p.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS property_image_url,
             buyer.name AS buyer_name,
             processor.name AS processed_by_name
      FROM survey_requests sr
-     INNER JOIN properties p ON p.id = sr.property_id
-     INNER JOIN users buyer ON buyer.id = sr.buyer_user_id
-     LEFT JOIN users processor ON processor.id = sr.processed_by_user_id
+     INNER JOIN properties p ON p.id_property = sr.property_id
+     INNER JOIN users buyer ON buyer.id_user = sr.buyer_user_id
+     LEFT JOIN users processor ON processor.id_user = sr.processed_by_user_id
      ${whereClause}
-     ORDER BY FIELD(sr.status, 'pending', 'approved', 'completed', 'rejected'), sr.created_at DESC, sr.id DESC`,
+     ORDER BY FIELD(sr.status, 'pending', 'approved', 'completed', 'rejected'), sr.created_at DESC, sr.id_survey DESC`,
     params,
   );
 
@@ -69,18 +71,19 @@ async function findSurveyRequestsForMarketing({ status } = {}) {
 
 async function findSurveyRequestById(id) {
   const [rows] = await pool.execute(
-    `SELECT sr.id, sr.buyer_user_id, sr.property_id, sr.requested_date, sr.requested_time,
+     `SELECT sr.id_survey, sr.buyer_user_id, sr.property_id, sr.requested_date, sr.requested_time,
             sr.notes, sr.status, sr.approved_schedule_date, sr.approved_schedule_time,
             sr.rejection_reason, sr.processed_by_user_id, sr.processed_at,
             sr.created_at, sr.updated_at,
             p.title AS property_title, p.location AS property_location,
+            (SELECT image_url FROM property_gallery_images WHERE property_id = p.id_property ORDER BY sort_order ASC, id ASC LIMIT 1) AS property_image_url,
             buyer.name AS buyer_name,
             processor.name AS processed_by_name
      FROM survey_requests sr
-     INNER JOIN properties p ON p.id = sr.property_id
-     INNER JOIN users buyer ON buyer.id = sr.buyer_user_id
-     LEFT JOIN users processor ON processor.id = sr.processed_by_user_id
-     WHERE sr.id = ?
+     INNER JOIN properties p ON p.id_property = sr.property_id
+     INNER JOIN users buyer ON buyer.id_user = sr.buyer_user_id
+     LEFT JOIN users processor ON processor.id_user = sr.processed_by_user_id
+     WHERE sr.id_survey = ?
      LIMIT 1`,
     [id],
   );
@@ -90,9 +93,9 @@ async function findSurveyRequestById(id) {
 
 async function findPropertyById(propertyId) {
   const [rows] = await pool.execute(
-    `SELECT id, title, location, status
+    `SELECT id_property AS id, title, location, status
      FROM properties
-     WHERE id = ?
+     WHERE id_property = ?
      LIMIT 1`,
     [propertyId],
   );
@@ -117,7 +120,7 @@ async function updateSurveyRequestStatus({
            rejection_reason = NULL,
            processed_by_user_id = ?,
            processed_at = NOW()
-       WHERE id = ?`,
+       WHERE id_survey = ?`,
       [approvedScheduleDate, approvedScheduleTime, processedByUserId, id],
     );
   } else if (status === 'completed') {
@@ -127,7 +130,7 @@ async function updateSurveyRequestStatus({
            rejection_reason = NULL,
            processed_by_user_id = ?,
            processed_at = NOW()
-       WHERE id = ?`,
+       WHERE id_survey = ?`,
       [processedByUserId, id],
     );
   } else {
@@ -139,10 +142,41 @@ async function updateSurveyRequestStatus({
            rejection_reason = ?,
            processed_by_user_id = ?,
            processed_at = NOW()
-       WHERE id = ?`,
+       WHERE id_survey = ?`,
       [rejectionReason, processedByUserId, id],
     );
   }
+
+  return findSurveyRequestById(id);
+}
+
+async function cancelSurveyRequest({ id, cancelledByUserId }) {
+  await pool.execute(
+    `UPDATE survey_requests
+     SET status = 'cancelled',
+         rejection_reason = NULL,
+         processed_by_user_id = ?,
+         processed_at = NOW()
+     WHERE id_survey = ?`,
+    [cancelledByUserId, id],
+  );
+
+  return findSurveyRequestById(id);
+}
+
+async function updateSurveyRequest({ id, requestedDate, requestedTime, notes }) {
+  await pool.execute(
+    `UPDATE survey_requests
+     SET requested_date = ?,
+         requested_time = ?,
+         notes = ?,
+         status = 'pending',
+         rejection_reason = NULL,
+         approved_schedule_date = NULL,
+         approved_schedule_time = NULL
+     WHERE id_survey = ?`,
+    [requestedDate, requestedTime, notes, id],
+  );
 
   return findSurveyRequestById(id);
 }
@@ -154,4 +188,6 @@ module.exports = {
   findSurveyRequestById,
   findPropertyById,
   updateSurveyRequestStatus,
+  cancelSurveyRequest,
+  updateSurveyRequest,
 };

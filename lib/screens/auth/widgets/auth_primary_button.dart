@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-class AuthPrimaryButton extends StatelessWidget {
-  static const Color _cream = Color(0xFFFDD096);
+const Color _kBrown = Color(0xFF8B3E0F);
 
+class AuthPrimaryButton extends StatelessWidget {
   const AuthPrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.isLoading = false,
-    this.height = 56,
+    this.height = 54,
   });
 
   final String label;
@@ -24,19 +24,22 @@ class AuthPrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: _cream,
-          foregroundColor: Colors.black,
+          backgroundColor: _kBrown,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: _kBrown.withOpacity(0.5),
           elevation: 0,
-          side: BorderSide(color: _cream.withValues(alpha: 0.8)),
-          shape: const StadiumBorder(),
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         child: isLoading
             ? const SizedBox(
-                height: 20,
-                width: 20,
+                height: 22,
+                width: 22,
                 child: CircularProgressIndicator(
-                  color: Colors.black,
-                  strokeWidth: 2,
+                  color: Colors.white,
+                  strokeWidth: 2.5,
                 ),
               )
             : Text(
@@ -44,7 +47,7 @@ class AuthPrimaryButton extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                  letterSpacing: 0.3,
                 ),
               ),
       ),

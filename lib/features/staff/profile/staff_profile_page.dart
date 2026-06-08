@@ -76,47 +76,22 @@ class _PageTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            // Back button – icon only, navigasi ke home
-            GestureDetector(
-              onTap: () => Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/home',
-                (route) => false,
-              ),
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: Color(0xFF4A3728),
-              ),
-            ),
-
-            const SizedBox(width: 14),
-
-            const Text(
-              'Profil Staf',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF2F2318),
-              ),
-            ),
-          ],
+      children: const [
+        Text(
+          'Profil Staf',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF2F2318),
+          ),
         ),
-
-        const SizedBox(height: 6),
-
-        const Padding(
-          padding: EdgeInsets.only(left: 54),
-          child: Text(
-            'Kelola informasi akun, kontak kerja, dan akses fitur penjualan.',
-            style: TextStyle(
-              fontSize: 13,
-              color: Color(0xFF8A7563),
-              height: 1.4,
-            ),
+        SizedBox(height: 6),
+        Text(
+          'Kelola informasi akun, kontak kerja, dan akses fitur penjualan.',
+          style: TextStyle(
+            fontSize: 13,
+            color: Color(0xFF8A7563),
+            height: 1.4,
           ),
         ),
       ],

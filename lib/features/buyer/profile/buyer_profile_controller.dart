@@ -39,7 +39,7 @@ class BuyerProfileController {
           title: 'Akun & Data Diri',
           items: const [
             ProfileSettingTileData(
-              label: 'Profil Saya',
+              label: 'Data Pribadi',
               subtitle: 'Kelola data pribadi, kontak, dan alamat Anda',
               icon: Icons.person_rounded,
               route: '/buyer-administration',

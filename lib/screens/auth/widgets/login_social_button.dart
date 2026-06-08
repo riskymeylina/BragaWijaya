@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+const Color _kBrown = Color(0xFF8B3E0F);
+const Color _kBrownLight = Color(0xFFFFF3EB);
+
 class LoginSocialButton extends StatelessWidget {
   const LoginSocialButton({
     super.key,
@@ -15,31 +18,38 @@ class LoginSocialButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: OutlinedButton.icon(
+      child: OutlinedButton(
         onPressed: onTap,
-        icon: Image.asset(
-          assetPath,
-          width: 20,
-          height: 20,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) =>
-              const Icon(Icons.login, color: Colors.black87, size: 20),
-        ),
-        label: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.black87,
+          foregroundColor: const Color(0xFF1A1A1A),
           backgroundColor: Colors.white,
-          side: BorderSide(color: Colors.grey.shade300),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+          side: BorderSide(color: Colors.grey.shade300, width: 1.2),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(12),
           ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              assetPath,
+              width: 22,
+              height: 22,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.login, size: 20, color: Color(0xFF1A1A1A)),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1A1A1A),
+              ),
+            ),
+          ],
         ),
       ),
     );

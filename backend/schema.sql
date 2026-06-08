@@ -2,7 +2,7 @@
 -- Gunakan migration runner untuk apply schema ke database target.
 
 CREATE TABLE IF NOT EXISTS users (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_user BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(191) NOT NULL,
   phone VARCHAR(20) NOT NULL,
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   profile_photo_path VARCHAR(255) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
+  PRIMARY KEY (id_user),
   UNIQUE KEY users_email_unique (email)
 );
 
@@ -31,34 +31,20 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
   PRIMARY KEY (id),
   KEY password_reset_requests_user_id_index (user_id),
   KEY password_reset_requests_expires_at_index (expires_at),
-  CONSTRAINT password_reset_requests_user_id_foreign FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+  CONSTRAINT password_reset_requests_user_id_foreign FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS properties (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  slug VARCHAR(191) NOT NULL,
+  id_property BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   title VARCHAR(150) NOT NULL,
   category VARCHAR(50) NOT NULL,
   location VARCHAR(150) NOT NULL,
-  address VARCHAR(255) NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'Tersedia',
   price BIGINT UNSIGNED NOT NULL,
-  thumbnail_url VARCHAR(255) NOT NULL,
-  image_url VARCHAR(255) NOT NULL,
-  promo_badge VARCHAR(100) NULL,
-  short_description VARCHAR(255) NOT NULL,
-  description TEXT NOT NULL,
-  bedrooms TINYINT UNSIGNED NULL,
-  bathrooms TINYINT UNSIGNED NULL,
-  building_area INT UNSIGNED NULL,
-  land_area INT UNSIGNED NULL,
-  status VARCHAR(30) NOT NULL DEFAULT 'available',
-  is_featured BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY properties_slug_unique (slug),
-  KEY properties_status_index (status),
-  KEY properties_is_featured_index (is_featured)
+  PRIMARY KEY (id_property),
+  KEY properties_status_index (status)
 );
 
 CREATE TABLE IF NOT EXISTS property_gallery_images (
@@ -76,11 +62,11 @@ CREATE TABLE IF NOT EXISTS property_gallery_images (
   UNIQUE KEY property_gallery_images_property_order_unique (property_id, sort_order),
   KEY property_gallery_images_property_id_index (property_id),
   CONSTRAINT property_gallery_images_property_id_foreign
-    FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE CASCADE
+    FOREIGN KEY (property_id) REFERENCES properties (id_property) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS survey_requests (
-  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_survey BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   buyer_user_id BIGINT UNSIGNED NOT NULL,
   property_id BIGINT UNSIGNED NOT NULL,
   requested_date DATE NOT NULL,
@@ -94,17 +80,17 @@ CREATE TABLE IF NOT EXISTS survey_requests (
   processed_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
+  PRIMARY KEY (id_survey),
   KEY survey_requests_status_index (status),
   KEY survey_requests_buyer_user_id_index (buyer_user_id),
   KEY survey_requests_property_id_index (property_id),
   KEY survey_requests_processed_by_user_id_index (processed_by_user_id),
   CONSTRAINT survey_requests_buyer_user_id_foreign
-    FOREIGN KEY (buyer_user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (buyer_user_id) REFERENCES users (id_user) ON DELETE CASCADE,
   CONSTRAINT survey_requests_property_id_foreign
-    FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE CASCADE,
+    FOREIGN KEY (property_id) REFERENCES properties (id_property) ON DELETE CASCADE,
   CONSTRAINT survey_requests_processed_by_user_id_foreign
-    FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
+    FOREIGN KEY (processed_by_user_id) REFERENCES users (id_user) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS property_consultation_requests (
@@ -126,11 +112,11 @@ CREATE TABLE IF NOT EXISTS property_consultation_requests (
   KEY property_consultation_requests_property_id_index (property_id),
   KEY property_consultation_requests_processed_by_user_id_index (processed_by_user_id),
   CONSTRAINT property_consultation_requests_buyer_user_id_foreign
-    FOREIGN KEY (buyer_user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (buyer_user_id) REFERENCES users (id_user) ON DELETE CASCADE,
   CONSTRAINT property_consultation_requests_property_id_foreign
-    FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE SET NULL,
+    FOREIGN KEY (property_id) REFERENCES properties (id_property) ON DELETE SET NULL,
   CONSTRAINT property_consultation_requests_processed_by_user_id_foreign
-    FOREIGN KEY (processed_by_user_id) REFERENCES users (id) ON DELETE SET NULL
+    FOREIGN KEY (processed_by_user_id) REFERENCES users (id_user) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS consultation_messages (
@@ -152,7 +138,7 @@ CREATE TABLE IF NOT EXISTS consultation_messages (
   CONSTRAINT consultation_messages_consultation_id_foreign
     FOREIGN KEY (consultation_id) REFERENCES property_consultation_requests (id) ON DELETE CASCADE,
   CONSTRAINT consultation_messages_sender_user_id_foreign
-    FOREIGN KEY (sender_user_id) REFERENCES users (id) ON DELETE CASCADE
+    FOREIGN KEY (sender_user_id) REFERENCES users (id_user) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS notifications (
@@ -170,7 +156,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   KEY notifications_user_id_created_at_index (user_id, created_at),
   KEY notifications_user_id_read_at_index (user_id, read_at),
   CONSTRAINT notifications_user_id_foreign
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS user_property_preferences (
@@ -190,7 +176,7 @@ CREATE TABLE IF NOT EXISTS user_property_preferences (
   PRIMARY KEY (id),
   UNIQUE KEY user_property_preferences_user_id_unique (user_id),
   CONSTRAINT user_property_preferences_user_id_foreign
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS user_buyer_profiles (
@@ -211,13 +197,63 @@ CREATE TABLE IF NOT EXISTS user_buyer_profiles (
   PRIMARY KEY (id),
   UNIQUE KEY user_buyer_profiles_user_id_unique (user_id),
   CONSTRAINT user_buyer_profiles_user_id_foreign
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE CASCADE
 );
 
--- Seed data awal untuk properties diterapkan melalui migration 0003_create_properties.sql.
--- Seed data awal untuk property gallery diterapkan melalui migration 0005_create_property_gallery_images.sql.
--- Seed data awal untuk survey requests diterapkan melalui migration 0006_create_survey_requests.sql.
--- Seed data awal untuk consultation requests diterapkan melalui migration 0012_create_property_consultation_requests.sql.
--- Seed data awal untuk notifications diterapkan melalui migration 0013_create_notifications.sql.
--- Seed data awal untuk property preferences diterapkan melalui migration 0007_create_user_property_preferences.sql.
--- Tabel profile buyer diterapkan melalui migration 0008_create_user_buyer_profiles.sql.
+CREATE TABLE IF NOT EXISTS property_purchases (
+  id_purchase BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  buyer_user_id BIGINT UNSIGNED NOT NULL,
+  property_id BIGINT UNSIGNED NOT NULL,
+  payment_method VARCHAR(30) NOT NULL,
+  buyer_name_snapshot VARCHAR(150) NOT NULL,
+  buyer_phone_snapshot VARCHAR(20) NULL,
+  buyer_address_snapshot TEXT NULL,
+  notes TEXT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'pending_payment',
+  payment_proof_path VARCHAR(500) NULL,
+  payment_proof_uploaded_at DATETIME NULL,
+  processed_by_user_id BIGINT UNSIGNED NULL,
+  processed_by_name VARCHAR(150) NULL,
+  rejection_reason VARCHAR(500) NULL,
+  processed_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_purchase),
+  CONSTRAINT pp_buyer_user_id_foreign FOREIGN KEY (buyer_user_id) REFERENCES users (id_user) ON DELETE CASCADE,
+  CONSTRAINT pp_property_id_foreign FOREIGN KEY (property_id) REFERENCES properties (id_property) ON DELETE CASCADE,
+  CONSTRAINT pp_processed_by_user_id_foreign FOREIGN KEY (processed_by_user_id) REFERENCES users (id_user) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id_invoice BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  invoice_number VARCHAR(50) NOT NULL UNIQUE,
+  purchase_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  buyer_id BIGINT UNSIGNED NOT NULL,
+  property_id BIGINT UNSIGNED NOT NULL,
+  property_name VARCHAR(255) NOT NULL,
+  property_price DECIMAL(15,2) NOT NULL,
+  payment_method VARCHAR(100) NULL,
+  payment_proof_url VARCHAR(500) NULL,
+  payment_status VARCHAR(50) DEFAULT 'pending',
+  issued_at TIMESTAMP NULL,
+  due_date DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_invoice),
+  CONSTRAINT fk_invoice_purchase_id FOREIGN KEY (purchase_id) REFERENCES property_purchases (id_purchase) ON DELETE CASCADE,
+  CONSTRAINT fk_invoice_buyer_id FOREIGN KEY (buyer_id) REFERENCES users (id_user) ON DELETE CASCADE,
+  CONSTRAINT fk_invoice_property_id FOREIGN KEY (property_id) REFERENCES properties (id_property) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS todo_lists (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NULL,
+  status ENUM('pending', 'completed') NOT NULL DEFAULT 'pending',
+  due_date DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_todo_lists_user_id FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE CASCADE
+);

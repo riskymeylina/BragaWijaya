@@ -7,9 +7,10 @@ import '../../services/auth_service.dart';
 import '../../services/buyer_profile_service.dart';
 import '../../services/purchase_service.dart';
 import 'widgets/form_field.dart' as custom_form;
+import 'widgets/payment_info_card.dart';
 import 'widgets/payment_method_selector.dart';
 import 'widgets/purchase_theme.dart';
-import 'widgets/payment_info_card.dart';
+import '../../widgets/braga_page_header.dart';
 
 class PurchaseFormPage extends StatefulWidget {
   const PurchaseFormPage({
@@ -327,45 +328,23 @@ class _PurchaseFormPageState extends State<PurchaseFormPage> {
 
     return Scaffold(
       backgroundColor: PurchaseTheme.checkoutBackground,
-      appBar: AppBar(
-        backgroundColor: PurchaseTheme.cardBackground,
-        foregroundColor: const Color(0xFF171717),
-        elevation: 0,
-        centerTitle: true,
-        title: const Text('Checkout', style: PurchaseTheme.checkoutTitle),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: PurchaseTheme.spacing12),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F1FF),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  '10sn',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: PurchaseTheme.navy,
-                    fontFamily: 'TomatoGrotesk',
-                  ),
-                ),
-              ),
-            ),
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Pesan',
+            subtitle: 'Selesaikan pesanan properti Anda.',
+            decorativeIcon: Icons.shopping_cart_checkout_rounded,
           ),
-        ],
-      ),
-      body: (_isLoading || !_isLocaleReady)
-          ? const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation(PurchaseTheme.navy),
-              ),
-            )
-          : SingleChildScrollView(
-              controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+          Expanded(
+            child: (_isLoading || !_isLocaleReady)
+                ? const Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation(PurchaseTheme.navy),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -432,6 +411,9 @@ class _PurchaseFormPageState extends State<PurchaseFormPage> {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(

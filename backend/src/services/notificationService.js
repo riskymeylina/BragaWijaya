@@ -86,3 +86,19 @@ module.exports = {
   markNotificationAsRead,
   deleteNotificationForUser,
 };
+
+async function createNotification({ userId, title, message, type = 'info', actionUrl = null, imageUrl = null }) {
+  const [result] = await pool.execute(
+    `INSERT INTO notifications (user_id, title, message, type, action_url, image_url) VALUES (?, ?, ?, ?, ?, ?)`,
+    [userId, title, message, type, actionUrl, imageUrl],
+  );
+
+  const [rows] = await pool.execute(
+    `SELECT ${SELECT_COLUMNS} FROM notifications WHERE id = ? LIMIT 1`,
+    [result.insertId],
+  );
+
+  return rows[0] || null;
+}
+
+module.exports.createNotification = createNotification;

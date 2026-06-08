@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/consultation_service.dart';
 import '../../widgets/bottom_nav_section.dart';
+import '../../widgets/braga_page_header.dart';
 
 const Color _consultationCream = Color(0xFFFDD096);
 const Color _consultationBrown = Color(0xFF8B4F1F);
@@ -123,11 +124,6 @@ class _ConsultationPageState extends State<ConsultationPage> {
 
     return Scaffold(
       backgroundColor: _consultationSurface,
-      appBar: AppBar(
-        title: const Text('Konsultasi Properti'),
-        backgroundColor: _consultationSurface,
-        elevation: 0,
-      ),
       bottomNavigationBar: BottomNavSection(
         currentIndex: 3,
         onTap: _handleBottomNavTap,
@@ -135,15 +131,24 @@ class _ConsultationPageState extends State<ConsultationPage> {
       body: Stack(
         children: [
           const _BackgroundDecor(),
-          SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16, 8, 16, bottomInset + 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _HeroCard(propertyTitle: widget.propertyTitle),
-                  const SizedBox(height: 14),
+          Column(
+            children: [
+              const BragaPageHeader(
+                title: 'Konsultasi Properti',
+                subtitle: 'Tim kami siap membantu Anda.',
+                decorativeIcon: Icons.forum_rounded,
+              ),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, bottomInset + 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _HeroCard(propertyTitle: widget.propertyTitle),
+                        const SizedBox(height: 14),
                   _SectionCard(
                     title: 'Topik untuk Calon Pembeli',
                     subtitle:
@@ -269,16 +274,144 @@ class _ConsultationPageState extends State<ConsultationPage> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: () => Navigator.pushNamed(
-                      context,
-                      '/buyer-consultation-requests',
+                        _SectionCard(
+                          title: 'Topik untuk Calon Pembeli',
+                          subtitle:
+                              'Pilih topik utama agar tim pemasaran bisa menyiapkan tindak lanjut yang tepat.',
+                          child: Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              for (final topic in _topics)
+                                _ChoicePill(
+                                  label: topic,
+                                  selected: _selectedTopic == topic,
+                                  onTap: () => setState(() => _selectedTopic = topic),
+                                ),
+                              _ChoicePill(
+                                label: 'Survey lokasi',
+                                selected: false,
+                                onTap: _openSurveyEntry,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _SectionCard(
+                          title: 'Metode Kontak',
+                          subtitle:
+                              'Pilih kanal yang paling mudah untuk dihubungi staf.',
+                          child: Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              for (final method in _contactMethods)
+                                _ChoicePill(
+                                  label: method,
+                                  selected: _selectedContactMethod == method,
+                                  onTap: () =>
+                                      setState(() => _selectedContactMethod = method),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _SectionCard(
+                          title: 'Detail Kebutuhan',
+                          subtitle: widget.propertyTitle == null
+                              ? 'Ceritakan kebutuhan properti, budget, lokasi, atau pertanyaan legalitas Anda.'
+                              : 'Konsultasi ini akan terhubung dengan properti pilihan Anda.',
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (widget.propertyTitle != null) ...[
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFF3DF),
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: const Color(0xFFEAC790),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    widget.propertyTitle!,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: _consultationDeepBrown,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              TextField(
+                                controller: _messageController,
+                                minLines: 5,
+                                maxLines: 8,
+                                decoration: InputDecoration(
+                                  hintText:
+                                      'Contoh: Saya ingin rumah 3 kamar dekat sekolah dengan skema KPR.',
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                    borderSide: const BorderSide(
+                                      color: Color(0xFFE9D7BF),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                    borderSide: const BorderSide(
+                                      color: _consultationCream,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          height: 56,
+                          child: ElevatedButton(
+                            onPressed: _isSubmitting ? null : _submitConsultation,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _consultationCream,
+                              foregroundColor: Colors.black,
+                              elevation: 0,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: _isSubmitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Text(
+                                    'Ajukan Konsultasi',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          onPressed: () => Navigator.pushNamed(
+                            context,
+                            '/buyer-consultation-requests',
+                          ),
+                          child: const Text('Lihat permintaan konsultasi saya'),
+                        ),
+                      ],
                     ),
-                    child: const Text('Lihat permintaan konsultasi saya'),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),

@@ -5,6 +5,7 @@ class SurveyRequestModel {
   final int propertyId;
   final String propertyTitle;
   final String propertyLocation;
+  final String propertyImageUrl;
   final String requestedDate;
   final String? requestedTime;
   final String? notes;
@@ -25,6 +26,7 @@ class SurveyRequestModel {
     required this.propertyId,
     required this.propertyTitle,
     required this.propertyLocation,
+    required this.propertyImageUrl,
     required this.requestedDate,
     required this.requestedTime,
     required this.notes,
@@ -40,7 +42,7 @@ class SurveyRequestModel {
   });
 
   factory SurveyRequestModel.fromJson(Map<String, dynamic> json) {
-    final id = _toInt(json['id']);
+    final id = _toInt(json['id']) ?? _toInt(json['id_survey']) ?? _toInt(json['idSurvei']) ?? _toInt(json['idSurvey']);
     final buyerUserId = _toInt(json['buyerUserId']);
     final propertyId = _toInt(json['propertyId']);
 
@@ -55,6 +57,7 @@ class SurveyRequestModel {
       propertyId: propertyId,
       propertyTitle: _toText(json['propertyTitle']),
       propertyLocation: _toText(json['propertyLocation']),
+      propertyImageUrl: _toText(json['propertyImageUrl']),
       requestedDate: _toText(json['requestedDate']),
       requestedTime: _toOptionalText(json['requestedTime']),
       notes: _toOptionalText(json['notes']),

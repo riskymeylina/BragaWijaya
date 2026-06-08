@@ -11,6 +11,7 @@ import 'widgets/payment_info_card.dart';
 import 'widgets/requirements_checker.dart';
 import 'widgets/upload_area.dart';
 import 'widgets/payment_proof_preview.dart';
+import '../../widgets/braga_page_header.dart';
 
 class UploadPaymentPage extends StatefulWidget {
   const UploadPaymentPage({super.key, required this.order});
@@ -87,40 +88,105 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
     return Container(
       decoration: PurchaseTheme.cardDecoration(),
       padding: const EdgeInsets.all(PurchaseTheme.spacing18),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 120,
-            height: 90,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.grey.shade200, image: widget.order.propertyThumbnailUrl != null ? DecorationImage(image: NetworkImage(widget.order.propertyThumbnailUrl!), fit: BoxFit.cover) : null),
-          ),
-          const SizedBox(width: PurchaseTheme.spacing16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.order.propertyTitle, style: PurchaseTheme.heading2),
-                const SizedBox(height: PurchaseTheme.spacing8),
-                Text(widget.order.propertyLocation, style: PurchaseTheme.bodySecondary),
-                const SizedBox(height: PurchaseTheme.spacing12),
-                Row(children: [Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: PurchaseTheme.lightBorder)), child: const Text('Tipe 120')), const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: PurchaseTheme.lightBorder)), child: const Text('2 Lantai')), const SizedBox(width: 8), Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: PurchaseTheme.lightBorder)), child: const Text('120 m²'))]),
-              ],
-            ),
-          ),
-          const SizedBox(width: PurchaseTheme.spacing16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('No. Pemesanan', style: PurchaseTheme.hint),
-              const SizedBox(height: 6),
-              Text('INV/${widget.order.id.toString().padLeft(6, '0')}', style: PurchaseTheme.body),
-              const SizedBox(height: PurchaseTheme.spacing12),
-              Text('Tanggal Pemesanan', style: PurchaseTheme.hint),
-              const SizedBox(height: 6),
-              Text(_formatDate(widget.order.createdAt), style: PurchaseTheme.body),
+              Container(
+                width: 100,
+                height: 75,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.grey.shade200,
+                  image: widget.order.propertyThumbnailUrl != null
+                      ? DecorationImage(
+                          image: NetworkImage(widget.order.propertyThumbnailUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(width: PurchaseTheme.spacing16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.order.propertyTitle,
+                      style: PurchaseTheme.heading2.copyWith(fontSize: 16),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.order.propertyLocation,
+                      style: PurchaseTheme.bodySecondary.copyWith(fontSize: 13),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _buildInfoChip('Tipe 120'),
+                        _buildInfoChip('2 Lantai'),
+                        _buildInfoChip('120 m²'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
-          )
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFEAD6C0)),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('No. Pemesanan', style: PurchaseTheme.hint.copyWith(fontSize: 11)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'INV/${widget.order.id.toString().padLeft(6, '0')}',
+                    style: PurchaseTheme.body.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('Tanggal Pemesanan', style: PurchaseTheme.hint.copyWith(fontSize: 11)),
+                  const SizedBox(height: 4),
+                  Text(
+                    _formatDate(widget.order.createdAt),
+                    style: PurchaseTheme.body,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInfoChip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9F6F0),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFEAD6C0)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: Color(0xFF5C4033)),
       ),
     );
   }
@@ -129,33 +195,48 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
     return Container(
       decoration: PurchaseTheme.cardDecoration(),
       padding: const EdgeInsets.all(PurchaseTheme.spacing18),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Total yang harus dibayar', style: PurchaseTheme.hint),
-              const SizedBox(height: PurchaseTheme.spacing8),
-              Text(_formatPrice(widget.order.payableAmount), style: PurchaseTheme.priceStyle()),
-              const SizedBox(height: PurchaseTheme.spacing12),
-              Text('Metode Pembayaran', style: PurchaseTheme.hint),
-              const SizedBox(height: PurchaseTheme.spacing6),
-              Text(widget.order.paymentMethod, style: PurchaseTheme.body),
-              const SizedBox(height: PurchaseTheme.spacing8),
-              Text(widget.order.paymentAccountNumber ?? '-', style: PurchaseTheme.body),
-            ]),
-          ),
-          const SizedBox(width: PurchaseTheme.spacing16),
+          Text('Total yang harus dibayar', style: PurchaseTheme.hint),
+          const SizedBox(height: PurchaseTheme.spacing8),
+          Text(_formatPrice(widget.order.payableAmount), style: PurchaseTheme.priceStyle()),
+          const SizedBox(height: PurchaseTheme.spacing12),
+          Text('Metode Pembayaran', style: PurchaseTheme.hint),
+          const SizedBox(height: PurchaseTheme.spacing6),
+          Text(widget.order.paymentMethod, style: PurchaseTheme.body),
+          const SizedBox(height: PurchaseTheme.spacing8),
+          Text(widget.order.paymentAccountNumber ?? '-', style: PurchaseTheme.body),
+          const SizedBox(height: PurchaseTheme.spacing16),
           Container(
-            width: 200,
+            width: double.infinity,
             padding: const EdgeInsets.all(PurchaseTheme.spacing12),
-            decoration: BoxDecoration(color: const Color(0xFFFFF4E9), borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium), border: Border.all(color: PurchaseTheme.lightBorder)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Atas Nama', style: PurchaseTheme.hint),
-              const SizedBox(height: PurchaseTheme.spacing6),
-              Text(widget.order.paymentAccountName ?? '-', style: PurchaseTheme.body),
-              const SizedBox(height: PurchaseTheme.spacing12),
-              Row(children: [const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF8E4E16)), const SizedBox(width: 8), Expanded(child: Text('Pastikan nominal transfer sesuai\nTransfer dengan nominal yang berbeda akan memperlambat proses verifikasi.', style: PurchaseTheme.hint))])
-            ]),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF4E9),
+              borderRadius: BorderRadius.circular(PurchaseTheme.radiusMedium),
+              border: Border.all(color: PurchaseTheme.lightBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Atas Nama', style: PurchaseTheme.hint),
+                const SizedBox(height: PurchaseTheme.spacing6),
+                Text(widget.order.paymentAccountName ?? '-', style: PurchaseTheme.body),
+                const SizedBox(height: PurchaseTheme.spacing12),
+                Row(
+                  children: [
+                    const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF8E4E16)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Pastikan nominal transfer sesuai\nTransfer dengan nominal yang berbeda akan memperlambat proses verifikasi.',
+                        style: PurchaseTheme.hint,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -302,27 +383,23 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: PurchaseTheme.background,
-      appBar: AppBar(
-        backgroundColor: PurchaseTheme.background,
-        foregroundColor: PurchaseTheme.darkBrown,
-        elevation: 0,
-        title: const Text(
-          'Unggah Bukti Pembayaran',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontFamily: 'TomatoGrotesk',
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Unggah Bukti',
+            subtitle: 'Unggah bukti pembayaran Anda.',
+            decorativeIcon: Icons.upload_file_rounded,
           ),
-        ),
-      ),
-      body: !_isLocaleReady
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                PurchaseTheme.spacing16,
-                PurchaseTheme.spacing16,
-                PurchaseTheme.spacing16,
-                PurchaseTheme.spacing32,
-              ),
+          Expanded(
+            child: !_isLocaleReady
+                ? const Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      PurchaseTheme.spacing16,
+                      PurchaseTheme.spacing16,
+                      PurchaseTheme.spacing16,
+                      PurchaseTheme.spacing32,
+                    ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -390,7 +467,7 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
                     width: double.infinity,
                     height: PurchaseTheme.buttonHeight,
                     child: ElevatedButton.icon(
-                      onPressed: (_isUploading || _selectedImage == null) ? null : _upload,
+                      onPressed: _isUploading ? null : _upload,
                       icon: const Icon(Icons.upload_file_rounded),
                       label: const Text('Kirim Bukti Pembayaran'),
                       style: ElevatedButton.styleFrom(
@@ -417,6 +494,9 @@ class _UploadPaymentPageState extends State<UploadPaymentPage> {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 

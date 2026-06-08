@@ -1,6 +1,7 @@
 const surveyService = require('../services/surveyService');
+const notificationService = require('../services/notificationService');
 
-const VALID_STATUSES = new Set(['pending', 'approved', 'completed', 'rejected']);
+const VALID_STATUSES = new Set(['pending', 'approved', 'rejected', 'cancelled']);
 
 function createError(message, statusCode) {
   const error = new Error(message);
@@ -70,8 +71,8 @@ function validateCreateBody(body) {
 function validateStatusUpdateBody(body) {
   const status = normalizeStatus(body.status);
 
-  if (status !== 'approved' && status !== 'completed' && status !== 'rejected') {
-    throw createError('Status survei tidak valid', 400);
+  if (status !== 'approved' && status !== 'rejected') {
+    throw createError('Status survei tidak valid. Gunakan \'approved\' atau \'rejected\'', 400);
   }
 
   if (status === 'approved') {
@@ -83,15 +84,7 @@ function validateStatusUpdateBody(body) {
     };
   }
 
-  if (status === 'completed') {
-    return {
-      status,
-      approvedScheduleDate: null,
-      approvedScheduleTime: null,
-      rejectionReason: null,
-    };
-  }
-
+  // status === 'rejected'
   const rejectionReason = String(body.rejectionReason || '').trim();
   if (!rejectionReason) {
     throw createError('Alasan penolakan wajib diisi', 400);
@@ -107,12 +100,14 @@ function validateStatusUpdateBody(body) {
 
 function buildSurveyPayload(item) {
   return {
-    id: item.id,
+    id: item.id_survey,
+    id_survey: item.id_survey,
     buyerUserId: item.buyer_user_id,
     buyerName: item.buyer_name,
     propertyId: item.property_id,
     propertyTitle: item.property_title,
     propertyLocation: item.property_location,
+    propertyImageUrl: item.property_image_url,
     requestedDate: item.requested_date,
     requestedTime: item.requested_time,
     notes: item.notes,
@@ -133,7 +128,7 @@ async function createSurveyRequest(req, res, next) {
     const { propertyId, requestedDate, requestedTime, notes } = validateCreateBody(req.body);
     const property = await surveyService.findPropertyById(propertyId);
 
-    if (!property || property.status === 'sold' || property.status === 'archived') {
+    if (!property || property.status === 'Terjual') {
       throw createError('Properti tidak ditemukan atau tidak tersedia untuk survei', 404);
     }
 
@@ -191,11 +186,7 @@ async function updateSurveyRequestStatus(req, res, next) {
       throw createError('Permintaan survei tidak ditemukan', 404);
     }
 
-    if (payload.status === 'completed' && survey.status !== 'approved') {
-      throw createError('Hanya survei yang sudah disetujui yang dapat diselesaikan', 400);
-    }
-
-    if (payload.status !== 'completed' && survey.status !== 'pending') {
+    if (survey.status !== 'pending') {
       throw createError('Permintaan survei ini sudah diproses', 400);
     }
 
@@ -208,12 +199,129 @@ async function updateSurveyRequestStatus(req, res, next) {
       processedByUserId: req.user.sub,
     });
 
+    // send notification to buyer
+    await _notifySurveyStatusChange(updatedSurvey);
+
     return res.status(200).json({
       message: payload.status === 'approved'
         ? 'Permintaan survei berhasil disetujui'
-        : payload.status === 'completed'
-          ? 'Permintaan survei berhasil diselesaikan'
-          : 'Permintaan survei berhasil ditolak',
+        : 'Permintaan survei berhasil ditolak',
+      survey: buildSurveyPayload(updatedSurvey),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Notify buyer about status change
+async function _notifySurveyStatusChange(updatedSurvey) {
+  try {
+    if (!updatedSurvey) return;
+    const userId = updatedSurvey.buyer_user_id;
+    const status = String(updatedSurvey.status || '').toLowerCase();
+    let title = 'Status survei diperbarui';
+    let message = 'Status permintaan survei Anda telah diperbarui. Cek detail untuk informasi lebih lanjut.';
+
+    if (status === 'approved') {
+      title = 'Survei Disetujui';
+      message = 'Permintaan survei Anda telah disetujui oleh staf.';
+    } else if (status === 'rejected') {
+      title = 'Survei Ditolak';
+      message = 'Permintaan survei Anda ditolak. Silakan ajukan ulang jika diperlukan.';
+    } else if (status === 'cancelled') {
+      title = 'Survei Dibatalkan';
+      message = 'Permintaan survei Anda telah dibatalkan.';
+    }
+
+    await notificationService.createNotification({
+      userId,
+      title,
+      message,
+      type: 'survey',
+      actionUrl: '/buyer-survey-requests',
+    });
+  } catch (_) {}
+}
+
+async function cancelSurveyRequest(req, res, next) {
+  try {
+    const surveyId = validateSurveyRequestId(req.params.id);
+    const survey = await surveyService.findSurveyRequestById(surveyId);
+
+    if (!survey) {
+      throw createError('Permintaan survei tidak ditemukan', 404);
+    }
+
+    if (survey.buyer_user_id !== req.user.sub) {
+      throw createError('Tidak dapat membatalkan permintaan survei ini', 403);
+    }
+
+    if (survey.status === 'cancelled' || survey.status === 'rejected') {
+      throw createError('Survei ini sudah dibatalkan atau ditolak', 400);
+    }
+
+    const cancelledSurvey = await surveyService.cancelSurveyRequest({
+      id: surveyId,
+      cancelledByUserId: req.user.sub,
+    });
+
+    await _notifySurveyStatusChange(cancelledSurvey);
+
+    return res.status(200).json({
+      message: 'Permintaan survei berhasil dibatalkan',
+      survey: buildSurveyPayload(cancelledSurvey),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function updateSurveyRequest(req, res, next) {
+  try {
+    const surveyId = validateSurveyRequestId(req.params.id);
+    const { requestedDate, requestedTime, notes } = validateCreateBody({
+      ...req.body,
+      propertyId: 1 // dummy to bypass propertyId validation, we don't update propertyId
+    });
+
+    const survey = await surveyService.findSurveyRequestById(surveyId);
+
+    if (!survey) {
+      throw createError('Permintaan survei tidak ditemukan', 404);
+    }
+
+    if (survey.buyer_user_id !== req.user.sub) {
+      throw createError('Tidak dapat mengubah permintaan survei ini', 403);
+    }
+
+    if (survey.status === 'approved') {
+      throw createError('Survei yang sudah disetujui tidak dapat diubah', 400);
+    }
+
+    if (survey.status === 'cancelled') {
+      throw createError('Survei yang sudah dibatalkan tidak dapat diubah', 400);
+    }
+
+    const updatedSurvey = await surveyService.updateSurveyRequest({
+      id: surveyId,
+      requestedDate,
+      requestedTime,
+      notes,
+    });
+
+    // notify staff that buyer updated a request
+    try {
+      await notificationService.createNotification({
+        userId: req.user.sub,
+        title: 'Jadwal survei diperbarui',
+        message: 'Pengajuan jadwal survei telah diperbarui.',
+        type: 'survey',
+        actionUrl: '/marketing-survey-requests',
+      });
+    } catch (_) {}
+
+    return res.status(200).json({
+      message: 'Permintaan survei berhasil diubah',
       survey: buildSurveyPayload(updatedSurvey),
     });
   } catch (error) {
@@ -226,4 +334,6 @@ module.exports = {
   listMySurveyRequests,
   listSurveyRequestsForMarketing,
   updateSurveyRequestStatus,
+  cancelSurveyRequest,
+  updateSurveyRequest,
 };

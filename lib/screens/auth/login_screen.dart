@@ -25,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isLoading = false;
   bool _isPasswordVisible = false;
+  bool _isNavigating = false;
 
   @override
   void dispose() {
@@ -58,6 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (!mounted) return;
         showAuthSnackBar(context, 'Selamat Datang, $userName!');
+        _isNavigating = true;
         Navigator.pushReplacementNamed(context, '/home');
       } else {
         if (!mounted) return;
@@ -75,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
         isError: true,
       );
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && !_isNavigating) setState(() => _isLoading = false);
     }
   }
 

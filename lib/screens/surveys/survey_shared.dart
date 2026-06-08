@@ -21,33 +21,34 @@ const Color surveyRedBg    = Color(0xFFFADBD8);
 
 // ─── STATUS ENUM ─────────────────────────────────────────────────────────────
 enum SurveyStatus {
-  submitted,
-  pendingConfirmation,
-  confirmed,
-  ongoing,
-  completed,
-  cancelled,
+  pending,      // Menunggu Persetujuan
+  approved,     // Disetujui
+  rejected,     // Ditolak
+  cancelled,    // Dibatalkan
   unknown
 }
 
 SurveyStatus parseSurveyStatus(String? statusStr) {
   if (statusStr == null) return SurveyStatus.unknown;
-  switch (statusStr.toLowerCase()) {
+  switch (statusStr.toLowerCase().trim()) {
+    case 'pending':
+    case 'menunggu':
+    case 'menunggu persetujuan':
+    case 'pending_confirmation':
     case 'submitted':
     case 'pengajuan':
-      return SurveyStatus.submitted;
-    case 'pending_confirmation':
-    case 'menunggu konfirmasi':
-      return SurveyStatus.pendingConfirmation;
+      return SurveyStatus.pending;
+    case 'approved':
     case 'confirmed':
     case 'dijadwalkan':
-      return SurveyStatus.confirmed;
+    case 'disetujui':
     case 'ongoing':
-    case 'survei berlangsung':
-      return SurveyStatus.ongoing;
     case 'completed':
     case 'survei selesai':
-      return SurveyStatus.completed;
+      return SurveyStatus.approved;
+    case 'rejected':
+    case 'ditolak':
+      return SurveyStatus.rejected;
     case 'cancelled':
     case 'dibatalkan':
       return SurveyStatus.cancelled;
@@ -148,31 +149,44 @@ class SurveyProgressTracker extends StatelessWidget {
   final SurveyStatus currentStatus;
   const SurveyProgressTracker({super.key, required this.currentStatus});
 
-  int _getStepIndex(SurveyStatus status) {
-    switch (status) {
-      case SurveyStatus.submitted: return 0;
-      case SurveyStatus.pendingConfirmation: return 1;
-      case SurveyStatus.confirmed: return 2;
-      case SurveyStatus.ongoing: return 3;
-      case SurveyStatus.completed: return 4;
-      default: return 0;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (currentStatus == SurveyStatus.cancelled || currentStatus == SurveyStatus.unknown) {
-      return const SizedBox.shrink();
+    // Hanya tampilkan tracker untuk pending dan approved
+    if (currentStatus == SurveyStatus.cancelled ||
+        currentStatus == SurveyStatus.rejected ||
+        currentStatus == SurveyStatus.unknown) {
+      final isCancelled = currentStatus == SurveyStatus.cancelled;
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isCancelled ? Icons.cancel_rounded : Icons.do_not_disturb_on_rounded,
+              color: isCancelled ? surveyRed : const Color(0xFFBB5500),
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              isCancelled ? 'Survei Dibatalkan' : 'Survei Ditolak',
+              style: TextStyle(
+                color: isCancelled ? surveyRed : const Color(0xFFBB5500),
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      );
     }
-    
-    final currentStep = _getStepIndex(currentStatus);
+
+    // steps: Pengajuan Dikirim → Menunggu Konfirmasi → Disetujui
     final steps = [
-      'Pengajuan\nDikirim', 
-      'Menunggu\nKonfirmasi', 
-      'Dikonfirmasi\nStaf', 
-      'Survei\nBerlangsung', 
-      'Survei\nSelesai'
+      'Pengajuan\nDikirim',
+      'Menunggu\nKonfirmasi',
+      'Disetujui\nStaf',
     ];
+    final currentStep = currentStatus == SurveyStatus.approved ? 2 : 1;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
@@ -186,11 +200,10 @@ class SurveyProgressTracker extends StatelessWidget {
         children: List.generate(steps.length, (index) {
           final isDone = index < currentStep;
           final isActive = index == currentStep;
-          
+
           return Expanded(
             child: Row(
               children: [
-                // Step Circle and Label
                 Expanded(
                   flex: 2,
                   child: Column(
@@ -200,22 +213,29 @@ class SurveyProgressTracker extends StatelessWidget {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: isDone ? surveyGreenBg : (isActive ? const Color(0xFFFCEFE0) : Colors.white),
+                          color: isDone
+                              ? surveyGreenBg
+                              : (isActive ? const Color(0xFFFCEFE0) : Colors.white),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isDone ? surveyGreen : (isActive ? surveyBrown : const Color(0xFFDDD2C4)),
+                            color: isDone
+                                ? surveyGreen
+                                : (isActive ? surveyBrown : const Color(0xFFDDD2C4)),
                             width: isActive ? 2.5 : 1.5,
                           ),
                         ),
                         child: Center(
                           child: isDone
                               ? const Icon(Icons.check_rounded, size: 16, color: surveyGreen)
-                              : (isActive 
+                              : (isActive
                                   ? Container(
-                                      width: 8, 
-                                      height: 8, 
-                                      decoration: const BoxDecoration(color: surveyBrown, shape: BoxShape.circle),
-                                    ) 
+                                      width: 8,
+                                      height: 8,
+                                      decoration: const BoxDecoration(
+                                        color: surveyBrown,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    )
                                   : null),
                         ),
                       ),
@@ -228,13 +248,14 @@ class SurveyProgressTracker extends StatelessWidget {
                           fontSize: 9.5,
                           height: 1.2,
                           fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                          color: isDone ? surveyGreen : (isActive ? surveyBrown : surveyLight),
+                          color: isDone
+                              ? surveyGreen
+                              : (isActive ? surveyBrown : surveyLight),
                         ),
                       ),
                     ],
                   ),
                 ),
-                // Connecting Line
                 if (index < steps.length - 1)
                   Expanded(
                     flex: 1,
@@ -268,39 +289,27 @@ class SurveyStatusBadge extends StatelessWidget {
     String label;
 
     switch (status) {
-      case SurveyStatus.submitted:
-        bg = const Color(0xFFEAF2FF);
-        fg = const Color(0xFF2563EB);
-        label = 'Diajukan';
-        break;
-
-      case SurveyStatus.pendingConfirmation:
+      case SurveyStatus.pending:
         bg = const Color(0xFFFFF4D6);
         fg = const Color(0xFFB7791F);
         label = 'Menunggu';
         break;
 
-      case SurveyStatus.confirmed:
+      case SurveyStatus.approved:
         bg = surveyGreenBg;
         fg = surveyGreen;
-        label = 'Dikonfirmasi';
+        label = 'Disetujui';
         break;
 
-      case SurveyStatus.ongoing:
-        bg = const Color(0xFFEAF2FF);
-        fg = const Color(0xFF2563EB);
-        label = 'Berlangsung';
-        break;
-
-      case SurveyStatus.completed:
-        bg = surveyGreenBg;
-        fg = surveyGreen;
-        label = 'Selesai';
+      case SurveyStatus.rejected:
+        bg = surveyRedBg;
+        fg = surveyRed;
+        label = 'Ditolak';
         break;
 
       case SurveyStatus.cancelled:
-        bg = surveyRedBg;
-        fg = surveyRed;
+        bg = const Color(0xFFF5F5F5);
+        fg = const Color(0xFF757575);
         label = 'Dibatalkan';
         break;
 

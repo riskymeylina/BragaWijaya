@@ -154,7 +154,7 @@ async function createConsultationRequest(req, res, next) {
 
     if (payload.propertyId) {
       const property = await consultationService.findPropertyForConsultation(payload.propertyId);
-      if (!property || property.status === 'sold' || property.status === 'archived') {
+      if (!property || property.status === 'Terjual') {
         throw createError('Properti tidak ditemukan atau tidak tersedia untuk konsultasi', 404);
       }
     }

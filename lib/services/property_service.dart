@@ -11,17 +11,16 @@ class PropertyService {
       '${AuthService.serverBaseUrl}/api/properties';
 
   Future<ApiResponse> getProperties({
-    bool featuredOnly = false,
     String? query,
     String? category,
     String? brand,
-    String? size,
     int? minPrice,
     int? maxPrice,
+    String? status,
+    String? sortBy,
   }) async {
     try {
       final queryParameters = <String, String>{};
-      if (featuredOnly) queryParameters['featured'] = 'true';
       if (query != null && query.trim().isNotEmpty) {
         queryParameters['q'] = query.trim();
       }
@@ -31,11 +30,14 @@ class PropertyService {
       if (brand != null && brand.trim().isNotEmpty) {
         queryParameters['brand'] = brand.trim();
       }
-      if (size != null && size.trim().isNotEmpty) {
-        queryParameters['size'] = size.trim();
-      }
       if (minPrice != null) queryParameters['minPrice'] = minPrice.toString();
       if (maxPrice != null) queryParameters['maxPrice'] = maxPrice.toString();
+      if (status != null && status.trim().isNotEmpty) {
+        queryParameters['status'] = status.trim();
+      }
+      if (sortBy != null && sortBy.trim().isNotEmpty) {
+        queryParameters['sortBy'] = sortBy.trim();
+      }
 
       final uri = Uri.parse(_apiBaseUrl).replace(
         queryParameters: queryParameters.isEmpty ? null : queryParameters,
@@ -65,6 +67,34 @@ class PropertyService {
   Future<ApiResponse> getPropertyDetail(int id) async {
     try {
       final response = await http.get(Uri.parse('$_apiBaseUrl/$id'));
+      return ApiResponse(statusCode: response.statusCode, body: response.body);
+    } catch (_) {
+      return ApiResponse(
+        statusCode: 500,
+        body: jsonEncode({'message': 'Tidak dapat terhubung ke backend'}),
+      );
+    }
+  }
+
+  Future<ApiResponse> updatePropertyStatus(int propertyId, String status) async {
+    final token = AuthService().getSession()?['token']?.toString() ?? '';
+    if (token.isEmpty) {
+      return ApiResponse(
+        statusCode: 401,
+        body: jsonEncode({'message': 'Sesi tidak ditemukan'}),
+      );
+    }
+
+    try {
+      final uri = Uri.parse('$_apiBaseUrl/$propertyId/status');
+      final response = await http.patch(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'status': status}),
+      );
       return ApiResponse(statusCode: response.statusCode, body: response.body);
     } catch (_) {
       return ApiResponse(
@@ -166,4 +196,11 @@ class PropertyFilterOptions {
   final List<String> sizes;
 
   const PropertyFilterOptions({this.brands = const [], this.sizes = const []});
+}
+
+class ApiResponse {
+  final int statusCode;
+  final String body;
+
+  const ApiResponse({required this.statusCode, required this.body});
 }

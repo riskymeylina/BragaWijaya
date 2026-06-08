@@ -3,8 +3,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/survey_request_model.dart';
-import '../../services/purchase_service.dart';
+import '../../models/purchase_order_model.dart';
 import '../../services/survey_service.dart';
+import '../../services/purchase_service.dart';
+import '../../widgets/braga_page_header.dart';
 import 'survey_shared.dart';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -101,42 +103,10 @@ class _BuyerSurveyRequestsPageState
   // ═══════════════════════════════════════════════════════════
   // OPEN FORM
   // ═══════════════════════════════════════════════════════════
-  Future<void> _goToForm() async {
-    try {
-      final svc = PurchaseService();
-
-      final resp =
-          await svc.getMyOrders();
-
-      if (!mounted) return;
-
-      if (resp.statusCode >= 200 &&
-          resp.statusCode < 300) {
-        final orders =
-            svc.parseOrders(resp.body);
-
-        if (orders.isNotEmpty) {
-          final o = orders.first;
-
-          Navigator.pushNamed(
-            context,
-            '/survey-form',
-            arguments: {
-              'propertyId':
-                  o.propertyId,
-              'propertyTitle':
-                  o.propertyTitle,
-            },
-          );
-
-          return;
-        }
-      }
-    } catch (_) {}
-
+  void _goToForm() {
     Navigator.pushNamed(
       context,
-      '/survey-form',
+      '/survey/new',
     );
   }
 
@@ -245,154 +215,25 @@ class _BuyerSurveyRequestsPageState
         ),
       ),
 
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ═════════ HEADER ═════════
-            Container(
-              margin:
-                  const EdgeInsets.all(
-                18,
-              ),
+      body: Column(
+        children: [
+          const BragaPageHeader(
+            title: 'Pengajuan Survei',
+            subtitle: 'Riwayat pengajuan survei properti Anda',
+            decorativeIcon: Icons.assignment_outlined,
+          ),
+          // ═════════ BODY ═════════
+          Expanded(
+            child:
+                RefreshIndicator(
+              onRefresh: _load,
+              color:
+                  surveyBrown,
 
-              padding:
-                  const EdgeInsets.symmetric(
-                horizontal: 26,
-                vertical: 28,
-              ),
-
-              decoration:
-                  BoxDecoration(
-                borderRadius:
-                    BorderRadius.circular(
-                  34,
-                ),
-
-                gradient:
-                    const LinearGradient(
-                  begin:
-                      Alignment.topLeft,
-                  end: Alignment
-                      .bottomRight,
-                  colors: [
-                    Color(0xFF6E340B),
-                    Color(0xFF8D4E1B),
-                  ],
-                ),
-
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black
-                        .withOpacity(
-                      0.08,
-                    ),
-                    blurRadius: 24,
-                    offset:
-                        const Offset(
-                      0,
-                      10,
-                    ),
-                  ),
-                ],
-              ),
-
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-
-                    decoration:
-                        BoxDecoration(
-                      color: Colors.white
-                          .withOpacity(
-                        0.14,
-                      ),
-
-                      shape:
-                          BoxShape.circle,
-                    ),
-
-                    child: IconButton(
-                      onPressed: () {
-                        Navigator.maybePop(
-                          context,
-                        );
-                      },
-
-                      icon: const Icon(
-                        Icons
-                            .arrow_back_ios_new_rounded,
-                        color:
-                            Colors.white,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(
-                    width: 18,
-                  ),
-
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment
-                              .start,
-
-                      children: [
-                        Text(
-                          'Pengajuan Survei',
-                          style:
-                              TextStyle(
-                            color:
-                                Colors.white,
-                            fontSize:
-                                32,
-                            fontWeight:
-                                FontWeight
-                                    .w900,
-                            letterSpacing:
-                                -0.4,
-                          ),
-                        ),
-
-                        SizedBox(
-                          height: 8,
-                        ),
-
-                        Text(
-                          'Riwayat pengajuan survei properti Anda',
-                          style:
-                              TextStyle(
-                            color:
-                                Colors.white70,
-                            fontSize:
-                                15,
-                            height:
-                                1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              child: _body(),
             ),
-
-            // ═════════ BODY ═════════
-            Expanded(
-              child:
-                  RefreshIndicator(
-                onRefresh: _load,
-                color:
-                    surveyBrown,
-
-                child: _body(),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -515,14 +356,9 @@ class _SurveyListCard
 
   @override
   Widget build(BuildContext context) {
-    final status =
-        parseSurveyStatus(
-      survey.status,
-    );
+    final status = parseSurveyStatus(survey.status);
 
-    final isCompleted =
-        status ==
-            SurveyStatus.completed;
+    final isApproved = status == SurveyStatus.approved;
 
     return InkWell(
       borderRadius:
@@ -790,8 +626,8 @@ class _SurveyListCard
                     ),
 
                     child: Text(
-                      isCompleted
-                          ? 'Lihat Hasil'
+                      isApproved
+                          ? 'Lihat Detail'
                           : 'Lihat Detail',
 
                       style:
@@ -813,32 +649,21 @@ class _SurveyListCard
     );
   }
 
-  String _statusDesc(
-    SurveyStatus s,
-  ) =>
-      switch (s) {
-        SurveyStatus.submitted =>
-          'Pengajuan telah berhasil dikirim.',
-
-        SurveyStatus
-              .pendingConfirmation =>
-          'Menunggu konfirmasi dari staf kami.',
-
-        SurveyStatus.confirmed =>
-          'Survei telah dijadwalkan.',
-
-        SurveyStatus.ongoing =>
-          'Survei sedang berlangsung.',
-
-        SurveyStatus.completed =>
-          'Survei telah selesai.',
-
-        SurveyStatus.cancelled =>
-          'Pengajuan survei dibatalkan.',
-
-        SurveyStatus.unknown =>
-          'Status tidak diketahui.',
-      };
+  String _statusDesc(SurveyStatus s) {
+    switch (s) {
+      case SurveyStatus.pending:
+        return 'Menunggu konfirmasi dari staf kami.';
+      case SurveyStatus.approved:
+        return 'Survei telah disetujui dan dijadwalkan.';
+      case SurveyStatus.rejected:
+        return 'Survei telah ditolak oleh staf.';
+      case SurveyStatus.cancelled:
+        return 'Pengajuan survei telah dibatalkan.';
+      case SurveyStatus.unknown:
+      default:
+        return 'Status tidak diketahui.';
+    }
+  }
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

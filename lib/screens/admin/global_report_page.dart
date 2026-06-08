@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../services/admin_report_service.dart';
 import '../../../models/admin_models.dart';
+import '../../../widgets/braga_page_header.dart';
 
 class GlobalReportPage extends StatefulWidget {
   const GlobalReportPage({super.key});
@@ -58,26 +59,28 @@ class _GlobalReportPageState extends State<GlobalReportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8F0),
-      appBar: AppBar(
-        backgroundColor: _amber,
-        foregroundColor: _brown,
-        elevation: 0,
-        title: const Text(
-          'Laporan Global',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadReport,
+      body: Column(
+        children: [
+          BragaPageHeader(
+            title: 'Laporan Global',
+            subtitle: 'Lihat laporan penjualan dan pemesanan.',
+            decorativeIcon: Icons.public_rounded,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                onPressed: _loadReport,
+              ),
+            ],
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? _buildError()
+                    : _buildContent(),
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? _buildError()
-              : _buildContent(),
     );
   }
 
